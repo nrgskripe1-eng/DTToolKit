@@ -397,14 +397,66 @@ namespace DTToolKit
             }
 
             DTToolKitViewReleaseButton.Content = notice.ViewReleaseLabel;
-            DTToolKitRemindLaterButton.Content = notice.RemindLaterLabel;
-            DTToolKitSkipVersionButton.Content = notice.SkipVersionLabel;
+            DTToolKitViewReleaseButton.Content = "Update now";
             DTToolKitUpdateInfoBar.IsOpen = true;
         }
 
         private async void DTToolKitViewReleaseButton_Click(object sender, RoutedEventArgs e)
         {
-            await CommunityLinks.LaunchUriAsync(DTToolKitReleaseUrl.ResolveSafeOpenUrl());
+            DTToolKitViewReleaseButton.IsEnabled = false;
+            DTToolKitViewReleaseButton.Content = "Downloading update...";
+            try
+            {
+                using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+                http.DefaultRequestHeaders.UserAgent.ParseAdd(DTToolKitUpdateConstants.UserAgent);
+                http.DefaultRequestHeaders.Accept.ParseAdd(DTToolKitUpdateConstants.AcceptHeader);
+
+                string json = await http.GetStringAsync(DTToolKitUpdateConstants.ReleasesApiUrl);
+                var doc = System.Text.Json.JsonDocument.Parse(json);
+                string downloadUrl = null;
+                if (doc.RootElement.TryGetProperty("assets", out var assets))
+                {
+                    foreach (var asset in assets.EnumerateArray())
+                    {
+                        string name = asset.GetProperty("name").GetString() ?? "";
+                        if (name.StartsWith("DTToolKit-Setup-", StringComparison.OrdinalIgnoreCase) &&
+                            name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                        {
+                            downloadUrl = asset.GetProperty("browser_download_url").GetString();
+                            break;
+                        }
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(downloadUrl))
+                {
+                    DTToolKitViewReleaseButton.Content = "Update not found";
+                    DTToolKitViewReleaseButton.IsEnabled = true;
+                    return;
+                }
+
+                string tempExe = Path.Combine(Path.GetTempPath(), "DTToolKit-Setup-latest.exe");
+                using (var fs = new FileStream(tempExe, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    using var stream = await http.GetStreamAsync(downloadUrl);
+                    await stream.CopyToAsync(fs);
+                }
+
+                DTToolKitViewReleaseButton.Content = "Installing...";
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = tempExe,
+                    Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /SP-",
+                    UseShellExecute = true
+                });
+                Application.Current.Exit();
+            }
+            catch (Exception ex)
+            {
+                App.logger.Error($"In-app update failed: {ex.Message}");
+                DTToolKitViewReleaseButton.Content = "Update failed";
+                DTToolKitViewReleaseButton.IsEnabled = true;
+            }
         }
 
         private void DTToolKitRemindLaterButton_Click(object sender, RoutedEventArgs e)
@@ -983,6 +1035,26 @@ namespace DTToolKit
 
         private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
         {
+            var page = e.SourcePageType;
+            int selectedSection = page == typeof(HomePage) ? 0 :
+                page == typeof(NewProfilePage) ? 3 : page == typeof(SettingsPage) ? 4 :
+                page == typeof(ConfigPage) || page == typeof(SubSection) || page == typeof(AdjustmentsPage) ? 2 : 1;
+            bool overview = selectedSection == 0;
+            AppTitleBar.Height = 44;
+            AppTitle.FontSize = overview ? 14 : 18;
+            SearchBox.Width = overview ? 320 : 230;
+            SectionButtons.Spacing = overview ? 4 : 12;
+            for (int i = 0; i < SectionButtons.Children.Count; i++)
+            {
+                if (SectionButtons.Children[i] is not Button tab) continue;
+                bool active = i == selectedSection;
+                tab.Height = 44;
+                tab.BorderThickness = new Thickness(0, 0, 0, active ? 2 : 0);
+                tab.BorderBrush = (Brush)Application.Current.Resources["DtCopperBrush"];
+                tab.Foreground = (Brush)Application.Current.Resources[active ? "DtCopperBrush" :
+                    overview ? "DtTextSecondaryBrush" : "DtTextPrimaryBrush"];
+            }
+
             if (e.Parameter is string category && !string.IsNullOrWhiteSpace(category))
             {
                 App.CurrentCategory = category;
@@ -1352,12 +1424,43 @@ namespace DTToolKit
                     return;
                 }
 
-                Type pageType = Type.GetType($"DTToolKit.Views.{tag}");
+                Type pageType = tag switch
+                {
+                    "HomePage" => typeof(HomePage),
+                    "DisplayPage" => typeof(DisplayPage),
+                    "AudioMixerPage" => typeof(AudioMixerPage),
+                    "NeedsAttentionPage" => typeof(NeedsAttentionPage),
+                    "AppFetchPage" => typeof(AppFetchPage),
+                    "UninstallerPage" => typeof(UninstallerPage),
+                    "PowerPlansPage" => typeof(PowerPlansPage),
+                    "GamesPage" => typeof(GamesPage),
+                    "GpuPage" => typeof(GpuPage),
+                    "SpecsPage" => typeof(SpecsPage),
+                    "DrivesCleanerPage" => typeof(DrivesCleanerPage),
+                    "NewProfilePage" => typeof(NewProfilePage),
+                    "SettingsPage" => typeof(SettingsPage),
+                    "AdjustmentsPage" => typeof(AdjustmentsPage),
+                    _ => null
+                };
                 if (pageType != null)
                 {
-                    ContentFrame.Navigate(pageType);
+                    string category = tag == "AdjustmentsPage"
+                        ? "DTToolKit.Views.AdjustmentsPage"
+                        : $"DTToolKit.Views.{tag}";
+                    NavigateToPage(pageType, category);
                 }
             }
         }
+
+        private void DisplayMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (ContentFrame is null) return;
+            App.CurrentCategory = "DTToolKit.Views.DisplayPage";
+            ContentFrame.Navigate(typeof(DisplayPage), App.CurrentCategory,
+                new Microsoft.UI.Xaml.Media.Animation.EntranceNavigationTransitionInfo());
+            NavigateTo();
+        }
+
     }
 }
+

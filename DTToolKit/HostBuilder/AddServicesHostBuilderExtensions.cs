@@ -99,6 +99,7 @@ namespace DTToolKit.HostBuilder
                 services.AddKeyedTransient<IConfigurationService, WindowedGamesOptimizationConfigurationService>("WindowedGamesOptimization");
                 services.AddKeyedTransient<IConfigurationService, DefenderRealtimeProtectionConfigurationService>("DefenderRealtimeProtection");
                 services.AddKeyedTransient<IConfigurationService, UsernameRequirementConfigurationService>("UsernameRequirement");
+                services.AddKeyedTransient<IConfigurationService, WindowsUpdateBlockerConfigurationService>("WindowsUpdateBlocker");
                 services.AddKeyedTransient<IConfigurationService, UacConfigurationService>("UAC");
                 services.AddKeyedTransient<IConfigurationService, WiFiConfigurationService>("WiFi");
                 services.AddKeyedTransient<IConfigurationService, PrintingConfigurationService>("Printing");

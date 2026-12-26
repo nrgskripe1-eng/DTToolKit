@@ -41,7 +41,7 @@
                         <TextBlock x:Name="AppTitle" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource DtTextPrimaryBrush}" VerticalAlignment="Center" Text="DTToolKit" />
                     </StackPanel>
 
-                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <StackPanel x:Name="SectionButtons" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                         <Button Background="Transparent" BorderThickness="0,0,0,2" BorderBrush="{StaticResource DtCopperBrush}" Padding="10,6" Tag="HomePage" Click="TopNav_Click" Foreground="{StaticResource DtCopperBrush}" Content="Overview" />
                         <Button Background="Transparent" BorderThickness="0" Padding="10,6" Foreground="{StaticResource DtTextSecondaryBrush}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
@@ -50,7 +50,7 @@
                             </StackPanel>
                             <Button.Flyout>
                                 <MenuFlyout>
-                                    <MenuFlyoutItem Text="Display" Tag="DisplayPage" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Display" Tag="DisplayPage" Click="DisplayMenuItem_Click" />
                                     <MenuFlyoutItem Text="Audio Mixer" Tag="AudioMixerPage" Click="TopNav_Click" />
                                     <MenuFlyoutItem Text="Needs Attention" Tag="NeedsAttentionPage" Click="TopNav_Click" />
                                     <MenuFlyoutItem Text="Installer" Tag="AppFetchPage" Click="TopNav_Click" />
@@ -167,7 +167,7 @@
                             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
-                            IsClosable="True"
+                            IsClosable="False"
                             IsOpen="False"
                             Severity="Informational">
                             <StackPanel Spacing="12">
@@ -182,14 +182,9 @@
                                     VerticalSpacing="8">
                                     <Button
                                         x:Name="DTToolKitViewReleaseButton"
+                                        Content="Update now"
                                         Click="DTToolKitViewReleaseButton_Click"
                                         Style="{StaticResource AccentButtonStyle}" />
-                                    <Button
-                                        x:Name="DTToolKitRemindLaterButton"
-                                        Click="DTToolKitRemindLaterButton_Click" />
-                                    <Button
-                                        x:Name="DTToolKitSkipVersionButton"
-                                        Click="DTToolKitSkipVersionButton_Click" />
                                 </toolkit:WrapPanel>
                             </StackPanel>
                         </InfoBar>
@@ -214,9 +209,9 @@
                 </Grid>
             </NavigationView.Content>
             <NavigationView.Resources>
-                <Thickness x:Key="NavigationViewContentMargin">0,48,0,0</Thickness>
-                <Thickness x:Key="NavigationViewMinimalContentMargin">0,48,0,0</Thickness>
-                <Thickness x:Key="NavigationViewContentGridBorderThickness">1,1,0,0</Thickness>
+                <Thickness x:Key="NavigationViewContentMargin">0</Thickness>
+                <Thickness x:Key="NavigationViewMinimalContentMargin">0</Thickness>
+                <Thickness x:Key="NavigationViewContentGridBorderThickness">0,1,0,0</Thickness>
                 <CornerRadius x:Key="NavigationViewContentGridCornerRadius">8,0,0,0</CornerRadius>
             </NavigationView.Resources>
 
@@ -540,3 +535,5 @@
         </VisualStateManager.VisualStateGroups>
     </Grid>
 </Window>
+
+

@@ -85,6 +85,10 @@ public partial class DrivesCleanerViewModel : ObservableObject
     public int SelectedCount => Categories.Sum(category => category.SelectedCount);
     public long SafeTotal => Categories.Where(category => category.IsSafe && category.CanSelect).Sum(category => category.Size);
     public long ReviewTotal => Categories.Where(category => !category.IsSafe && category.CanSelect).Sum(category => category.Size);
+    public double SelectionPercent => SafeTotal + ReviewTotal > 0
+        ? System.Math.Clamp(100.0 * SelectedTotal / (SafeTotal + ReviewTotal), 0, 100)
+        : 0;
+
     public string SelectedTotalText => Format.Bytes(SelectedTotal);
     public string AppliedSummary => $"{SelectedCount} selected · {SelectedTotalText}";
     public string ReviewSummary => $"Safe: {Format.Bytes(SafeTotal)} · Plus {Format.Bytes(ReviewTotal)} more to review";
@@ -444,6 +448,7 @@ public partial class DrivesCleanerViewModel : ObservableObject
     public void Recalc()
     {
         OnPropertyChanged(nameof(SelectedTotal));
+        OnPropertyChanged(nameof(SelectionPercent));
         OnPropertyChanged(nameof(SelectedCount));
         OnPropertyChanged(nameof(SelectedTotalText));
         OnPropertyChanged(nameof(AppliedSummary));

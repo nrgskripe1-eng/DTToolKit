@@ -78,6 +78,7 @@ namespace DTToolKit.HostBuilder
                 services.AddKeyedSingleton<ConfigurationStore>("WindowedGamesOptimization");
                 services.AddKeyedSingleton<ConfigurationStore>("DefenderRealtimeProtection");
                 services.AddKeyedSingleton<ConfigurationStore>("UsernameRequirement");
+                services.AddKeyedSingleton<ConfigurationStore>("WindowsUpdateBlocker");
                 services.AddKeyedSingleton<ConfigurationStore>("UAC");
                 services.AddKeyedSingleton<ConfigurationStore>("WiFi");
                 services.AddKeyedSingleton<ConfigurationStore>("Printing");

@@ -71,6 +71,23 @@ public sealed partial class ConfigPage : Page
             return;
         }
 
+        // Use the existing submenu names and commands, including their availability rules.
+        foreach (var item in _viewModel.ConfigurationItems.OfType<ConfigurationSubMenuViewModel>())
+        {
+            var tab = new Button
+            {
+                Content = item.Name, DataContext = item, Padding = new Thickness(0,12,0,12),
+                Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
+                BorderThickness = new Thickness(0), FontSize = 15,
+                Foreground = (Brush)Application.Current.Resources["DtCopperBrush"]
+            };
+            tab.SetBinding(Button.IsEnabledProperty, new Microsoft.UI.Xaml.Data.Binding
+            {
+                Path = new PropertyPath(nameof(ConfigurationSubMenuViewModel.CanOpen))
+            });
+            tab.Click += OnCardClicked;
+            TweakSections.Children.Add(tab);
+        }
         TweaksDescriptionText.Text = App.GetValueFromItemList("TweaksPageDescription");
         TweaksWarningBanner.Title = App.GetValueFromItemList("TweaksWarningTitle");
         TweaksWarningBanner.Message = App.GetValueFromItemList("TweaksWarningMessage");
@@ -313,7 +330,7 @@ public sealed partial class ConfigPage : Page
 
     private void OnCardClicked(object sender, RoutedEventArgs e)
     {
-        if (sender is not SettingsCard settingCard) return;
+        if (sender is not FrameworkElement settingCard) return;
         if (settingCard.DataContext is not ConfigurationSubMenuViewModel item) return;
         if (!item.CanOpen) return;
 

@@ -7,7 +7,7 @@ namespace DTToolKit.Services.DTToolKitUpdate
     /// </summary>
     public static class DTToolKitUpdateConstants
     {
-        public const string GithubOwner = "Unconfigured";
+        public const string GithubOwner = "nrgskripe1-eng";
         public const string GithubRepo = "DTToolKit";
 
         public const string ReleasesApiUrl =
@@ -17,10 +17,10 @@ namespace DTToolKit.Services.DTToolKitUpdate
         /// Fixed releases list page. Never a /tag/ or /latest redirect URL.
         /// </summary>
         public const string ReleasesPageUrl =
-            "https://github.com/unconfigured/dttoolkit/releases";
+            "https://github.com/nrgskripe1-eng/DTToolKit/releases";
 
         public const string ReleasesPathPrefix =
-            "/unconfigured/dttoolkit/releases";
+            "/nrgskripe1-eng/dttoolkit/releases";
 
         public const int CheckIntervalHours = 24;
         public const int RequestTimeoutSeconds = 10;

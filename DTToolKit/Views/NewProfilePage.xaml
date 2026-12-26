@@ -7,7 +7,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:viewmodel="using:DTToolKit.ViewModels"
     d:DataContext="{d:DesignInstance Type=viewmodel:HomePageViewModel}"
-    Background="{StaticResource DtAppBgBrush}"
+    Background="#131419"
     mc:Ignorable="d">
 
     <Grid>
@@ -19,56 +19,22 @@
             <SolidColorBrush x:Key="ComboBoxBackground" Color="#24252C" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#392D27" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#49372D" />
-            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#1D1E24" />
-            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#2B2C33" />
+            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#1C1D23" />
+            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#33343C" />
             <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
         </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <Grid Padding="28,20,28,20" RowSpacing="16">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-
-            <StackPanel Grid.Row="0" Spacing="4">
-                <TextBlock Style="{StaticResource DtInteriorTitle}" Text="Profiles" />
-                <TextBlock Style="{StaticResource DtMutedTextStyle}" Text="Manage and create configuration profiles." />
+        <Grid Margin="44,28,44,18" RowSpacing="28">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <StackPanel Spacing="10">
+                <TextBlock Text="Profiles" FontSize="30" FontWeight="Bold" Style="{StaticResource DtInteriorTitle}" />
+                <TextBlock Foreground="#A7B1C3" FontSize="15" Text="Save groups of settings and switch between them."/>
             </StackPanel>
-
-            <Grid Grid.Row="1" ColumnSpacing="16">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="3*" />
-                    <ColumnDefinition Width="4*" />
-                </Grid.ColumnDefinitions>
-
-                <!-- Saved Profiles -->
-                <Border Grid.Column="0" Style="{StaticResource DtCardStyle}" VerticalAlignment="Top" MinHeight="280" MaxHeight="480">
-                    <Grid RowSpacing="12">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Style="{StaticResource DtSectionTitleStyle}" Text="Saved profiles" />
-                        <ListView Padding="0,6"
-                            Grid.Row="1"
-                            ItemsSource="{Binding ProfilesList}"
-                            SelectedItem="{Binding ProfileSelected, Mode=TwoWay}"
-                            DisplayMemberPath="Name" />
-                        <Button
-                            Grid.Row="2"
-                            HorizontalAlignment="Right" MinWidth="140"
-                            Command="{Binding RemoveProfileCommand}"
-                            Content="Delete selected" />
-                    </Grid>
-                </Border>
-
-                <!-- Create New Profile -->
-                <Border Grid.Column="1" Style="{StaticResource DtCardStyle}" VerticalAlignment="Top" MinHeight="280">
-                    <StackPanel Spacing="12">
+            <Button HorizontalAlignment="Right" MinWidth="160" Height="42" Content="New profile" Style="{StaticResource AccentButtonStyle}">
+                <Button.Flyout><Flyout><Border x:Name="NewProfileForm" Width="320" Padding="8"><StackPanel Spacing="12">
                         <TextBlock Style="{StaticResource DtSectionTitleStyle}" Text="Create a new profile" />
                         <TextBlock x:Name="CurrentConfigSavedMessage" Style="{StaticResource DtMutedTextStyle}" TextWrapping="Wrap" />
                         <TextBox Background="{StaticResource DtAppBgBrush}" Margin="0,12,0,20"
@@ -80,13 +46,64 @@
                             Style="{StaticResource AccentButtonStyle}"
                             Command="{Binding AddProfileCommand}"
                             Content="Create" />
-                    </StackPanel>
-                </Border>
+                    </StackPanel></Border></Flyout></Button.Flyout>
+            </Button>
+            <Grid Grid.Row="1" ColumnSpacing="20">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="7*"/></Grid.ColumnDefinitions>
+                <Grid Style="{StaticResource DtPanelGrid}" Padding="16,24" CornerRadius="14" RowSpacing="18">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <TextBlock Margin="8,0" Text="Your profiles" FontSize="20" FontWeight="SemiBold"/>
+                    <ListView Grid.Row="1" ItemsSource="{Binding ProfilesList}" SelectedItem="{Binding ProfileSelected, Mode=TwoWay}">
+                        <ListView.ItemTemplate><DataTemplate>
+                            <Grid Padding="6,16" ColumnSpacing="16">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE77B;" FontSize="17" Foreground="{StaticResource DtCopperBrush}"/>
+                                <TextBlock Grid.Column="1" FontSize="16" FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12"/>
+                            </Grid>
+                        </DataTemplate></ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+                <Grid Grid.Column="1" Style="{StaticResource DtPanelGrid}" Padding="28" CornerRadius="14" RowSpacing="20">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Grid Padding="0,0,0,24" BorderThickness="0,0,0,1" BorderBrush="#34353D">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel Spacing="10">
+                            <TextBlock FontSize="24" FontWeight="SemiBold" Text="{Binding ProfileSelected.Name}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="Selected profile" Foreground="#A7B1C3"/>
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                            
+                            HorizontalAlignment="Right" MinWidth="140"
+                            Command="{Binding RemoveProfileCommand}"
+                            Content="Delete selected" />
+                    </Grid>
+                    <TextBlock Grid.Row="1" FontSize="20" FontWeight="SemiBold" Text="Saved settings"/>
+                    <ScrollViewer Grid.Row="2"><StackPanel>
+                        <ItemsControl ItemsSource="{Binding ProfileSelected.ConfigurationServices}">
+                            <ItemsControl.ItemTemplate><DataTemplate>
+                                <Grid Padding="0,17" BorderBrush="#34353D" BorderThickness="0,0,0,1">
+                                    <TextBlock DataContextChanged="ProfileKeyChanged" Margin="0,0,60,0" TextWrapping="Wrap"/>
+                                    <TextBlock HorizontalAlignment="Right" Foreground="#91ABC5" Text="On"/>
+                                </Grid>
+                            </DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding ProfileSelected.MultiOptionConfigServices}">
+                            <ItemsControl.ItemTemplate><DataTemplate>
+                                <Grid Padding="0,17" ColumnSpacing="12" BorderBrush="#34353D" BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock DataContextChanged="ProfileKeyChanged" TextWrapping="Wrap"/>
+                                    <TextBlock Grid.Column="1" Foreground="#91ABC5" Text="{Binding Value}" HorizontalAlignment="Right" TextWrapping="Wrap"/>
+                                </Grid>
+                            </DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel></ScrollViewer>
+                </Grid>
             </Grid>
         </Grid>
-        <Grid Grid.Row="1" Margin="28,4,28,0" Padding="0,10,0,12" BorderBrush="{StaticResource DtBorderBrush}" BorderThickness="0,1,0,0">
-            <TextBlock FontSize="11" Foreground="{StaticResource DtTextSecondaryBrush}"><Run Text="Dynamic Tweaks" FontWeight="SemiBold" /><Run Text="  /  Mika" /></TextBlock>
-            <TextBlock FontSize="11" HorizontalAlignment="Right" Foreground="{StaticResource DtTextSecondaryBrush}" Text="DTToolKit" />
+        <Grid Grid.Row="1" Margin="44,4,44,0" Padding="0,16,0,20" BorderBrush="{StaticResource DtBorderBrush}" BorderThickness="0,1,0,0">
+            <TextBlock FontSize="13" Foreground="{StaticResource DtTextSecondaryBrush}"><Run Text="Dynamic Tweaks" FontWeight="SemiBold" /><Run Text="    by Mika" /></TextBlock>
+            <HyperlinkButton HorizontalAlignment="Right" Foreground="{StaticResource DtTextSecondaryBrush}" Padding="0" MinHeight="18" FontSize="13" NavigateUri="https://dynamictweaks.netlify.app/" Content="Support    ↗" />
         </Grid>
     </Grid>
 </Page>

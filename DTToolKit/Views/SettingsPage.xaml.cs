@@ -745,5 +745,19 @@ namespace DTToolKit.Views
         }
         #endregion experiments
 
+
+        private void Section_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+        {
+            GeneralRows.Visibility = BehaviorHeader.Visibility = ReferenceEquals(sender, GeneralTab) ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
+            SteamGridDbCard.Visibility = ReferenceEquals(sender, IntegrationsTab) ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
+            AboutSection.Visibility = ReferenceEquals(sender, IntegrationsTab) ? Microsoft.UI.Xaml.Visibility.Collapsed : Microsoft.UI.Xaml.Visibility.Visible;
+            foreach (var tab in new[] { GeneralTab, IntegrationsTab, AboutTab })
+            {
+                tab.CornerRadius = new Microsoft.UI.Xaml.CornerRadius(0);
+                tab.BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["DtCopperBrush"];
+                tab.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources[ReferenceEquals(tab, sender) ? "DtCopperBrush" : "DtTextSecondaryBrush"];
+                tab.BorderThickness = new Microsoft.UI.Xaml.Thickness(0,0,0,ReferenceEquals(tab, sender) ? 3 : 0);
+            }
+        }
     }
 }

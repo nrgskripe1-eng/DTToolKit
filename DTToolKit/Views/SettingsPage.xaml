@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Page
-    Background="{StaticResource DtAppBgBrush}"
+    Background="#131419"
     x:Class="DTToolKit.Views.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -25,8 +25,8 @@
             <SolidColorBrush x:Key="ComboBoxBackground" Color="#24252C" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#392D27" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#49372D" />
-            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#1D1E24" />
-            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#2B2C33" />
+            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#1C1D23" />
+            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#33343C" />
             <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
         </Grid.Resources>
         <Grid.RowDefinitions>
@@ -35,16 +35,47 @@
         </Grid.RowDefinitions>
         <ScrollViewer>
 
-            <StackPanel Margin="28,0,0,0">
+            <StackPanel Margin="44,0,16,0">
                 <TextBlock
                     x:Name="TitleTxt"
-                    Margin="0,20,28,16"
-                    Style="{StaticResource DtInteriorTitle}" />
-                <StackPanel x:Name="SettingToggles">
+                    Margin="0,28,28,10"
+                    FontSize="30" FontWeight="Bold" Style="{StaticResource DtInteriorTitle}" />
+                <TextBlock Text="Customize DTToolKit for this account." FontSize="15" Foreground="#A7B1C3"/>
+                <StackPanel Orientation="Horizontal" Spacing="32" BorderBrush="#363740" BorderThickness="0,0,0,1" Margin="0,24,28,20">
+                    <Button x:Name="GeneralTab" Content="General" Click="Section_Click" Foreground="#DEA47E" Padding="0,12" BorderBrush="#DEA47E" BorderThickness="0,0,0,3" CornerRadius="0" Background="Transparent"/>
+                    <Button x:Name="IntegrationsTab" Content="Integrations" Click="Section_Click" Foreground="#A7B1C3" Padding="0,12" BorderThickness="0" Background="Transparent"/>
+                    <Button x:Name="AboutTab" Content="About" Click="Section_Click" Foreground="#A7B1C3" Padding="0,12" BorderThickness="0" Background="Transparent"/>
+                </StackPanel>
+                <StackPanel x:Name="SettingToggles" Spacing="14">
                     <StackPanel x:Name="BehaviorSettings">
-                        <TextBlock x:Name="BehaviorHeader" Style="{StaticResource CategoryTitle}" />
+                        <TextBlock x:Name="BehaviorHeader" FontSize="20" Style="{StaticResource CategoryTitle}" />
                         <!--  Close-to-system-tray toggle  -->
-                        <StackPanel Margin="0,0,28,12" Style="{StaticResource DtInsetGroup}">
+                        <StackPanel x:Name="GeneralRows" Margin="0,8,28,12" Style="{StaticResource DtInsetGroup}">
+                            <controls:SettingsCard x:Name="LanguageHeader" Style="{StaticResource DtGroupedRow}">
+                            <controls:SettingsCard.HeaderIcon>
+                                <ImageIcon Source="ms-appx:///assets/Icons/Language.png" />
+                            </controls:SettingsCard.HeaderIcon>
+                            <ComboBox
+                                x:Name="ConfigSwitch"
+                                Width="200"
+                                ItemsSource="{Binding Languages}"
+                                SelectedItem="{Binding CurrentLanguage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                ScrollViewer.VerticalScrollBarVisibility="Visible"
+                                ScrollViewer.VerticalScrollMode="Enabled">
+                                <ComboBox.Resources>
+                                    <!-- Keep the language picker visibly scrollable without changing other app scrollbars. -->
+                                    <Style TargetType="ScrollBar" BasedOn="{StaticResource DefaultScrollBarStyle}">
+                                        <Setter Property="Width" Value="6" />
+                                        <Setter Property="MinWidth" Value="6" />
+                                    </Style>
+                                </ComboBox.Resources>
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </controls:SettingsCard>
                             <controls:SettingsCard x:Name="BackgroundDescription" Style="{StaticResource DtGroupedRow}">
                                 <controls:SettingsCard.HeaderIcon>
                                     <ImageIcon Source="ms-appx:///assets/Icons/External.png" />
@@ -72,7 +103,7 @@
                             </controls:SettingsCard>
                         </StackPanel>
                         <!--  SteamGridDB API key (optional; used by Games cover art)  -->
-                        <controls:SettingsCard x:Name="SteamGridDbCard" Style="{StaticResource ConfigurationSettingsCardTemplate}">
+                        <controls:SettingsCard x:Name="SteamGridDbCard" Visibility="Collapsed" Style="{StaticResource ConfigurationSettingsCardTemplate}">
                             <controls:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xE7FC;" />
                             </controls:SettingsCard.HeaderIcon>
@@ -83,31 +114,7 @@
                                 PlaceholderText="Optional API key" />
                         </controls:SettingsCard>
                         <!--  Language settings  -->
-                        <controls:SettingsCard x:Name="LanguageHeader" Margin="0,8,28,12" Style="{StaticResource ConfigurationSettingsCardTemplate}">
-                            <controls:SettingsCard.HeaderIcon>
-                                <ImageIcon Source="ms-appx:///assets/Icons/Language.png" />
-                            </controls:SettingsCard.HeaderIcon>
-                            <ComboBox
-                                x:Name="ConfigSwitch"
-                                Width="200"
-                                ItemsSource="{Binding Languages}"
-                                SelectedItem="{Binding CurrentLanguage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                ScrollViewer.VerticalScrollBarVisibility="Visible"
-                                ScrollViewer.VerticalScrollMode="Enabled">
-                                <ComboBox.Resources>
-                                    <!-- Keep the language picker visibly scrollable without changing other app scrollbars. -->
-                                    <Style TargetType="ScrollBar" BasedOn="{StaticResource DefaultScrollBarStyle}">
-                                        <Setter Property="Width" Value="6" />
-                                        <Setter Property="MinWidth" Value="6" />
-                                    </Style>
-                                </ComboBox.Resources>
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Name}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                        </controls:SettingsCard>
+                        
                         <!--  Default GitHub repository for generic Settings links  -->
                         <controls:SettingsCard x:Name="DefaultGitHubRepoCard" Visibility="Collapsed" Style="{StaticResource ConfigurationSettingsCardTemplate}">
                             <controls:SettingsCard.HeaderIcon>
@@ -198,8 +205,8 @@
                             </controls:SettingsExpander.Items>
                         </controls:SettingsExpander>
                     </StackPanel>
-                    <StackPanel>
-                        <TextBlock x:Name="AboutHeader" Style="{StaticResource CategoryTitle}" />
+                    <StackPanel x:Name="AboutSection">
+                        <TextBlock x:Name="AboutHeader" FontSize="20" Style="{StaticResource CategoryTitle}" />
                         <!--  About Section  -->
                         <controls:SettingsExpander Header="DTToolKit" Style="{StaticResource ConfigurationSettingsExpanderTemplate}">
                             <controls:SettingsExpander.HeaderIcon>
@@ -286,9 +293,9 @@
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
-        <Grid Grid.Row="1" Margin="28,4,28,0" Padding="0,10,0,12" BorderBrush="{StaticResource DtBorderBrush}" BorderThickness="0,1,0,0">
-            <TextBlock FontSize="11" Foreground="{StaticResource DtTextSecondaryBrush}"><Run Text="Dynamic Tweaks" FontWeight="SemiBold" /><Run Text="  /  Mika" /></TextBlock>
-            <TextBlock FontSize="11" HorizontalAlignment="Right" Foreground="{StaticResource DtTextSecondaryBrush}" Text="DTToolKit" />
+        <Grid Grid.Row="1" Margin="44,4,44,0" Padding="0,16,0,20" BorderBrush="{StaticResource DtBorderBrush}" BorderThickness="0,1,0,0">
+            <TextBlock FontSize="13" Foreground="{StaticResource DtTextSecondaryBrush}"><Run Text="Dynamic Tweaks" FontWeight="SemiBold" /><Run Text="    by Mika" /></TextBlock>
+            <HyperlinkButton HorizontalAlignment="Right" Foreground="{StaticResource DtTextSecondaryBrush}" Padding="0" MinHeight="18" FontSize="13" NavigateUri="https://dynamictweaks.netlify.app/" Content="Support    ↗" />
         </Grid>
     </Grid>
 </Page>

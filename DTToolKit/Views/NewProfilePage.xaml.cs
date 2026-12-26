@@ -32,6 +32,19 @@ namespace DTToolKit.Views
             LoadText();
             this.DataContext = homePageViewModel;
             _viewModel = homePageViewModel;
+            NewProfileForm.DataContext = homePageViewModel;
+        }
+
+        private void ProfileKeyChanged(FrameworkElement sender, DataContextChangedEventArgs args)
+        {
+            if (sender is not TextBlock block) return;
+            string key = args.NewValue switch
+            {
+                string text => text,
+                KeyValuePair<string,string> entry => entry.Key,
+                _ => string.Empty
+            };
+            block.Text = App.RootList.FirstOrDefault(i => i.Key == key)?.Name ?? key;
         }
 
         private void LoadText()

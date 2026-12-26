@@ -299,11 +299,11 @@ public sealed partial class DisplayPage : Page
             return;
 
         var staged = ViewModel.HasPendingArrangement;
-        var fill = FindBrush("CardBackgroundFillColorDefaultBrush");
-        var selectedFill = FindBrush("AccentFillColorDefaultBrush");
+        var fill = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 0x26, 0x28, 0x32));
+        var selectedFill = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 0x39, 0x2E, 0x29));
         var stroke = FindBrush("CardStrokeColorDefaultBrush");
         var label = FindBrush("TextFillColorPrimaryBrush");
-        var selectedLabel = FindBrush("TextOnAccentFillColorPrimaryBrush");
+        var selectedLabel = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 0xDE, 0xA4, 0x7E));
 
         foreach (var rect in _layout.Rects)
         {
@@ -318,7 +318,7 @@ public sealed partial class DisplayPage : Page
                 Height = Math.Max(rect.Height, 36),
                 Style = (Style)Resources["DisplayTileStyle"],
                 Background = selected ? selectedFill : fill,
-                BorderBrush = stroke,
+                BorderBrush = selected ? selectedLabel : stroke,
                 BorderThickness = new Thickness(staged ? 3 : 1),
                 CornerRadius = tileRadius,
                 Padding = new Thickness(0),
@@ -327,7 +327,7 @@ public sealed partial class DisplayPage : Page
                 VerticalContentAlignment = VerticalAlignment.Stretch,
                 Content = new Border
                 {
-                    BorderBrush = stroke,
+                    BorderBrush = selected ? selectedLabel : stroke,
                     BorderThickness = new Thickness(1),
                     CornerRadius = tileRadius,
                     HorizontalAlignment = HorizontalAlignment.Stretch,

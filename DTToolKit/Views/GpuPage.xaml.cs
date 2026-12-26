@@ -424,5 +424,96 @@ namespace DTToolKit.Views
                 await _viewModel.ExportNewProfileAsync(filePath);
             }
         }
+
+        private readonly DispatcherTimer _chartTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+        private readonly Queue<double>[] _traces = { new(), new(), new() };
+        private LibreHardwareMonitor.Hardware.Computer? _graphics;
+        private void ShowSummary(object sender, RoutedEventArgs e) => SetDriverView(false);
+        private void ShowDrivers(object sender, RoutedEventArgs e) => SetDriverView(true);
+        private void SetDriverView(bool drivers)
+        {
+            SummaryArea.Visibility = drivers ? Visibility.Collapsed : Visibility.Visible;
+            DriverArea.Visibility = drivers ? Visibility.Visible : Visibility.Collapsed;
+            SummaryTab.Style = (Style)Resources[drivers ? "BreadcrumbTabInactive" : "BreadcrumbTabActive"];
+            DriverTab.Style = (Style)Resources[drivers ? "BreadcrumbTabActive" : "BreadcrumbTabInactive"];
+        }
+
+        private void StartGraphs(object sender, RoutedEventArgs e)
+        {
+            _chartTimer.Tick -= DrawGraphs;
+            _chartTimer.Tick += DrawGraphs;
+            _chartTimer.Start();
+            DrawGraphs(null, null);
+        }
+
+        private void StopGraphs(object sender, RoutedEventArgs e)
+        {
+            _chartTimer.Stop();
+            _chartTimer.Tick -= DrawGraphs;
+            try { _graphics?.Close(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+            _graphics = null;
+            foreach (var trace in _traces) trace.Clear();
+        }
+
+        private void DrawGraphs(object? sender, object? args)
+        {
+            if (SummaryArea.Visibility != Visibility.Visible || VendorLandingPanel.Visibility != Visibility.Visible) return;
+            var device = _viewModel.GpuDevices.FirstOrDefault();
+            GpuFacts.DataContext = device;
+            double? temp = null, load = null, memory = null;
+            try
+            {
+                if (_graphics == null)
+                {
+                    _graphics = new LibreHardwareMonitor.Hardware.Computer { IsGpuEnabled = true };
+                    _graphics.Open();
+                }
+                var adapters = _graphics.Hardware.Where(h => h.HardwareType is
+                    LibreHardwareMonitor.Hardware.HardwareType.GpuAmd or
+                    LibreHardwareMonitor.Hardware.HardwareType.GpuIntel or
+                    LibreHardwareMonitor.Hardware.HardwareType.GpuNvidia).ToList();
+                var gpu = adapters.FirstOrDefault(h => device != null &&
+                    (h.Name.Equals(device.Name, StringComparison.OrdinalIgnoreCase) ||
+                     h.Name.Equals(device.DisplayName, StringComparison.OrdinalIgnoreCase)))
+                    ?? (adapters.Count == 1 && _viewModel.GpuDevices.Count <= 1 ? adapters[0] : null);
+                if (gpu != null)
+                {
+                    gpu.Update();
+                    foreach (var sensor in gpu.Sensors)
+                    {
+                        if (sensor.Value is not float v || !float.IsFinite(v) || v < 0) continue;
+                        if (sensor.SensorType == LibreHardwareMonitor.Hardware.SensorType.Temperature && sensor.Name == "GPU Core") temp = v;
+                        if (sensor.SensorType == LibreHardwareMonitor.Hardware.SensorType.Load && sensor.Name == "GPU Core") load = v;
+                        if (sensor.SensorType == LibreHardwareMonitor.Hardware.SensorType.SmallData &&
+                            sensor.Name is "GPU Memory Used" or "GPU D3D Dedicated Memory Used") memory = v / 1024.0;
+                    }
+                }
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+            ThermalValue.Text = temp.HasValue ? $"{temp:0} °C" : "N/A";
+            UsageValue.Text = load.HasValue ? $"{load:0}%" : "N/A";
+            VideoValue.Text = memory.HasValue ? $"{memory:0.0} GB" : "N/A";
+            Plot(0, ThermalLine, temp);
+            Plot(1, UsageLine, load);
+            Plot(2, VideoLine, memory);
+        }
+
+        private void Plot(int i, Microsoft.UI.Xaml.Shapes.Polyline line, double? sample)
+        {
+            var trace = _traces[i];
+            if (sample.HasValue) trace.Enqueue(sample.Value); else trace.Clear();
+            if (trace.Count > 30) trace.Dequeue();
+            var points = new Microsoft.UI.Xaml.Media.PointCollection();
+            if (trace.Count > 1 && line.Parent is Grid chart)
+            {
+                double min = trace.Min(), range = Math.Max(i == 2 ? 0.5 : 10, trace.Max() - min);
+                int j = 0;
+                foreach (double value in trace)
+                    points.Add(new Windows.Foundation.Point(2 + Math.Max(0, chart.ActualWidth - 4) * j++ / (trace.Count - 1),
+                        62 - 56 * (value - min) / range));
+            }
+            line.Points = points;
+        }
+
     }
 }

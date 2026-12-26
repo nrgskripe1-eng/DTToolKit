@@ -30,7 +30,7 @@
                     <Color x:Key="SystemAccentColorDark1">#C98B63</Color>
                     <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="#141517" />
                     <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#141517" />
-                    <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="#18191E" />
+                    <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="#141517" />
                     <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#1C1D21" />
                     <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#2D2E33" />
                     <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#DEA47E" />
@@ -45,3 +45,4 @@
         </ResourceDictionary>
     </Application.Resources>
 </Application>
+
