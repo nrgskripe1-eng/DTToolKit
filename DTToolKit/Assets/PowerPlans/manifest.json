@@ -1,0 +1,352 @@
+{
+  "plans": [
+    {
+      "fileName": "adamx.pow",
+      "displayName": "AdamX",
+      "description": "AdamX's optimized power plan for balanced performance and low latency.",
+      "activeSchemeNameHints": ["AdamX Tweaking Utility Power Plan"]
+    },
+    {
+      "fileName": "AMD Ryzen Ultimate HighPower.pow",
+      "displayName": "AMD Ryzen Ultimate HighPower",
+      "description": "Ultimate high-power plan optimized for Ryzen CPUs on higher-end PCs.",
+      "activeSchemeNameHints": ["AMD Ryzen", "Ultimate HighPower", "HighPower 11-v4"]
+    },
+    {
+      "fileName": "Amit.pow",
+      "displayName": "Amit",
+      "description": "Amit's low-latency plan that reduces Windows power-saving features.",
+      "activeSchemeNameHints": ["Amit's Low Latency PowerPlan", "Amit"]
+    },
+    {
+      "fileName": "Ancel.pow",
+      "displayName": "Ancel",
+      "description": "Ancel's experimental power configuration for system optimization.",
+      "activeSchemeNameHints": ["Ancels Experimental Power Plan"]
+    },
+    {
+      "fileName": "ApexOS.pow",
+      "displayName": "ApexOS",
+      "description": "ApexOS performance-focused power plan.",
+      "activeSchemeNameHints": ["ApexOS"]
+    },
+    {
+      "fileName": "atlas.pow",
+      "displayName": "AtlasOS",
+      "description": "AtlasOS lightweight power plan for reduced latency.",
+      "activeSchemeNameHints": ["Atlas Power Plan"]
+    },
+    {
+      "fileName": "Beyond.pow",
+      "displayName": "Beyond",
+      "description": "Beyond performance plan tuned for AMD and Intel gaming systems.",
+      "activeSchemeNameHints": ["Beyond Performance AMD/Intel V1"]
+    },
+    {
+      "fileName": "bitsum.pow",
+      "displayName": "Bitsum",
+      "description": "Bitsum (Process Lasso) highest-performance power scheme.",
+      "activeSchemeNameHints": ["Bitsum Highest Performance"]
+    },
+    {
+      "fileName": "BlitzOS.pow",
+      "displayName": "BlitzOS",
+      "description": "BlitzOS high-performance power plan.",
+      "activeSchemeNameHints": ["BlitzOSv1.1", "BlitzOS"]
+    },
+    {
+      "fileName": "CactusOS_AMD.pow",
+      "displayName": "CactusOS AMD",
+      "description": "Optimized for any single-CCD AMD processor.",
+      "activeSchemeNameHints": ["CactusOS AMD"]
+    },
+    {
+      "fileName": "CactusOS_Intel_ECores.pow",
+      "displayName": "CactusOS Intel (E-Cores)",
+      "description": "Optimized for Intel processors that have E-cores enabled.",
+      "activeSchemeNameHints": ["CactusOS Intel (E-Cores)"]
+    },
+    {
+      "fileName": "CactusOS_Intel_No_ECores.pow",
+      "displayName": "CactusOS Intel (No E-Cores)",
+      "description": "Optimized for Intel processors that either have E-cores disabled or lack E-cores entirely.",
+      "activeSchemeNameHints": ["CactusOS Intel (No E-Cores)"]
+    },
+    {
+      "fileName": "Calypto.pow",
+      "displayName": "Calypto",
+      "description": "Calypto's low-latency plan that disables power-saving features.",
+      "activeSchemeNameHints": ["Calypto's Low Latency"]
+    },
+    {
+      "fileName": "DTOS Pineapple Squad Laptop.pow",
+      "displayName": "DTOS Pineapple Squad Laptop",
+      "description": "Pineapple Squad DTOS power plan tuned for laptops.",
+      "activeSchemeNameHints": ["Pineapple Laptop", "Pineapple Squad"]
+    },
+    {
+      "fileName": "DTOS Pineapple Squad OLED.pow",
+      "displayName": "DTOS Pineapple Squad OLED",
+      "description": "Pineapple Squad DTOS power plan tuned for setups with OLED monitors.",
+      "activeSchemeNameHints": ["Pineapple OLED", "Pineapple Squad"]
+    },
+    {
+      "fileName": "DTOS Pineapple Squad PC.pow",
+      "displayName": "DTOS Pineapple Squad PC",
+      "description": "Pineapple Squad DTOS power plan tuned for desktop PCs.",
+      "activeSchemeNameHints": ["Pineapple PC", "Pineapple Squad"]
+    },
+    {
+      "fileName": "EnvyOS.pow",
+      "displayName": "EnvyOS",
+      "description": "EnvyOS community performance power plan.",
+      "activeSchemeNameHints": ["EnvyOS", "Envy"]
+    },
+    {
+      "fileName": "exmfree.pow",
+      "displayName": "EXM Free",
+      "description": "EXM Free V6 plan for higher performance and lower latency.",
+      "activeSchemeNameHints": ["EXM Free Power Plan V6"]
+    },
+    {
+      "fileName": "EXO.pow",
+      "displayName": "EXO",
+      "description": "IIIEXOIII low-latency power plan.",
+      "activeSchemeNameHints": ["IIIEXOIII Low Latency", "EXO"]
+    },
+    {
+      "fileName": "FrameSyncBoost.pow",
+      "displayName": "FrameSync Boost",
+      "description": "FrameSync Labs Boost plan optimized for smooth frame delivery.",
+      "activeSchemeNameHints": ["FrameSync Labs Boost"]
+    },
+    {
+      "fileName": "hybred.pow",
+      "displayName": "Hybred",
+      "description": "Hybred low-latency plan for highest performance.",
+      "activeSchemeNameHints": ["Hybred Low Latency (HP)"]
+    },
+    {
+      "fileName": "IIIEXOIII_LOW_LATENCY.pow",
+      "displayName": "IIIEXOIII Low Latency",
+      "description": "IIIEXOIII dedicated low-latency power plan.",
+      "activeSchemeNameHints": ["IIIEXOIII Low Latency"]
+    },
+    {
+      "fileName": "Intel Core Ultimate Performance Win11.pow",
+      "displayName": "Intel Core Ultimate Performance Win11",
+      "description": "Ultimate performance plan optimized for Intel Core 11/12/13th gen on higher-end PCs.",
+      "activeSchemeNameHints": ["Intel Core", "Ultimate Performance Win11", "Ultimate Performance Win11 v1"]
+    },
+    {
+      "fileName": "IrisOS.pow",
+      "displayName": "IrisOS",
+      "description": "IrisOS low-latency power plan.",
+      "activeSchemeNameHints": ["Iris Low Latency PowerPlan", "Iris"]
+    },
+    {
+      "fileName": "JackpotOS.pow",
+      "displayName": "JackpotOS",
+      "description": "JackpotOS performance power plan for AMD and Intel.",
+      "activeSchemeNameHints": ["Jackpot2026", "JackpotOS"]
+    },
+    {
+      "fileName": "JDN.pow",
+      "displayName": "JDN",
+      "description": "JDN community power plan.",
+      "activeSchemeNameHints": ["JDN Community Plan.", "JDN"]
+    },
+    {
+      "fileName": "Kaisen.pow",
+      "displayName": "Kaisen",
+      "description": "Kaisen V5 low-latency performance-tuned power configuration.",
+      "activeSchemeNameHints": ["Kaisen V5 Lowlatency"]
+    },
+    {
+      "fileName": "kirby.pow",
+      "displayName": "Kirby",
+      "description": "Kirby power plan v1.2 for maximum performance.",
+      "activeSchemeNameHints": ["Kirby PowerPlan v1.2", "Kirby"]
+    },
+    {
+      "fileName": "Kizzimo.pow",
+      "displayName": "Kizzimo",
+      "description": "Kizzimo extreme low-latency / Latency Master plan.",
+      "activeSchemeNameHints": ["Kizzimo", "Latency Master", "Extreme Low Latency"]
+    },
+    {
+      "fileName": "DTOS Desktop.pow",
+      "displayName": "DTOS Desktop",
+      "description": "Desktop plan — full performance",
+      "activeSchemeNameHints": ["DTOS Desktop", "Kwanteks Desktop", "Kwanteks"]
+    },
+    {
+      "fileName": "DTOS Desktop OLED.pow",
+      "displayName": "DTOS Desktop OLED",
+      "description": "Desktop OLED plan — same performance as desktop; display off after 10 minutes idle.",
+      "activeSchemeNameHints": ["DTOS Desktop OLED", "Kwanteks Desktop OLED"]
+    },
+    {
+      "fileName": "DTOS Laptop.pow",
+      "displayName": "DTOS Laptop",
+      "description": "Laptop plan — tuned for use on AC or battery.",
+      "activeSchemeNameHints": ["DTOS Laptop", "Kwanteks Laptop"]
+    },
+    {
+      "fileName": "DTOS Laptop OLED.pow",
+      "displayName": "DTOS Laptop OLED",
+      "description": "Laptop OLED plan — same performance as laptop; display off after 10 minutes idle on AC or battery.",
+      "activeSchemeNameHints": ["DTOS Laptop OLED", "Kwanteks Laptop OLED"]
+    },
+    {
+      "fileName": "lawliet.pow",
+      "displayName": "Lawliet",
+      "description": "Lawliet's custom power scheme from Tweak Zone.",
+      "activeSchemeNameHints": ["Lawliet's Power Plan"]
+    },
+    {
+      "fileName": "LLG-CΞRT1F1ΞD-FOR-NON-K-CPUs.pow",
+      "displayName": "LLG Certified (Non-K CPUs)",
+      "description": "LLG certified plan tuned for non-K CPUs.",
+      "activeSchemeNameHints": ["LLG-CΞRT1F1ΞD-For-Non-K-CPUs", "Non-K"]
+    },
+    {
+      "fileName": "LLG-CΞRT1F1ΞD-FOR-PARKING+E-CORES-FIX.pow",
+      "displayName": "LLG Certified (Parking + E-Cores Fix)",
+      "description": "LLG certified plan with core parking and E-cores fixes.",
+      "activeSchemeNameHints": ["LLG-CΞRT1F1ΞD-For-Parking+E-Cores-Fix", "Parking", "E-Cores"]
+    },
+    {
+      "fileName": "LLG-CΞRT1F1ΞD.pow",
+      "displayName": "LLG Certified",
+      "description": "LLG certified performance power plan.",
+      "activeSchemeNameHints": ["LLG-CΞRT1F1ΞD", "LLG"]
+    },
+    {
+      "fileName": "LLG.pow",
+      "displayName": "LLG",
+      "description": "Low Latency Gaming community power plan.",
+      "activeSchemeNameHints": ["LLG"]
+    },
+    {
+      "fileName": "Lumin Pro Powerplan.pow",
+      "displayName": "Lumin Pro Power Plan",
+      "description": "LuminOS performance plan for high performance and low latency.",
+      "activeSchemeNameHints": ["Lumin Pro PowerPlan"]
+    },
+    {
+      "fileName": "MaxOS Low Latency Powerplan v1.pow",
+      "displayName": "MaxOS Low Latency v1",
+      "description": "MaxOS v1 low-latency plan aimed at lower DPC latency for gaming.",
+      "activeSchemeNameHints": ["MaxOS Low Latency PowerPlan"]
+    },
+    {
+      "fileName": "MaxOS Low Latency Powerplan v2.pow",
+      "displayName": "MaxOS Low Latency v2",
+      "description": "MaxOS v2 low-latency plan tuned for lower delay and reaction time.",
+      "activeSchemeNameHints": ["MaxOS Low Latency PowerPlan v2"]
+    },
+    {
+      "fileName": "MaxOS Low Latency Powerplan v3.pow",
+      "displayName": "MaxOS Low Latency v3",
+      "description": "MaxOS v3 low-latency plan tuned for low delay and reaction time.",
+      "activeSchemeNameHints": ["MaxOS Low Latency PowerPlan v3"]
+    },
+    {
+      "fileName": "nexus.pow",
+      "displayName": "Nexus",
+      "description": "Nexus LiteOS gaming power plan for strong desktop performance.",
+      "activeSchemeNameHints": ["Nexus LiteOS PowerPlan"]
+    },
+    {
+      "fileName": "NovaOS.pow",
+      "displayName": "NovaOS",
+      "description": "NovaOS plan optimized for responsiveness and throughput.",
+      "activeSchemeNameHints": ["NovaOS"]
+    },
+    {
+      "fileName": "NOVERSE-Performance.pow",
+      "displayName": "Noverse Performance",
+      "description": "Noverse high-performance power plan.",
+      "activeSchemeNameHints": ["Noverse Performance", "Noverse"]
+    },
+    {
+      "fileName": "OverTweak AMD.pow",
+      "displayName": "OverTweak AMD",
+      "description": "OverTweak focus-power plan for AMD systems.",
+      "activeSchemeNameHints": ["OverTweak", "OverTweakr AMD", "Focus Power"]
+    },
+    {
+      "fileName": "PeakOS.pow",
+      "displayName": "PeakOS",
+      "description": "PeakOS ultra-low latency maximum performance configuration.",
+      "activeSchemeNameHints": ["PeakOS"]
+    },
+    {
+      "fileName": "powerx.pow",
+      "displayName": "PowerX",
+      "description": "PowerX v2 for maximum performance and minimum input lag.",
+      "activeSchemeNameHints": ["PowerX v2", "PowerX"]
+    },
+    {
+      "fileName": "RaxOS.pow",
+      "displayName": "RaxOS",
+      "description": "RaxOS power plan favoring performance over energy saving.",
+      "activeSchemeNameHints": ["RaxOS PowerPlan", "RaxOS"]
+    },
+    {
+      "fileName": "sapphire.pow",
+      "displayName": "SapphireOS",
+      "description": "SapphireOS community power plan.",
+      "activeSchemeNameHints": ["SapphireOS PowerPlan", "Sapphire"]
+    },
+    {
+      "fileName": "Slower.pow",
+      "displayName": "Slower",
+      "description": "Slower unlock-maximum-performance power plan.",
+      "activeSchemeNameHints": ["Slower", "Unlock Maximum Performance"]
+    },
+    {
+      "fileName": "TrinityOS.pow",
+      "displayName": "TrinityOS",
+      "description": "TrinityOS community performance power plan.",
+      "activeSchemeNameHints": ["TrinityOS"]
+    },
+    {
+      "fileName": "VainOS.pow",
+      "displayName": "VainOS",
+      "description": "VainOS community power plan.",
+      "activeSchemeNameHints": ["VainOS", "Vain"]
+    },
+    {
+      "fileName": "vtrl.pow",
+      "displayName": "VTRL",
+      "description": "VTRL Optimizer high-performance power plan.",
+      "activeSchemeNameHints": ["VTRL Optimized", "VTRL Optimizer"]
+    },
+    {
+      "fileName": "Xilly.pow",
+      "displayName": "Xilly",
+      "description": "Xilly high-performance community power plan.",
+      "activeSchemeNameHints": ["Xilly Power", "Xilly"]
+    },
+    {
+      "fileName": "xos.pow",
+      "displayName": "XOS",
+      "description": "XOS / Imribiy community power plan.",
+      "activeSchemeNameHints": ["Imribiy Power Plan", "XOS"]
+    },
+    {
+      "fileName": "Yuki High-Performance.pow",
+      "displayName": "Yuki High-Performance",
+      "description": "Yuki high-performance community power plan.",
+      "activeSchemeNameHints": ["Yuki High-Performance", "Yuki"]
+    },
+    {
+      "fileName": "Zoyata.pow",
+      "displayName": "Zoyata",
+      "description": "Zoyata low-latency ultimate performance power plan.",
+      "activeSchemeNameHints": ["Zoyata", "Low Latency"]
+    }
+  ]
+}

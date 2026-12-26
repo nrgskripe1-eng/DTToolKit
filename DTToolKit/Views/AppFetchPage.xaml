@@ -1,0 +1,723 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    Background="{StaticResource DtAppBgBrush}"
+    x:Class="DTToolKit.Views.AppFetchPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:DTToolKit.Views"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:viewmodel="using:DTToolKit.ViewModels"
+    d:DataContext="{d:DesignInstance Type=viewmodel:AppFetchPageViewModel}"
+    Loaded="Page_Loaded"
+    mc:Ignorable="d">
+
+    <Page.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <local:BoolToVisibilityInverseConverter x:Key="BoolToVisibilityInverseConverter" />
+        <local:ImageSourceConverter x:Key="ImageSourceConverter" />
+    </Page.Resources>
+
+    <Grid>
+        <Grid.Resources>
+            <SolidColorBrush x:Key="ButtonBackground" Color="#26272E" />
+            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#33353D" />
+            <SolidColorBrush x:Key="ButtonBorderBrush" Color="#32343A" />
+            <SolidColorBrush x:Key="TextControlBackground" Color="#141519" />
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="#24252C" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#392D27" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#49372D" />
+            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#1D1E24" />
+            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#2B2C33" />
+            <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+        </Grid.Resources>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ScrollViewer
+            x:Name="MainScrollViewer"
+            HorizontalContentAlignment="Stretch"
+            HorizontalScrollBarVisibility="Disabled"
+            HorizontalScrollMode="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <StackPanel
+                Margin="28,20,28,32"
+                HorizontalAlignment="Stretch"
+                Spacing="16">
+
+                <!--  Page heading  -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Image
+                        Width="52"
+                        Height="52"
+                        Margin="0,0,16,0"
+                        Source="ms-appx:///assets/Icons/Installer.png"
+                        Stretch="Uniform" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock
+                            Style="{StaticResource DtInteriorTitle}"
+                            FontWeight="SemiBold"
+                            Text="Installers" local:LocalizedText.TextKey="AppFetchPageText67A0C620AF19" />
+                        <TextBlock
+                            Foreground="{StaticResource DtTextSecondaryBrush}"
+                            Text="Get everyday apps from trusted sources, or search the Microsoft Store catalog." local:LocalizedText.TextKey="AppFetchPageText3026BA63725A"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+
+                <InfoBar
+                    IsClosable="False"
+                    IsOpen="True"
+                    Message="Selected apps use Microsoft's WinGet package catalog. Every card also keeps a publisher link for manual downloads." local:LocalizedText.MessageKey="AppFetchPageMessage161B2EDB70D9"
+                    Severity="Success"
+                    Title="Official sources" local:LocalizedText.TitleKey="AppFetchPageTitle708CC1A604F0" />
+
+                <!--  Curated installer controls  -->
+                <Grid Style="{StaticResource DtPanelGrid}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4">
+                        <TextBlock
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Text="App catalog" local:LocalizedText.TextKey="AppFetchPageTextBFDC5E280E8C" />
+                        <TextBlock
+                            Foreground="{StaticResource DtTextSecondaryBrush}"
+                            Text="Search the curated library, filter by category, or start with the Essentials preset." local:LocalizedText.TextKey="AppFetchPageTextCD82567A5BEE"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            FontSize="12"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Text="{Binding CatalogResultsSummary, Mode=OneWay}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Bottom" Orientation="Horizontal" Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <ToggleButton
+                                x:Name="GridInstallerViewButton"
+                                Padding="8,4"
+                                AutomationProperties.Name="Grid view"
+                                Click="InstallerViewModeButton_Click"
+                                IsChecked="True"
+                                Tag="Grid"
+                                ToolTipService.ToolTip="Grid view">
+                                <FontIcon FontSize="16" Glyph="&#xECA5;" />
+                            </ToggleButton>
+                            <ToggleButton
+                                x:Name="ListInstallerViewButton"
+                                Padding="8,4"
+                                AutomationProperties.Name="List view"
+                                Click="InstallerViewModeButton_Click"
+                                Tag="List"
+                                ToolTipService.ToolTip="List view">
+                                <FontIcon FontSize="16" Glyph="&#xE8FD;" />
+                            </ToggleButton>
+                        </StackPanel>
+                        <ProgressRing
+                            Width="18"
+                            Height="18"
+                            IsActive="{Binding IsRefreshingInstallerStates, Mode=OneWay}"
+                            Visibility="{Binding IsRefreshingInstallerStates, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        <Button
+                            Command="{Binding RefreshInstallerStatesCommand}"
+                            Content="Refresh" local:LocalizedText.ContentKey="AppFetchPageContent2AB48378ABE3"
+                            IsEnabled="{Binding CanRefreshInstallerStates, Mode=OneWay}" />
+                    </StackPanel>
+                </Grid>
+
+                <Border Style="{StaticResource DtCardStyle}">
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <AutoSuggestBox
+                            MinWidth="280"
+                            PlaceholderText="Search apps — try browser, Git, music..." local:LocalizedText.PlaceholderTextKey="AppFetchPagePlaceholderText5141A9F33B95"
+                            Text="{Binding CatalogSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                            <AutoSuggestBox.QueryIcon>
+                                <FontIcon Glyph="&#xE721;" />
+                            </AutoSuggestBox.QueryIcon>
+                        </AutoSuggestBox>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Foreground="{StaticResource DtTextSecondaryBrush}"
+                                Text="Category" local:LocalizedText.TextKey="AppFetchPageText9F2D0D0AB06B" />
+                            <ComboBox
+                                MinWidth="165"
+                                ItemsSource="{Binding Categories, Mode=OneWay}"
+                                SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Foreground="{StaticResource DtTextSecondaryBrush}"
+                                Text="Show" local:LocalizedText.TextKey="Installer_FilterLabel" />
+                            <ComboBox
+                                MinWidth="145"
+                                ItemsSource="{Binding AvailabilityFilters, Mode=OneWay}"
+                                SelectedItem="{Binding SelectedAvailabilityFilter, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource DtCardStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="10">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="15"
+                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                    Glyph="&#xE735;" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontWeight="SemiBold"
+                                    Text="{Binding SelectedSummary, Mode=OneWay}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button
+                                    Command="{Binding SelectEssentialsCommand}"
+                                    Content="Add essentials" local:LocalizedText.ContentKey="AppFetchPageContent228F711511BB" />
+                                <Button
+                                    Command="{Binding ShowAllAppsCommand}"
+                                    Content="Show all"
+                                    Visibility="{Binding ShowSelectedOnly, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    local:LocalizedText.ContentKey="Installer_ShowAll" />
+                                <Button
+                                    Command="{Binding ClearInstallerSelectionCommand}"
+                                    Content="Clear queue" local:LocalizedText.ContentKey="AppFetchPageContentABEB855B4156" />
+                            </StackPanel>
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{StaticResource DtTextSecondaryBrush}"
+                                Text="{Binding InstallerStatusSummary, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button
+                            Grid.Column="1"
+                            MinWidth="156"
+                            VerticalAlignment="Center"
+                            Command="{Binding InstallSelectedCommand}"
+                            Content="{Binding InstallSelectedText, Mode=OneWay}"
+                            IsEnabled="{Binding CanInstallSelected, Mode=OneWay}"
+                            Style="{StaticResource AccentButtonStyle}" />
+                    </Grid>
+                </Border>
+
+                <!--  Sequential installation queue  -->
+                <Border
+                    Padding="18"
+                    Background="{StaticResource DtSurfaceBrush}"
+                    BorderBrush="{StaticResource DtCopperBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Visibility="{Binding IsQueueVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="3">
+                                <TextBlock
+                                    FontSize="18"
+                                    FontWeight="SemiBold"
+                                    Text="Installation queue" local:LocalizedText.TextKey="AppFetchPageText0B8013CF2C7A" />
+                                <TextBlock
+                                    Foreground="{StaticResource DtTextSecondaryBrush}"
+                                    Text="{Binding QueueSummary, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button
+                                    Command="{Binding RetryFailedCommand}"
+                                    Content="Retry failed" local:LocalizedText.ContentKey="AppFetchPageContent762515BE0BB5"
+                                    IsEnabled="{Binding CanRetryFailed, Mode=OneWay}"
+                                    Style="{StaticResource AccentButtonStyle}" />
+                                <Button
+                                    Command="{Binding CancelInstallQueueCommand}"
+                                    Content="Cancel queue" local:LocalizedText.ContentKey="AppFetchPageContentD35A08A87AA1"
+                                    IsEnabled="{Binding IsInstallingQueue, Mode=OneWay}" />
+                                <Button
+                                    Command="{Binding DismissInstallQueueCommand}"
+                                    Content="Close" local:LocalizedText.ContentKey="AppFetchPageContentE4D96BC06E38"
+                                    IsEnabled="{Binding CanDismissQueue, Mode=OneWay}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding InstallQueue, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Margin="0,0,0,8"
+                                        Padding="12"
+                                        Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                        CornerRadius="6">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border
+                                                Width="34"
+                                                Height="34"
+                                                Padding="6"
+                                                Background="White"
+                                                CornerRadius="7">
+                                                <Image Source="{Binding IconSource, Converter={StaticResource ImageSourceConverter}}" Stretch="Uniform" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock
+                                                    FontWeight="SemiBold"
+                                                    Text="{Binding Name}" />
+                                                <TextBlock
+                                                    FontSize="12"
+                                                    Foreground="{StaticResource DtTextSecondaryBrush}"
+                                                    Text="{Binding Detail}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    ToolTipService.ToolTip="{Binding DetailToolTip}" />
+                                                <ProgressBar
+                                                    Height="3"
+                                                    Margin="0,5,0,0"
+                                                    Maximum="100"
+                                                    Minimum="0"
+                                                    Value="{Binding Progress}"
+                                                    Visibility="{Binding IsInstalling, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            </StackPanel>
+                                            <!--  Portable app actions (Launch / Open folder)  -->
+                                            <StackPanel
+                                                Grid.Column="2"
+                                                Orientation="Horizontal"
+                                                Spacing="4"
+                                                VerticalAlignment="Center"
+                                                Visibility="{Binding CanLaunchOrOpenFolder, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <Button
+                                                    Padding="6,4"
+                                                    Click="PortableAppLaunch_Click"
+                                                    ToolTipService.ToolTip="Launch this app">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <FontIcon FontSize="12" Glyph="&#xE768;" />
+                                                        <TextBlock FontSize="12" Text="Launch" local:LocalizedText.TextKey="PortableApp_Launch" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button
+                                                    Padding="6,4"
+                                                    Click="PortableAppOpenFolder_Click"
+                                                    ToolTipService.ToolTip="Open the install folder in File Explorer">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <FontIcon FontSize="12" Glyph="&#xE838;" />
+                                                        <TextBlock FontSize="12" Text="Open folder" local:LocalizedText.TextKey="PortableApp_OpenFolder" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                            <Grid
+                                                Grid.Column="3"
+                                                Width="28"
+                                                Height="28"
+                                                VerticalAlignment="Center"
+                                                ToolTipService.ToolTip="{Binding DetailToolTip}">
+                                                <FontIcon
+                                                    FontSize="16"
+                                                    Glyph="{Binding StateGlyph}" />
+                                                <ProgressRing
+                                                    Width="24"
+                                                    Height="24"
+                                                    IsActive="{Binding IsInstalling}"
+                                                    Visibility="{Binding IsInstalling, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!--  No nested scroller: the repeater virtualizes against the outer
+                  MainScrollViewer. A capped inner viewport broke scroll chaining
+                  (bottom unreachable) and mismeasured the edge rows.  -->
+                    <ItemsRepeater
+                        x:Name="FeaturedInstallersRepeater"
+                        ItemsSource="{Binding FeaturedInstallers, Mode=OneWay}"
+                        Visibility="{Binding HasNoCatalogResults, Mode=OneWay, Converter={StaticResource BoolToVisibilityInverseConverter}}">
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout
+                                ItemsJustification="Start"
+                                ItemsStretch="Fill"
+                                MinColumnSpacing="12"
+                                MinItemHeight="268"
+                                MinItemWidth="270"
+                                MinRowSpacing="12" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                        <DataTemplate>
+                            <Border
+                                MinHeight="268"
+                                Padding="16"
+                                Background="{StaticResource DtSurfaceBrush}"
+                                BorderBrush="{StaticResource DtBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border
+                                            Width="48"
+                                            Height="48"
+                                            Margin="0,0,14,0"
+                                            Padding="6"
+                                            Background="White"
+                                            CornerRadius="10">
+                                            <Image
+                                                Source="{Binding IconSource, Converter={StaticResource ImageSourceConverter}}"
+                                                Stretch="Uniform" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock
+                                                FontSize="15"
+                                                FontWeight="SemiBold"
+                                                MaxLines="2"
+                                                Text="{Binding Name}"
+                                                TextTrimming="WordEllipsis"
+                                                TextWrapping="Wrap" />
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock
+                                                    FontSize="12"
+                                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                                    Text="{Binding Category}" />
+                                                <Border
+                                                    Padding="5,1"
+                                                    Background="{ThemeResource SystemAccentColorLight2}"
+                                                    CornerRadius="6"
+                                                    Visibility="{Binding IsEssential, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                    <TextBlock
+                                                        FontSize="10"
+                                                        Foreground="White"
+                                                        Text="Essential" local:LocalizedText.TextKey="AppFetchPageTextB91F12E76200" />
+                                                </Border>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        MinHeight="40"
+                                        Margin="0,16,0,12"
+                                        Foreground="{StaticResource DtTextSecondaryBrush}"
+                                        MaxLines="2"
+                                        Text="{Binding Description}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="WrapWholeWords" />
+                                    <Border
+                                        Grid.Row="2"
+                                        Margin="0,0,0,10"
+                                        Padding="9,6"
+                                        Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                        CornerRadius="6"
+                                        Visibility="{Binding IsManualOnly, Mode=OneWay, Converter={StaticResource BoolToVisibilityInverseConverter}}">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid Width="18" Height="18" VerticalAlignment="Center">
+                                                <FontIcon
+                                                    FontSize="14"
+                                                    Glyph="{Binding StatusGlyph, Mode=OneWay}" />
+                                                <ProgressRing
+                                                    Width="17"
+                                                    Height="17"
+                                                    IsActive="{Binding IsCheckingStatus, Mode=OneWay}"
+                                                    Visibility="{Binding IsCheckingStatus, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            </Grid>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock
+                                                    FontSize="12"
+                                                    FontWeight="SemiBold"
+                                                    Text="{Binding StatusText, Mode=OneWay}" />
+                                                <TextBlock
+                                                    FontSize="11"
+                                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                                    Text="{Binding StatusDetail, Mode=OneWay}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <Button
+                                        Grid.Row="2"
+                                        Margin="0,0,0,10"
+                                        Padding="0"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch"
+                                        VerticalContentAlignment="Center"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Click="InstallerPrimaryAction_Click"
+                                        CornerRadius="6"
+                                        PointerEntered="ManualSetupCard_PointerEntered"
+                                        PointerExited="ManualSetupCard_PointerExited"
+                                        ToolTipService.ToolTip="Open the official setup page"
+                                        Visibility="{Binding IsManualOnly, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <Border
+                                            Padding="9,6"
+                                            Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                            CornerRadius="6">
+                                            <Grid ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <FontIcon
+                                                    Width="18"
+                                                    Height="18"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="14"
+                                                    Glyph="{Binding StatusGlyph, Mode=OneWay}" />
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock
+                                                        FontSize="12"
+                                                        FontWeight="SemiBold"
+                                                        Text="{Binding StatusText, Mode=OneWay}" />
+                                                    <TextBlock
+                                                        FontSize="11"
+                                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                                        Text="{Binding StatusDetail, Mode=OneWay}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </Button>
+                                    <StackPanel Grid.Row="3" Spacing="8">
+                                        <HyperlinkButton
+                                            HorizontalAlignment="Left"
+                                            Padding="0"
+                                            NavigateUri="{Binding DownloadUri}"
+                                            VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                                <TextBlock Text="{Binding PublisherLinkText, Mode=OneWay}" />
+                                                <FontIcon FontSize="11" Glyph="&#xE8A7;" />
+                                            </StackPanel>
+                                        </HyperlinkButton>
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox
+                                                VerticalAlignment="Center"
+                                                Content="{Binding QueueSelectionText, Mode=OneWay}"
+                                                IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                ToolTipService.ToolTip="Add this app to the multi-app queue"
+                                                Visibility="{Binding CanSelect, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            <StackPanel Grid.Column="1" HorizontalAlignment="Right" Spacing="6">
+                                                <Button
+                                                    MinWidth="72"
+                                                    Click="InstallerPrimaryAction_Click"
+                                                    Content="{Binding PrimaryActionText, Mode=OneWay}"
+                                                    Style="{StaticResource AccentButtonStyle}"
+                                                    ToolTipService.ToolTip="Install or update this app"
+                                                    Visibility="{Binding CanSelect, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                                <Button
+                                                    HorizontalAlignment="Right"
+                                                    MinWidth="86"
+                                                    Click="InstallerUninstall_Click"
+                                                    Content="{Binding UninstallActionText, Mode=OneWay}"
+                                                    IsEnabled="{Binding IsUninstallButtonEnabled, Mode=OneWay}"
+                                                    ToolTipService.ToolTip="Uninstall this app"
+                                                    Visibility="{Binding CanUninstall, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                                <Button
+                                                    HorizontalAlignment="Right"
+                                                    Click="InstallerShortcut_Click"
+                                                    Content="{Binding DesktopShortcutActionText, Mode=OneWay}"
+                                                    ToolTipService.ToolTip="Add or remove a desktop shortcut for this portable app"
+                                                    Visibility="{Binding CanManageDesktopShortcut, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+
+                <Border
+                    Padding="32"
+                    Background="{StaticResource DtSurfaceBrush}"
+                    BorderBrush="{StaticResource DtBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Visibility="{Binding HasNoCatalogResults, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel HorizontalAlignment="Center" Spacing="8">
+                        <FontIcon
+                            HorizontalAlignment="Center"
+                            FontSize="28"
+                            Foreground="{StaticResource DtTextSecondaryBrush}"
+                            Glyph="&#xE721;" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            FontSize="18"
+                            FontWeight="SemiBold"
+                            Text="{Binding CatalogEmptyTitle, Mode=OneWay}" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            Foreground="{StaticResource DtTextSecondaryBrush}"
+                            Text="{Binding CatalogEmptyDescription, Mode=OneWay}"
+                            TextWrapping="Wrap" />
+                        <Button
+                            HorizontalAlignment="Center"
+                            Command="{Binding ShowAllAppsCommand}"
+                            Content="Show all"
+                            Visibility="{Binding ShowSelectedOnly, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                            local:LocalizedText.ContentKey="Installer_ShowAll" />
+                    </StackPanel>
+                </Border>
+
+                <!--  Microsoft Store search  -->
+                <Border
+                    Padding="20"
+                    Background="{StaticResource DtSurfaceBrush}"
+                    BorderBrush="{StaticResource DtBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <StackPanel Spacing="14">
+                        <StackPanel Spacing="4">
+                            <TextBlock
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Text="Microsoft Store search" local:LocalizedText.TextKey="AppFetchPageText08D995568EAB" />
+                            <TextBlock
+                                Foreground="{StaticResource DtTextSecondaryBrush}"
+                                Text="Search by app name, publisher, or product ID." local:LocalizedText.TextKey="AppFetchPageText4B4E9224FD31"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <AutoSuggestBox
+                                x:Name="SearchBox"
+                                MinWidth="240"
+                                PlaceholderText="Try Spotify, PowerToys, or WhatsApp" local:LocalizedText.PlaceholderTextKey="AppFetchPagePlaceholderText8D94D6072F17"
+                                QuerySubmitted="SearchBox_QuerySubmitted">
+                                <AutoSuggestBox.QueryIcon>
+                                    <FontIcon Glyph="&#xE721;" />
+                                </AutoSuggestBox.QueryIcon>
+                            </AutoSuggestBox>
+                            <Button
+                                Grid.Column="1"
+                                Margin="10,0,0,0"
+                                Click="SearchButton_Click"
+                                Content="Search" local:LocalizedText.ContentKey="AppFetchPageContent13F898CC2532"
+                                Style="{StaticResource AccentButtonStyle}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!--  Search status and results  -->
+                <StackPanel x:Name="ResultsSection" Spacing="14">
+                    <InfoBar
+                        IsClosable="True"
+                        IsOpen="{Binding HasError, Mode=OneWay}"
+                        Message="{Binding ErrorMessage, Mode=OneWay}"
+                        Severity="Error"
+                        Title="Installers" local:LocalizedText.TitleKey="AppFetchPageTitleC1B1A65A8077" />
+
+                    <InfoBar
+                        IsClosable="False"
+                        IsOpen="{Binding IsXboxServicesTweakApplied, Mode=OneWay}"
+                        Message="DTToolKit's Xbox-services tweak can prevent some games and Xbox apps from installing or running. Revert it here if an install fails." local:LocalizedText.MessageKey="AppFetchPageMessage0F37F891C40C"
+                        Severity="Warning"
+                        Title="Some apps may need Xbox services" local:LocalizedText.TitleKey="AppFetchPageTitle334C04027D82">
+                        <InfoBar.ActionButton>
+                            <Button
+                                Command="{Binding RevertXboxServicesTweakCommand}"
+                                Content="Revert tweak" local:LocalizedText.ContentKey="AppFetchPageContentE3EC6F22138E"
+                                IsEnabled="{Binding IsRevertXboxServicesButtonEnabled, Mode=OneWay}" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+
+                    <ProgressRing
+                        Width="32"
+                        Height="32"
+                        Margin="0,12,0,8"
+                        HorizontalAlignment="Center"
+                        IsActive="{Binding IsLoading, Mode=OneWay}"
+                        Visibility="{Binding IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                    <ItemsControl ItemsSource="{Binding Results}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <controls:SettingsCard
+                                    Margin="0,0,0,10"
+                                    Description="{Binding Description, Mode=OneWay}"
+                                    Header="{Binding Name, Mode=OneWay}"
+                                    Style="{StaticResource ConfigurationSettingsCardTemplate}">
+                                    <controls:SettingsCard.HeaderIcon>
+                                        <BitmapIcon
+                                            ShowAsMonochrome="False"
+                                            UriSource="{Binding IconUri, Mode=OneWay}" />
+                                    </controls:SettingsCard.HeaderIcon>
+                                    <StackPanel MinWidth="190" Spacing="8">
+                                        <TextBlock
+                                            HorizontalAlignment="Right"
+                                            FontSize="12"
+                                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                            Text="{Binding Publisher, Mode=OneWay}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <ProgressBar
+                                            Height="4"
+                                            Maximum="100"
+                                            Minimum="0"
+                                            Value="{Binding Progress, Mode=OneWay}"
+                                            Visibility="{Binding IsBusy, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                                            <HyperlinkButton
+                                                Padding="8,4"
+                                                Content="Store page" local:LocalizedText.ContentKey="AppFetchPageContent7E0F37EE3622"
+                                                NavigateUri="{Binding StorePageUri, Mode=OneWay}" />
+                                            <Button
+                                                Command="{Binding CancelCommand, Mode=OneWay}"
+                                                Content="Cancel" local:LocalizedText.ContentKey="AppFetchPageContent33AFBAF2F078"
+                                                Visibility="{Binding IsCancelable, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            <Button
+                                                Command="{Binding InstallOrUninstallCommand, Mode=OneWay}"
+                                                Content="{Binding ButtonText, Mode=OneWay}"
+                                                IsEnabled="{Binding IsButtonEnabled, Mode=OneWay}"
+                                                Style="{StaticResource AccentButtonStyle}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </controls:SettingsCard>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+        <Grid Grid.Row="1" Margin="28,4,28,0" Padding="0,10,0,12" BorderBrush="{StaticResource DtBorderBrush}" BorderThickness="0,1,0,0">
+            <TextBlock FontSize="11" Foreground="{StaticResource DtTextSecondaryBrush}"><Run Text="Dynamic Tweaks" FontWeight="SemiBold" /><Run Text="  /  Mika" /></TextBlock>
+            <TextBlock FontSize="11" HorizontalAlignment="Right" Foreground="{StaticResource DtTextSecondaryBrush}" Text="DTToolKit" />
+        </Grid>
+    </Grid>
+</Page>

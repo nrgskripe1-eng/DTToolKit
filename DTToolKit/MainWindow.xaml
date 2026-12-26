@@ -1,0 +1,542 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="DTToolKit.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:DTToolKit.Controls"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:DTToolKit"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Title="DTToolKit"
+    mc:Ignorable="d">
+    <Window.SystemBackdrop>
+        <MicaBackdrop Kind="Base" />
+    </Window.SystemBackdrop>
+    <Grid x:Name="RootGrid">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TitleBar
+            x:Name="AppTitleBar"
+            Grid.Row="0"
+            Grid.Column="1"
+            Height="44"
+            Margin="0"
+            Background="{StaticResource DtNavBgBrush}"
+            VerticalAlignment="Stretch"
+            IsPaneToggleButtonVisible="False"
+            PaneToggleRequested="AppTitleBar_PaneToggleRequested"
+            AutomationProperties.AutomationId="AppTitleBar"
+            Canvas.ZIndex="1">
+            <TitleBar.LeftHeader>
+                <StackPanel Orientation="Horizontal" Spacing="20" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="DT" FontSize="15" FontWeight="Bold" FontStyle="Italic" Foreground="{StaticResource DtCopperBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="AppTitle" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource DtTextPrimaryBrush}" VerticalAlignment="Center" Text="DTToolKit" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <Button Background="Transparent" BorderThickness="0,0,0,2" BorderBrush="{StaticResource DtCopperBrush}" Padding="10,6" Tag="HomePage" Click="TopNav_Click" Foreground="{StaticResource DtCopperBrush}" Content="Overview" />
+                        <Button Background="Transparent" BorderThickness="0" Padding="10,6" Foreground="{StaticResource DtTextSecondaryBrush}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="Tools" />
+                                <FontIcon FontSize="10" Glyph="&#xE70D;" />
+                            </StackPanel>
+                            <Button.Flyout>
+                                <MenuFlyout>
+                                    <MenuFlyoutItem Text="Display" Tag="DisplayPage" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Audio Mixer" Tag="AudioMixerPage" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Needs Attention" Tag="NeedsAttentionPage" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Installer" Tag="AppFetchPage" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Uninstaller" Tag="UninstallerPage" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Power Plans" Tag="PowerPlansPage" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Games" Tag="GamesPage" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="GPU" Tag="GpuPage" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Specs" Tag="SpecsPage" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Drives Cleaner" Tag="DrivesCleanerPage" Click="TopNav_Click" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button Background="Transparent" BorderThickness="0" Padding="10,6" Foreground="{StaticResource DtTextSecondaryBrush}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="Configuration" />
+                                <FontIcon FontSize="10" Glyph="&#xE70D;" />
+                            </StackPanel>
+                            <Button.Flyout>
+                                <MenuFlyout>
+                                    <MenuFlyoutItem Text="Tweaks" Tag="Config:Tweaks" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="General Configuration" Tag="Config:General" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Interface Tweaks" Tag="Config:Interface" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Windows Settings" Tag="Config:Windows" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Advanced Configuration" Tag="Config:Advanced" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Security" Tag="Config:Security" Click="TopNav_Click" />
+                                    <MenuFlyoutItem Text="Restoration" Tag="Config:Troubleshooting" Click="TopNav_Click" />
+                                    <MenuFlyoutSeparator />
+                                    <MenuFlyoutItem Text="Customizations" Tag="AdjustmentsPage" Click="TopNav_Click" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button Background="Transparent" BorderThickness="0" Padding="10,6" Tag="NewProfilePage" Click="TopNav_Click" Foreground="{StaticResource DtTextSecondaryBrush}" Content="Profiles" />
+                        <Button Background="Transparent" BorderThickness="0" Padding="10,6" Tag="SettingsPage" Click="TopNav_Click" Foreground="{StaticResource DtTextSecondaryBrush}" Content="Settings" />
+                    </StackPanel>
+                </StackPanel>
+            </TitleBar.LeftHeader>
+            <TitleBar.Content>
+                <AutoSuggestBox
+                    x:Name="SearchBox"
+                    AutomationProperties.Name="Basic AutoSuggestBox"
+                    SuggestionChosen="AutoSuggestBox_SuggestionChosen"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center"
+                    Width="320"
+                    TextChanged="AutoSuggestBox_TextChanged">
+                    <AutoSuggestBox.QueryIcon>
+                        <BitmapIcon ShowAsMonochrome="False" UriSource="ms-appx:///assets/Icons/SearchBar.png" />
+                    </AutoSuggestBox.QueryIcon>
+                </AutoSuggestBox>
+            </TitleBar.Content>
+        </TitleBar>
+        <NavigationView
+            x:Name="NavigationViewControl"
+            Grid.Row="1"
+            Grid.Column="1"
+            PaneDisplayMode="Top"
+            IsPaneVisible="False"
+            Background="{StaticResource DtAppBgBrush}"
+            AlwaysShowHeader="False"
+            BackRequested="NavigationViewControl_BackRequested"
+            IsPaneToggleButtonVisible="False"
+            Header="Default Header"
+            IsSettingsVisible="False"
+            IsTabStop="False"
+            IsTitleBarAutoPaddingEnabled="False"
+            OpenPaneLength="260"
+            SelectionChanged="NavigationViewControl_SelectionChanged">
+            <!--Main Content-->
+            <NavigationView.Content>
+                <Grid Background="{StaticResource DtAppBgBrush}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <!-- In-flow update banners: stacked so both can show without overlap. -->
+                    <StackPanel Grid.Row="0" Spacing="0">
+                        <InfoBar
+                            x:Name="DtosUpdateInfoBar"
+                            Margin="0,8,12,4"
+                            HorizontalAlignment="Stretch"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            IsClosable="True"
+                            IsOpen="False"
+                            Severity="Informational">
+                            <StackPanel Spacing="12">
+                                <TextBlock
+                                    x:Name="DtosUpdatePublished"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    TextWrapping="WrapWholeWords"
+                                    Visibility="Collapsed" />
+                                <toolkit:WrapPanel
+                                    HorizontalSpacing="8"
+                                    Orientation="Horizontal"
+                                    VerticalSpacing="8">
+                                    <Button
+                                        x:Name="DtosViewReleaseButton"
+                                        Click="DtosViewReleaseButton_Click"
+                                        Style="{StaticResource AccentButtonStyle}" />
+                                    <Button
+                                        x:Name="DtosRemindLaterButton"
+                                        Click="DtosRemindLaterButton_Click" />
+                                    <Button
+                                        x:Name="DtosSkipVersionButton"
+                                        Click="DtosSkipVersionButton_Click" />
+                                </toolkit:WrapPanel>
+                            </StackPanel>
+                        </InfoBar>
+                        <InfoBar
+                            x:Name="DTToolKitUpdateInfoBar"
+                            Margin="0,0,12,4"
+                            HorizontalAlignment="Stretch"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            IsClosable="True"
+                            IsOpen="False"
+                            Severity="Informational">
+                            <StackPanel Spacing="12">
+                                <TextBlock
+                                    x:Name="DTToolKitUpdatePublished"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    TextWrapping="WrapWholeWords"
+                                    Visibility="Collapsed" />
+                                <toolkit:WrapPanel
+                                    HorizontalSpacing="8"
+                                    Orientation="Horizontal"
+                                    VerticalSpacing="8">
+                                    <Button
+                                        x:Name="DTToolKitViewReleaseButton"
+                                        Click="DTToolKitViewReleaseButton_Click"
+                                        Style="{StaticResource AccentButtonStyle}" />
+                                    <Button
+                                        x:Name="DTToolKitRemindLaterButton"
+                                        Click="DTToolKitRemindLaterButton_Click" />
+                                    <Button
+                                        x:Name="DTToolKitSkipVersionButton"
+                                        Click="DTToolKitSkipVersionButton_Click" />
+                                </toolkit:WrapPanel>
+                            </StackPanel>
+                        </InfoBar>
+                    </StackPanel>
+                    <Grid Grid.Row="1">
+                        <Frame
+                            x:Name="ContentFrame"
+                            Navigated="ContentFrame_Navigated"
+                            NavigationFailed="ContentFrame_NavigationFailed" />
+                        <InfoBar
+                            x:Name="UpdateTitleBar"
+                            Margin="0,26,36,0"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Background="#30313E"
+                            IsOpen="False">
+                            <InfoBar.ActionButton>
+                                <HyperlinkButton x:Name="LearnMoreBtn" NavigateUri="https://dynamictweaks.netlify.app/" />
+                            </InfoBar.ActionButton>
+                        </InfoBar>
+                    </Grid>
+                </Grid>
+            </NavigationView.Content>
+            <NavigationView.Resources>
+                <Thickness x:Key="NavigationViewContentMargin">0,48,0,0</Thickness>
+                <Thickness x:Key="NavigationViewMinimalContentMargin">0,48,0,0</Thickness>
+                <Thickness x:Key="NavigationViewContentGridBorderThickness">1,1,0,0</Thickness>
+                <CornerRadius x:Key="NavigationViewContentGridCornerRadius">8,0,0,0</CornerRadius>
+            </NavigationView.Resources>
+
+            <!--  Currently an experiment  -->
+            <!--<NavigationView.AutoSuggestBox>
+                <AutoSuggestBox
+                    x:Name="SearchBox"
+                    AutomationProperties.Name="Basic AutoSuggestBox"
+                    QueryIcon="Find"
+                    SuggestionChosen="AutoSuggestBox_SuggestionChosen"
+                    TextChanged="AutoSuggestBox_TextChanged" />
+            </NavigationView.AutoSuggestBox>-->
+
+            <NavigationView.PaneHeader>
+                <controls:NavigationAccountHeader x:Name="AccountHeader" />
+            </NavigationView.PaneHeader>
+
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="Home" Tag="DTToolKit.Views.HomePage">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Home.png" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="Display" Tag="DTToolKit.Views.DisplayPage">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Display.png" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="AudioMixer" Tag="DTToolKit.Views.AudioMixerPage">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Sound.png" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NeedsAttention" Tag="DTToolKit.Views.NeedsAttentionPage">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Foreground="#FFF4B400" Glyph="&#xE7BA;" />
+                    </NavigationViewItem.Icon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="NeedsAttentionText" VerticalAlignment="Center" />
+                        <Border
+                            x:Name="NeedsAttentionBadgeBorder"
+                            MinWidth="20"
+                            Padding="6,2"
+                            VerticalAlignment="Center"
+                            Background="#FFC42B1C"
+                            CornerRadius="10"
+                            Visibility="Collapsed">
+                            <TextBlock
+                                x:Name="NeedsAttentionBadge"
+                                HorizontalAlignment="Center"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="White" />
+                        </Border>
+                    </StackPanel>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="Installer" Tag="DTToolKit.Views.AppFetchPage">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Installer.png" />
+                    </NavigationViewItem.Icon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="InstallerText" VerticalAlignment="Center" />
+                        <Border
+                            x:Name="InstallerNewBadgeBorder"
+                            Padding="6,2"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource SystemAccentColorLight2}"
+                            CornerRadius="10"
+                            Visibility="Collapsed">
+                            <TextBlock
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="White"
+                                Text="NEW" />
+                        </Border>
+                        <Border
+                            x:Name="InstallerUpdateBadgeBorder"
+                            MinWidth="20"
+                            Padding="6,2"
+                            VerticalAlignment="Center"
+                            Background="#FFC42B1C"
+                            CornerRadius="10"
+                            Visibility="Collapsed">
+                            <TextBlock
+                                x:Name="InstallerUpdateBadge"
+                                HorizontalAlignment="Center"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="White" />
+                        </Border>
+                    </StackPanel>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="Uninstaller" Tag="DTToolKit.Views.UninstallerPage">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Uninstall.png" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="PowerPlans" Tag="DTToolKit.Views.PowerPlansPage">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Power.png" />
+                    </NavigationViewItem.Icon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="PowerPlansText" VerticalAlignment="Center" />
+                        <Border
+                            x:Name="PowerPlansNewBadgeBorder"
+                            Padding="6,2"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource SystemAccentColorLight2}"
+                            CornerRadius="10"
+                            Visibility="Collapsed">
+                            <TextBlock
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="White"
+                                Text="NEW" />
+                        </Border>
+                    </StackPanel>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="Games" Tag="DTToolKit.Views.GamesPage">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Games.png" />
+                    </NavigationViewItem.Icon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="GamesText" VerticalAlignment="Center" />
+                        <Border
+                            x:Name="GamesNewBadgeBorder"
+                            Padding="6,2"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource SystemAccentColorLight2}"
+                            CornerRadius="10"
+                            Visibility="Collapsed">
+                            <TextBlock
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="White"
+                                Text="NEW" />
+                        </Border>
+                    </StackPanel>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="Adjustments" Tag="DTToolKit.Views.AdjustmentsPage">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/UserAccountAdjustment.png" />
+                    </NavigationViewItem.Icon>
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            x:Name="AdjustmentsText"
+                            VerticalAlignment="Center"
+                            TextTrimming="CharacterEllipsis" />
+                        <Border
+                            x:Name="AdjustmentsNewBadgeBorder"
+                            Grid.Column="1"
+                            Padding="6,2"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource SystemAccentColorLight2}"
+                            CornerRadius="10"
+                            Visibility="Collapsed">
+                            <TextBlock
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="White"
+                                Text="NEW" />
+                        </Border>
+                    </Grid>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="Gpu" Tag="DTToolKit.Views.GpuPage">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon x:Name="GpuTabIcon" Source="ms-appx:///assets/Icons/Gpu.png" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="Specs" Tag="DTToolKit.Views.SpecsPage">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Cpu.png" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="DrivesCleaner" Tag="DTToolKit.Views.DrivesCleanerPage">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/DiskCleanup.png" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItemSeparator />
+                <NavigationViewItem x:Name="Tweaks" Tag="Tweaks">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Tweaks.png" />
+                    </NavigationViewItem.Icon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="TweaksText" VerticalAlignment="Center" />
+                        <Border
+                            x:Name="TweaksNewBadgeBorder"
+                            Padding="6,2"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource SystemAccentColorLight2}"
+                            CornerRadius="10"
+                            Visibility="Collapsed">
+                            <TextBlock
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="White"
+                                Text="NEW" />
+                        </Border>
+                        <Border x:Name="TweaksBadgeBorder" Background="{ThemeResource SystemAccentColorLight2}" CornerRadius="10" Padding="6,2" VerticalAlignment="Center">
+                            <TextBlock x:Name="TweaksBadge" FontSize="11" Foreground="White" />
+                        </Border>
+                    </StackPanel>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="GeneralConfig" Tag="General">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Info.png" />
+                    </NavigationViewItem.Icon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="GeneralConfigText" VerticalAlignment="Center" />
+                        <Border x:Name="GeneralBadgeBorder" Background="{ThemeResource SystemAccentColorLight2}" CornerRadius="10" Padding="6,2" VerticalAlignment="Center">
+                            <TextBlock x:Name="GeneralBadge" FontSize="11" Foreground="White" />
+                        </Border>
+                    </StackPanel>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="Interface" Tag="Interface">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Theme.png" />
+                    </NavigationViewItem.Icon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="InterfaceText" VerticalAlignment="Center" />
+                        <Border x:Name="InterfaceBadgeBorder" Background="{ThemeResource SystemAccentColorLight2}" CornerRadius="10" Padding="6,2" VerticalAlignment="Center">
+                            <TextBlock x:Name="InterfaceBadge" FontSize="11" Foreground="White" />
+                        </Border>
+                    </StackPanel>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="Windows" Tag="Windows">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Windows.png" />
+                    </NavigationViewItem.Icon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="WindowsText" VerticalAlignment="Center" />
+                        <Border x:Name="WindowsBadgeBorder" Background="{ThemeResource SystemAccentColorLight2}" CornerRadius="10" Padding="6,2" VerticalAlignment="Center">
+                            <TextBlock x:Name="WindowsBadge" FontSize="11" Foreground="White" />
+                        </Border>
+                    </StackPanel>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="Advanced" Tag="Advanced">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Bios.png" />
+                    </NavigationViewItem.Icon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="AdvancedText" VerticalAlignment="Center" />
+                        <Border
+                            x:Name="AdvancedNewBadgeBorder"
+                            Padding="6,2"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource SystemAccentColorLight2}"
+                            CornerRadius="10"
+                            Visibility="Collapsed">
+                            <TextBlock
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="White"
+                                Text="NEW" />
+                        </Border>
+                        <Border x:Name="AdvancedBadgeBorder" Background="{ThemeResource SystemAccentColorLight2}" CornerRadius="10" Padding="6,2" VerticalAlignment="Center">
+                            <TextBlock x:Name="AdvancedBadge" FontSize="11" Foreground="White" />
+                        </Border>
+                    </StackPanel>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="Security" Tag="Security">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Security.png" />
+                    </NavigationViewItem.Icon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="SecurityText" VerticalAlignment="Center" />
+                        <Border x:Name="SecurityBadgeBorder" Background="{ThemeResource SystemAccentColorLight2}" CornerRadius="10" Padding="6,2" VerticalAlignment="Center">
+                            <TextBlock x:Name="SecurityBadge" FontSize="11" Foreground="White" />
+                        </Border>
+                    </StackPanel>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="Troubleshooting" Tag="Troubleshooting">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Restoration.png" />
+                    </NavigationViewItem.Icon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="TroubleshootingText" VerticalAlignment="Center" />
+                        <Border x:Name="TroubleshootingBadgeBorder" Background="{ThemeResource SystemAccentColorLight2}" CornerRadius="10" Padding="6,2" VerticalAlignment="Center">
+                            <TextBlock x:Name="TroubleshootingBadge" FontSize="11" Foreground="White" />
+                        </Border>
+                    </StackPanel>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem
+                    x:Name="Setting"
+                    Tag="SettingsPage">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///assets/Icons/Settings.png" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+        </NavigationView>
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="TitleBarStates">
+                <VisualState x:Name="Default" />
+                <VisualState x:Name="Compact">
+                    <VisualState.Setters>
+                        <Setter Target="AppTitleBar.Margin" Value="96,0,0,0" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Top">
+                    <VisualState.Setters>
+                        <Setter Target="AppTitleBar.Margin" Value="16,0,0,0" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+            <VisualStateGroup x:Name="WindowActivationStates">
+                <VisualState x:Name="WindowActivated" />
+                <VisualState x:Name="Deactivated">
+                    <VisualState.Setters>
+                        <Setter Target="AppTitle.Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+    </Grid>
+</Window>

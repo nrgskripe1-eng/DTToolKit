@@ -1,0 +1,6 @@
+Windows Registry Editor Version 5.00
+
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\shell\DTToolKitTerminals]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\Background\shell\DTToolKitTerminals]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Drive\shell\DTToolKitTerminals]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Classes\LibraryFolder\shell\DTToolKitTerminals]

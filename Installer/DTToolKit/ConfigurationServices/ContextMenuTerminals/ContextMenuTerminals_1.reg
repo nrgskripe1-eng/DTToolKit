@@ -1,0 +1,53 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\shell\DTToolKitTerminals]
+"MUIVerb"="Terminals"
+"SubCommands"=""
+"Icon"="%SystemRoot%\\System32\\cmd.exe,0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\shell\DTToolKitTerminals\shell\CommandPrompt]
+@="Command Prompt"
+"Icon"="%SystemRoot%\\System32\\cmd.exe,0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\shell\DTToolKitTerminals\shell\CommandPrompt\command]
+@="cmd.exe /d /s /k pushd \"%V\""
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\shell\DTToolKitTerminals\shell\PowerShell]
+@="PowerShell"
+"Icon"="%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe,0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\shell\DTToolKitTerminals\shell\PowerShell\command]
+@="powershell.exe -NoLogo -NoExit -Command Set-Location -LiteralPath '%V'"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\shell\DTToolKitTerminals\shell\WindowsTerminal]
+"MUIVerb"="Windows Terminal"
+"Icon"="wt.exe"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\shell\DTToolKitTerminals\shell\WindowsTerminal\command]
+@="wt.exe -d \"%V\""
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\Background\shell\DTToolKitTerminals]
+"MUIVerb"="Terminals"
+"SubCommands"=""
+"Icon"="%SystemRoot%\\System32\\cmd.exe,0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\Background\shell\DTToolKitTerminals\shell\CommandPrompt]
+@="Command Prompt"
+"Icon"="%SystemRoot%\\System32\\cmd.exe,0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\Background\shell\DTToolKitTerminals\shell\CommandPrompt\command]
+@="cmd.exe /d /s /k pushd \"%V\""
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\Background\shell\DTToolKitTerminals\shell\PowerShell]
+@="PowerShell"
+"Icon"="%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe,0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\Background\shell\DTToolKitTerminals\shell\PowerShell\command]
+@="powershell.exe -NoLogo -NoExit -Command Set-Location -LiteralPath '%V'"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\Background\shell\DTToolKitTerminals\shell\WindowsTerminal]
+"MUIVerb"="Windows Terminal"
+"Icon"="wt.exe"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\Background\shell\DTToolKitTerminals\shell\WindowsTerminal\command]
+@="wt.exe -d \"%V\""

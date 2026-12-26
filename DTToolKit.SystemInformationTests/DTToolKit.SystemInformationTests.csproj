@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Win32.Registry" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\DTToolKit\Utils\BoundedCache.cs" Link="Utils\BoundedCache.cs" />
+    <Compile Include="..\DTToolKit\Commands\AsyncCommandBase.cs" Link="Commands\AsyncCommandBase.cs" />
+    <Compile Include="..\DTToolKit\Models\SystemInformationSnapshot.cs" Link="Models\SystemInformationSnapshot.cs" />
+    <Compile Include="..\DTToolKit\Models\SystemSpecs.cs" Link="Models\SystemSpecs.cs" />
+    <Compile Include="..\DTToolKit\Models\Display\DisplayModels.cs" Link="Models\Display\DisplayModels.cs" />
+    <Compile Include="..\DTToolKit\Services\Display\DisplayNative.cs" Link="Services\Display\DisplayNative.cs" />
+    <Compile Include="..\DTToolKit\Services\Display\DisplayModeCatalog.cs" Link="Services\Display\DisplayModeCatalog.cs" />
+    <Compile Include="..\DTToolKit\Services\AmePlaybookDetector.cs" Link="Services\AmePlaybookDetector.cs" />
+    <Compile Include="..\DTToolKit\Services\Bcd\BcdContract.cs" Link="Services\Bcd\BcdContract.cs" />
+    <Compile Include="..\DTToolKit\Services\Bcd\IBcdWmiProvider.cs" Link="Services\Bcd\IBcdWmiProvider.cs" />
+    <Compile Include="..\DTToolKit\Services\BcdService.cs" Link="Services\BcdService.cs" />
+    <Compile Include="..\DTToolKit\Services\IBcdService.cs" Link="Services\IBcdService.cs" />
+    <Compile Include="..\DTToolKit\Services\LegacyProfileMigrationPolicy.cs" Link="Services\LegacyProfileMigrationPolicy.cs" />
+    <Compile Include="..\DTToolKit\Services\LegacyProfileMigrationService.cs" Link="Services\LegacyProfileMigrationService.cs" />
+    <Compile Include="..\DTToolKit\Services\LocalUserDisplayNameCommand.cs" Link="Services\LocalUserDisplayNameCommand.cs" />
+    <Compile Include="..\DTToolKit\Services\MemoryModuleInventoryNormalizer.cs" Link="Services\MemoryModuleInventoryNormalizer.cs" />
+    <Compile Include="..\DTToolKit\Services\CpuZMemoryTimingParser.cs" Link="Services\CpuZMemoryTimingParser.cs" />
+    <Compile Include="..\DTToolKit\Services\CpuZProcessorDetailsParser.cs" Link="Services\CpuZProcessorDetailsParser.cs" />
+    <Compile Include="..\DTToolKit\Services\CpuZMainboardDetailsParser.cs" Link="Services\CpuZMainboardDetailsParser.cs" />
+    <Compile Include="..\DTToolKit\Services\GpuVendorClassification.cs" Link="Services\GpuVendorClassification.cs" />
+    <Compile Include="..\DTToolKit\Services\HagsDetection.cs" Link="Services\HagsDetection.cs" />
+    <Compile Include="..\DTToolKit\Services\WindowsVersionService.cs" Link="Services\WindowsVersionService.cs" />
+    <Compile Include="..\DTToolKit\Services\FsoDetection.cs" Link="Services\FsoDetection.cs" />
+    <Compile Include="..\DTToolKit\Services\SteamTrayWebHelper\SteamTrayWebHelperConstants.cs" Link="Services\SteamTrayWebHelper\SteamTrayWebHelperConstants.cs" />
+    <Compile Include="..\DTToolKit\Services\SteamTrayWebHelper\SteamTrayWebHelperPaths.cs" Link="Services\SteamTrayWebHelper\SteamTrayWebHelperPaths.cs" />
+    <Compile Include="..\DTToolKit\Services\FavoriteIdMigration.cs" Link="Services\FavoriteIdMigration.cs" />
+    <Compile Include="..\DTToolKit\Services\Mpo\MultiPlaneOverlayValues.cs" Link="Services\Mpo\MultiPlaneOverlayValues.cs" />
+    <Compile Include="..\DTToolKit\Services\Taskbar\TaskbarAlignmentValues.cs" Link="Services\Taskbar\TaskbarAlignmentValues.cs" />
+    <Compile Include="..\DTToolKit\Services\WindowedGames\WindowedGamesOptimizationValues.cs" Link="Services\WindowedGames\WindowedGamesOptimizationValues.cs" />
+    <Compile Include="..\DTToolKit\Services\NvidiaProfileInspector\NvidiaProfilePreviewService.cs" Link="Services\NvidiaProfileInspector\NvidiaProfilePreviewService.cs" />
+    <Compile Include="..\DTToolKit\Services\RadeonSlimmer\RadeonSelectionModels.cs" Link="Services\RadeonSlimmer\RadeonSelectionModels.cs" />
+    <Compile Include="..\DTToolKit\Services\SystemInformationService.cs" Link="Services\SystemInformationService.cs" />
+    <Compile Include="..\DTToolKit\Services\Games\EpicArtworkSlug.cs" Link="Services\Games\EpicArtworkSlug.cs" />
+    <Compile Include="..\DTToolKit\Services\NeedsAttentionIgnorePolicy.cs" Link="Services\NeedsAttentionIgnorePolicy.cs" />
+    <Compile Include="..\DTToolKit\Utils\CommandPromptHelper.cs" Link="Utils\CommandPromptHelper.cs" />
+    <Compile Include="..\DTToolKit\Services\Win32Priority\Win32PrioritySeparationValues.cs" Link="Services\Win32Priority\Win32PrioritySeparationValues.cs" />
+    <Compile Include="..\DTToolKit\Services\Mmcss\SystemResponsivenessValues.cs" Link="Services\Mmcss\SystemResponsivenessValues.cs" />
+    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosUpdateConstants.cs" Link="Services\DtosUpdate\DtosUpdateConstants.cs" />
+    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosSemVer.cs" Link="Services\DtosUpdate\DtosSemVer.cs" />
+    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosReleaseUrl.cs" Link="Services\DtosUpdate\DtosReleaseUrl.cs" />
+    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosUpdateDecision.cs" Link="Services\DtosUpdate\DtosUpdateDecision.cs" />
+    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosUpdateSettingsStore.cs" Link="Services\DtosUpdate\DtosUpdateSettingsStore.cs" />
+    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosUpdateChecker.cs" Link="Services\DtosUpdate\DtosUpdateChecker.cs" />
+    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosUpdateNotice.cs" Link="Services\DtosUpdate\DtosUpdateNotice.cs" />
+    <Compile Include="..\DTToolKit\Services\DTToolKitUpdate\DTToolKitUpdateConstants.cs" Link="Services\DTToolKitUpdate\DTToolKitUpdateConstants.cs" />
+    <Compile Include="..\DTToolKit\Services\DTToolKitUpdate\DTToolKitReleaseUrl.cs" Link="Services\DTToolKitUpdate\DTToolKitReleaseUrl.cs" />
+    <Compile Include="..\DTToolKit\Services\DTToolKitUpdate\DTToolKitUpdateDecision.cs" Link="Services\DTToolKitUpdate\DTToolKitUpdateDecision.cs" />
+    <Compile Include="..\DTToolKit\Services\DTToolKitUpdate\DTToolKitUpdateSettingsStore.cs" Link="Services\DTToolKitUpdate\DTToolKitUpdateSettingsStore.cs" />
+    <Compile Include="..\DTToolKit\Services\DTToolKitUpdate\DTToolKitUpdateChecker.cs" Link="Services\DTToolKitUpdate\DTToolKitUpdateChecker.cs" />
+    <Compile Include="..\DTToolKit\Services\DTToolKitUpdate\DTToolKitUpdateNotice.cs" Link="Services\DTToolKitUpdate\DTToolKitUpdateNotice.cs" />
+    <Compile Include="..\DTToolKit\Services\DTToolKitUpdate\DTToolKitInstalledVersion.cs" Link="Services\DTToolKitUpdate\DTToolKitInstalledVersion.cs" />
+    <Compile Include="..\DTToolKit\Utils\DTToolKitUpdateHelper.cs" Link="Utils\DTToolKitUpdateHelper.cs" />
+    <Compile Include="..\DTToolKit\Services\ContextMenuConstants.cs" Link="Services\ContextMenuConstants.cs" />
+    <Compile Include="..\DTToolKit\Services\Uninstaller\UninstallQueueEngine.cs" Link="Services\Uninstaller\UninstallQueueEngine.cs" />
+    <Compile Include="..\DTToolKit\Drives\Core\CacheFinder.cs" Link="Drives\Core\CacheFinder.cs" />
+    <Compile Include="..\DTToolKit\Drives\Core\LeftoverFinder.cs" Link="Drives\Core\LeftoverFinder.cs" />
+    <Compile Include="..\DTToolKit\Drives\Core\Env.cs" Link="Drives\Core\Env.cs" />
+    <Compile Include="..\DTToolKit\Drives\Core\Native.cs" Link="Drives\Core\Native.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\DTToolKit\Services\BrandDataMigration.cs" Link="Services\BrandDataMigration.cs" />
+  </ItemGroup>
+</Project>
