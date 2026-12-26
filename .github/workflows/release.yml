@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 1.8.1)'
+        required: true
+        type: string
+      release_notes:
+        description: 'Release notes / What is New (Optional)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish DTToolKit (x64)
+        run: |
+          dotnet publish DTToolKit/DTToolKit.csproj -c Release -r win-x64 -p:Platform=x64 -p:Version=${{ inputs.version }} --self-contained true -o artifacts/publish
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: Build Installer
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion="${{ inputs.version }}" Installer/setup.iss
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          name: DTToolKit ${{ inputs.version }}
+          body: ${{ inputs.release_notes != '' && inputs.release_notes || format('Release v{0}', inputs.version) }}
+          files: Installer/Output/DTToolKit-Setup-${{ inputs.version }}-*.exe
+
