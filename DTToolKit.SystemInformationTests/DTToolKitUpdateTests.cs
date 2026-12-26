@@ -36,7 +36,7 @@ internal static class DTToolKitUpdateTests
     private static void TestReleaseUrlAlwaysFixed()
     {
         string fixedUrl = DTToolKitUpdateConstants.ReleasesPageUrl;
-        AssertEqual("https://github.com/unconfigured/dttoolkit/releases", fixedUrl);
+        AssertEqual("https://github.com/nrgskripe1-eng/DTToolKit/releases", fixedUrl);
         AssertFalse(fixedUrl.Contains("/tag/", StringComparison.OrdinalIgnoreCase));
         AssertFalse(fixedUrl.Contains("/latest", StringComparison.OrdinalIgnoreCase));
 
