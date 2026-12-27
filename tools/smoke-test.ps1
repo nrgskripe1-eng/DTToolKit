@@ -200,3 +200,4 @@ if ($failures.Count -gt 0) {
 }
 Write-Host "All $($pages.Count) pages opened."
 exit 0
+

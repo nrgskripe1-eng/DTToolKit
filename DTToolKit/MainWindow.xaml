@@ -224,22 +224,22 @@
                 <NavigationViewItemHeader x:Name="DevicesGroupHeader" Visibility="Collapsed" />
                 <NavigationViewItemHeader x:Name="AppsGroupHeader" Visibility="Collapsed" />
                 <NavigationViewItemHeader x:Name="WindowsGroupHeader" Visibility="Collapsed" />
-                <NavigationViewItem x:Name="Home" Tag="DTToolKit.Views.HomePage">
+                <NavigationViewItem x:Name="Home" AutomationProperties.AutomationId="Home" Tag="DTToolKit.Views.HomePage">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Home.png" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Display" Tag="DTToolKit.Views.DisplayPage">
+                <NavigationViewItem x:Name="Display" AutomationProperties.AutomationId="Display" Tag="DTToolKit.Views.DisplayPage">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Display.png" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="AudioMixer" Tag="DTToolKit.Views.AudioMixerPage">
+                <NavigationViewItem x:Name="AudioMixer" AutomationProperties.AutomationId="AudioMixer" Tag="DTToolKit.Views.AudioMixerPage">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Sound.png" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NeedsAttention" Tag="DTToolKit.Views.NeedsAttentionPage">
+                <NavigationViewItem x:Name="NeedsAttention" AutomationProperties.AutomationId="NeedsAttention" Tag="DTToolKit.Views.NeedsAttentionPage">
                     <NavigationViewItem.Icon>
                         <FontIcon Foreground="#FFF4B400" Glyph="&#xE7BA;" />
                     </NavigationViewItem.Icon>
@@ -262,7 +262,7 @@
                         </Border>
                     </StackPanel>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Installer" Tag="DTToolKit.Views.AppFetchPage">
+                <NavigationViewItem x:Name="Installer" AutomationProperties.AutomationId="Installer" Tag="DTToolKit.Views.AppFetchPage">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Installer.png" />
                     </NavigationViewItem.Icon>
@@ -298,12 +298,12 @@
                         </Border>
                     </StackPanel>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Uninstaller" Tag="DTToolKit.Views.UninstallerPage">
+                <NavigationViewItem x:Name="Uninstaller" AutomationProperties.AutomationId="Uninstaller" Tag="DTToolKit.Views.UninstallerPage">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Uninstall.png" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="PowerPlans" Tag="DTToolKit.Views.PowerPlansPage">
+                <NavigationViewItem x:Name="PowerPlans" AutomationProperties.AutomationId="PowerPlans" Tag="DTToolKit.Views.PowerPlansPage">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Power.png" />
                     </NavigationViewItem.Icon>
@@ -324,7 +324,7 @@
                         </Border>
                     </StackPanel>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Games" Tag="DTToolKit.Views.GamesPage">
+                <NavigationViewItem x:Name="Games" AutomationProperties.AutomationId="Games" Tag="DTToolKit.Views.GamesPage">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Games.png" />
                     </NavigationViewItem.Icon>
@@ -345,7 +345,7 @@
                         </Border>
                     </StackPanel>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Adjustments" Tag="DTToolKit.Views.AdjustmentsPage">
+                <NavigationViewItem x:Name="Adjustments" AutomationProperties.AutomationId="Adjustments" Tag="DTToolKit.Views.AdjustmentsPage">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/UserAccountAdjustment.png" />
                     </NavigationViewItem.Icon>
@@ -374,23 +374,23 @@
                         </Border>
                     </Grid>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Gpu" Tag="DTToolKit.Views.GpuPage">
+                <NavigationViewItem x:Name="Gpu" AutomationProperties.AutomationId="Gpu" Tag="DTToolKit.Views.GpuPage">
                     <NavigationViewItem.Icon>
                         <ImageIcon x:Name="GpuTabIcon" Source="ms-appx:///assets/Icons/Gpu.png" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Specs" Tag="DTToolKit.Views.SpecsPage">
+                <NavigationViewItem x:Name="Specs" AutomationProperties.AutomationId="Specs" Tag="DTToolKit.Views.SpecsPage">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Cpu.png" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="DrivesCleaner" Tag="DTToolKit.Views.DrivesCleanerPage">
+                <NavigationViewItem x:Name="DrivesCleaner" AutomationProperties.AutomationId="DrivesCleaner" Tag="DTToolKit.Views.DrivesCleanerPage">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/DiskCleanup.png" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItemSeparator />
-                <NavigationViewItem x:Name="Tweaks" Tag="Tweaks">
+                <NavigationViewItem x:Name="Tweaks" AutomationProperties.AutomationId="Tweaks" Tag="Tweaks">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Tweaks.png" />
                     </NavigationViewItem.Icon>
@@ -414,7 +414,7 @@
                         </Border>
                     </StackPanel>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="GeneralConfig" Tag="General">
+                <NavigationViewItem x:Name="GeneralConfig" AutomationProperties.AutomationId="GeneralConfig" Tag="General">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Info.png" />
                     </NavigationViewItem.Icon>
@@ -425,7 +425,7 @@
                         </Border>
                     </StackPanel>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Interface" Tag="Interface">
+                <NavigationViewItem x:Name="Interface" AutomationProperties.AutomationId="Interface" Tag="Interface">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Theme.png" />
                     </NavigationViewItem.Icon>
@@ -436,7 +436,7 @@
                         </Border>
                     </StackPanel>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Windows" Tag="Windows">
+                <NavigationViewItem x:Name="Windows" AutomationProperties.AutomationId="Windows" Tag="Windows">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Windows.png" />
                     </NavigationViewItem.Icon>
@@ -447,7 +447,7 @@
                         </Border>
                     </StackPanel>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Advanced" Tag="Advanced">
+                <NavigationViewItem x:Name="Advanced" AutomationProperties.AutomationId="Advanced" Tag="Advanced">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Bios.png" />
                     </NavigationViewItem.Icon>
@@ -471,7 +471,7 @@
                         </Border>
                     </StackPanel>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Security" Tag="Security">
+                <NavigationViewItem x:Name="Security" AutomationProperties.AutomationId="Security" Tag="Security">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Security.png" />
                     </NavigationViewItem.Icon>
@@ -482,7 +482,7 @@
                         </Border>
                     </StackPanel>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="Troubleshooting" Tag="Troubleshooting">
+                <NavigationViewItem x:Name="Troubleshooting" AutomationProperties.AutomationId="Troubleshooting" Tag="Troubleshooting">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Restoration.png" />
                     </NavigationViewItem.Icon>
@@ -496,7 +496,7 @@
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem
-                    x:Name="Setting"
+                    x:Name="Setting" AutomationProperties.AutomationId="Setting"
                     Tag="SettingsPage">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Settings.png" />
@@ -529,5 +529,6 @@
         </VisualStateManager.VisualStateGroups>
     </Grid>
 </Window>
+
 
 
