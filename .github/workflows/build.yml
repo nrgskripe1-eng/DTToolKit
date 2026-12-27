@@ -38,10 +38,10 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      - name: Validate embedded SOS power plan
+      - name: Validate embedded DTOS power plan
         shell: pwsh
         run: |
-          $expected = '2FED233F4EC3D09E2D5E48E4AE04707296A29E7F9B93700F613D57D638D510F7'
+          $expected = '2B3537A514A4A39BE622A100FA5DDC04182CAC75F503BC9B4478490C0D5A065D'
           $actual = (Get-FileHash DTToolKit\Assets\PowerPlans\DTOS.pow -Algorithm SHA256).Hash
           if ($actual -ne $expected) { throw "DTOS.pow checksum mismatch: $actual" }
 
