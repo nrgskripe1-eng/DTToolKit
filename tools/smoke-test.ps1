@@ -131,12 +131,15 @@ function Read-AppLog {
 
 # The splash screen and the main window overlap for a moment, so look in every window of the app.
 function Find-MenuItem([string]$name) {
-    $byProcess = [System.Windows.Automation.PropertyCondition]::new($automation::ProcessIdProperty, $app.Id)
-    $byName = [System.Windows.Automation.PropertyCondition]::new($automation::AutomationIdProperty, $name)
-    foreach ($appWindow in $automation::RootElement.FindAll('Children', $byProcess)) {
-        $item = $appWindow.FindFirst('Descendants', $byName)
-        if ($item) { return $item }
+    # WinUI 3 top-level windows can be hosted under a different UIA process
+    # node than the process returned by Start-Process. Search UIA globally,
+    # then verify the element belongs to this app's process when possible.
+    $byId = [System.Windows.Automation.PropertyCondition]::new($automation::AutomationIdProperty, $name)
+    $matches = $automation::RootElement.FindAll('Descendants', $byId)
+    foreach ($item in $matches) {
+        if ($item.Current.ProcessId -eq $app.Id) { return $item }
     }
+    if ($matches.Count -eq 1) { return $matches[0] }
 }
 
 $app = $null
