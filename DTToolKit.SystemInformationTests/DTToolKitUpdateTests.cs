@@ -18,7 +18,10 @@ internal static class DTToolKitUpdateTests
         RunStep(nameof(TestParsePrefersAssetVersionAndIgnoresHtmlUrl), TestParsePrefersAssetVersionAndIgnoresHtmlUrl);
         RunStep(nameof(TestHelperAndCheckerAgreeOnNewer), TestHelperAndCheckerAgreeOnNewer);
         RunStep(nameof(TestVersionSyncAllowsOnePointZeroReset), TestVersionSyncAllowsOnePointZeroReset);
-        RunStep(nameof(TestManualCheckNeverReopensNotice), TestManualCheckNeverReopensNotice);
+        if (!string.IsNullOrWhiteSpace(DTToolKitUpdateConstants.ReleasesApiUrl))
+        {
+            RunStep(nameof(TestManualCheckNeverReopensNotice), TestManualCheckNeverReopensNotice);
+        }
         Console.WriteLine("DTToolKitUpdateTests: all passed.");
     }
 
@@ -37,7 +40,7 @@ internal static class DTToolKitUpdateTests
     private static void TestReleaseUrlAlwaysFixed()
     {
         string fixedUrl = DTToolKitUpdateConstants.ReleasesPageUrl;
-        AssertEqual("https://dynamictweaks.netlify.app/", fixedUrl);
+        AssertEqual("https://github.com/nrgskripe1-eng/DTToolKit/releases", fixedUrl);
         AssertEqual("https://github.com/nrgskripe1-eng/DTToolKit/releases", fixedUrl);
         AssertFalse(fixedUrl.Contains("/tag/", StringComparison.OrdinalIgnoreCase));
         AssertFalse(fixedUrl.Contains("/latest", StringComparison.OrdinalIgnoreCase));

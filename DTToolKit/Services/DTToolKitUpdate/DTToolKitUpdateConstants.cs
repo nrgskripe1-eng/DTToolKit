@@ -15,7 +15,7 @@ namespace DTToolKit.Services.DTToolKitUpdate
         /// Fixed releases list page. Never a /tag/ or /latest redirect URL.
         /// </summary>
         public const string ReleasesPageUrl =
-            "https://dynamictweaks.netlify.app/";
+            "https://github.com/nrgskripe1-eng/DTToolKit/releases";
 
         public const string ReleasesPathPrefix =
             "/";

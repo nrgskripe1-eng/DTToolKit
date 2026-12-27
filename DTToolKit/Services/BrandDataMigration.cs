@@ -29,7 +29,7 @@ internal static class BrandDataMigration
             var result = LegacyProfileMigrationService.MigrateProfiles(
                 root, Path.Combine(root, "Synergy", "Profiles"),
                 root, Path.Combine(root, "DTToolKit", "Profiles"),
-                Path.Combine(root, "DTToolKit", "MigrationState"), fromToolkit: true);
+                Path.Combine(root, "DTToolKit", "MigrationState"));
             if (result.Status == LegacyProfileMigrationStatus.Failed)
                 App.logger.Warn($"Profile migration failed: {result.Error}");
             else if (result.Rejected > 0)
