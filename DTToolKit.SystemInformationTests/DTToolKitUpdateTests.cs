@@ -38,6 +38,7 @@ internal static class DTToolKitUpdateTests
     {
         string fixedUrl = DTToolKitUpdateConstants.ReleasesPageUrl;
         AssertEqual("https://dynamictweaks.netlify.app/", fixedUrl);
+        AssertEqual("https://github.com/nrgskripe1-eng/DTToolKit/releases", fixedUrl);
         AssertFalse(fixedUrl.Contains("/tag/", StringComparison.OrdinalIgnoreCase));
         AssertFalse(fixedUrl.Contains("/latest", StringComparison.OrdinalIgnoreCase));
 
