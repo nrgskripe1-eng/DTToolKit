@@ -18,10 +18,7 @@ internal static class DTToolKitUpdateTests
         RunStep(nameof(TestParsePrefersAssetVersionAndIgnoresHtmlUrl), TestParsePrefersAssetVersionAndIgnoresHtmlUrl);
         RunStep(nameof(TestHelperAndCheckerAgreeOnNewer), TestHelperAndCheckerAgreeOnNewer);
         RunStep(nameof(TestVersionSyncAllowsOnePointZeroReset), TestVersionSyncAllowsOnePointZeroReset);
-        if (!string.IsNullOrWhiteSpace(DTToolKitUpdateConstants.ReleasesApiUrl))
-        {
-            RunStep(nameof(TestManualCheckNeverReopensNotice), TestManualCheckNeverReopensNotice);
-        }
+        RunStep(nameof(TestManualCheckNeverReopensNotice), TestManualCheckNeverReopensNotice);
         Console.WriteLine("DTToolKitUpdateTests: all passed.");
     }
 
@@ -41,14 +38,13 @@ internal static class DTToolKitUpdateTests
     {
         string fixedUrl = DTToolKitUpdateConstants.ReleasesPageUrl;
         AssertEqual("https://github.com/nrgskripe1-eng/DTToolKit/releases", fixedUrl);
-        AssertEqual("https://github.com/nrgskripe1-eng/DTToolKit/releases", fixedUrl);
         AssertFalse(fixedUrl.Contains("/tag/", StringComparison.OrdinalIgnoreCase));
         AssertFalse(fixedUrl.Contains("/latest", StringComparison.OrdinalIgnoreCase));
 
         AssertEqual(fixedUrl, DTToolKitReleaseUrl.ResolveSafeOpenUrl(
-            "https://github.com/DTToolKit-Tweaks/DTToolKit/releases/tag/v1.7.0"));
+            "https://github.com/nrgskripe1-eng/DTToolKit/releases/tag/v1.7.0"));
         AssertEqual(fixedUrl, DTToolKitReleaseUrl.ResolveSafeOpenUrl(
-            "https://evil.com/DTToolKit-Tweaks/DTToolKit/releases/tag/1"));
+            "https://evil.com/nrgskripe1-eng/DTToolKit/releases/tag/1"));
         AssertEqual(fixedUrl, DTToolKitReleaseUrl.ResolveSafeOpenUrl(null));
         AssertEqual(fixedUrl, DTToolKitReleaseUrl.ResolveSafeOpenUrl("not a url"));
     }
@@ -148,7 +144,7 @@ internal static class DTToolKitUpdateTests
               "Enabled": true,
               "CachedRelease": {
                 "Version": "1.6.0",
-                "HtmlUrl": "https://github.com/DTToolKit-Tweaks/DTToolKit/releases/tag/v1.6.0",
+                "HtmlUrl": "https://github.com/nrgskripe1-eng/DTToolKit/releases/tag/v1.6.0",
                 "PublishedAtUtc": "2026-09-02T00:54:56Z"
               }
             }
@@ -171,7 +167,7 @@ internal static class DTToolKitUpdateTests
         {
           "tag_name": "v1.0.0",
           "name": "DTToolKit 1.0.0",
-          "html_url": "https://github.com/DTToolKit-Tweaks/DTToolKit/releases/tag/v1.0.0",
+          "html_url": "https://github.com/nrgskripe1-eng/DTToolKit/releases/tag/v1.0.0",
           "published_at": "2026-09-02T00:54:56Z",
           "draft": false,
           "prerelease": false,
@@ -238,7 +234,7 @@ internal static class DTToolKitUpdateTests
         const string releaseJson = """
         {
           "tag_name": "v1.8.0",
-          "html_url": "https://github.com/DTToolKit-Tweaks/DTToolKit/releases/tag/v1.8.0",
+          "html_url": "https://github.com/nrgskripe1-eng/DTToolKit/releases/tag/v1.8.0",
           "published_at": "2026-09-02T00:54:56Z",
           "draft": false,
           "prerelease": false,

@@ -21,16 +21,9 @@ internal static class DTOSUpdateTests
         RunStep(nameof(TestSettingsPersistenceDefaults), TestSettingsPersistenceDefaults);
         RunStep(nameof(TestLegacyCachedNotesIgnored), TestLegacyCachedNotesIgnored);
         RunStep(nameof(TestParseUsesTagNotName), TestParseUsesTagNotName);
-        if (string.IsNullOrWhiteSpace(DTOSUpdateConstants.ReleasesApiUrl))
-        {
-            RunStep(nameof(TestDisabledFeedDoesNotFetch), () => TestDisabledFeedDoesNotFetch().GetAwaiter().GetResult());
-        }
-        else
-        {
-            RunStep(nameof(TestFetchHandling), () => TestFetchHandling().GetAwaiter().GetResult());
-            RunStep(nameof(TestThrottleAndManualBypass), () => TestThrottleAndManualBypass().GetAwaiter().GetResult());
-            RunStep(nameof(TestManualCheckAfterSkipAndToggleOff), () => TestManualCheckAfterSkipAndToggleOff().GetAwaiter().GetResult());
-        }
+        RunStep(nameof(TestFetchHandling), () => TestFetchHandling().GetAwaiter().GetResult());
+        RunStep(nameof(TestThrottleAndManualBypass), () => TestThrottleAndManualBypass().GetAwaiter().GetResult());
+        RunStep(nameof(TestManualCheckAfterSkipAndToggleOff), () => TestManualCheckAfterSkipAndToggleOff().GetAwaiter().GetResult());
         RunStep(nameof(TestRequiredHeaders), () => TestRequiredHeaders().GetAwaiter().GetResult());
         Console.WriteLine("DTOSUpdateTests: all passed.");
     }
@@ -371,17 +364,6 @@ internal static class DTOSUpdateTests
         AssertTrue(store.IsEnabled);
         AssertNull(store.Snapshot().CachedRelease);
         File.Delete(path);
-    }
-
-    private static async Task TestDisabledFeedDoesNotFetch()
-    {
-        await using TempSettings settings = new();
-        int calls = 0;
-        RecordingHandler handler = new(_ => { calls++; return JsonResponse(200, SampleReleaseJson("1.7.0"), null); });
-        DTOSUpdateChecker checker = CreateChecker(settings.Store, handler, DateTimeOffset.UtcNow, () => "1.6.0");
-        DTOSUpdateCheckResult result = await checker.CheckAsync(forceRefresh: true);
-        AssertEqual(DTOSUpdateCheckOutcome.Failed, result.Outcome);
-        AssertEqual(0, calls);
     }
 
     private static async Task TestFetchHandling()
