@@ -1,3 +1,5 @@
+#nullable enable
+
 using DTToolKit.Stores;
 using DTToolKit.Utils;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,7 +10,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class AnimationsConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\Animation";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\Animation";
         private const string STATE_VALUE_NAME = "state";
 
 
@@ -45,7 +47,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.SetValue(WINDOW_METRICS_KEY_NAME, MIN_ANIMATE_VALUE_NAME, 0, Microsoft.Win32.RegistryValueKind.String);
             RegistryHelper.SetValue(ADVANCED_KEY_NAME, TASKBAR_ANIMATIONS_VALUE_NAME, 0, Microsoft.Win32.RegistryValueKind.DWord);
             RegistryHelper.SetValue(DWM_KEY_NAME, ENABLE_AERO_PEEK_VALUE_NAME, 0, Microsoft.Win32.RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             App.ContentDialogCaller("logoff");
 
@@ -57,7 +59,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.SetValue(WINDOW_METRICS_KEY_NAME, MIN_ANIMATE_VALUE_NAME, 1, Microsoft.Win32.RegistryValueKind.String);
             RegistryHelper.SetValue(ADVANCED_KEY_NAME, TASKBAR_ANIMATIONS_VALUE_NAME, 1, Microsoft.Win32.RegistryValueKind.DWord);
             RegistryHelper.SetValue(DWM_KEY_NAME, ENABLE_AERO_PEEK_VALUE_NAME, 1, Microsoft.Win32.RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             App.ContentDialogCaller("logoff");
 
@@ -68,9 +70,9 @@ namespace DTToolKit.Services.ConfigurationServices
         {
             try
             {
-                object minAnimate = RegistryHelper.GetValue(WINDOW_METRICS_KEY_NAME, MIN_ANIMATE_VALUE_NAME);
-                object taskbarAnimations = RegistryHelper.GetValue(ADVANCED_KEY_NAME, TASKBAR_ANIMATIONS_VALUE_NAME);
-                object aeroPeek = RegistryHelper.GetValue(DWM_KEY_NAME, ENABLE_AERO_PEEK_VALUE_NAME);
+                object? minAnimate = RegistryHelper.GetValue(WINDOW_METRICS_KEY_NAME, MIN_ANIMATE_VALUE_NAME);
+                object? taskbarAnimations = RegistryHelper.GetValue(ADVANCED_KEY_NAME, TASKBAR_ANIMATIONS_VALUE_NAME);
+                object? aeroPeek = RegistryHelper.GetValue(DWM_KEY_NAME, ENABLE_AERO_PEEK_VALUE_NAME);
 
                 return (minAnimate is null || RegistryHelper.IsMatch(WINDOW_METRICS_KEY_NAME, MIN_ANIMATE_VALUE_NAME, 1))
                     && (taskbarAnimations is null || RegistryHelper.IsMatch(ADVANCED_KEY_NAME, TASKBAR_ANIMATIONS_VALUE_NAME, 1))

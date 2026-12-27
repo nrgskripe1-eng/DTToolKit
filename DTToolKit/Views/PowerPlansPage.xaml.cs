@@ -427,7 +427,7 @@ namespace DTToolKit.Views
                     }
                 }
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException) { /* the page lifetime ended or a newer save replaced this one */ }
             catch (Exception exception)
             {
                 App.logger.Error(exception, "Could not rename the active power plan.");
@@ -514,7 +514,7 @@ namespace DTToolKit.Views
                     await ShowPowerPlanEditorAsync(created, autoSave: true);
                 }
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException) { /* the page lifetime ended before the editor opened */ }
             catch (Exception exception)
             {
                 App.logger.Error(exception, "Could not create a power plan.");
@@ -721,7 +721,7 @@ namespace DTToolKit.Views
                 XamlRoot = XamlRoot,
                 Style = Microsoft.UI.Xaml.Application.Current.Resources["DefaultContentDialogStyle"] as Style,
                 Title = "Restore default power plans?",
-                Content = "This resets every Windows power plan to its default configuration, including Dynamic Tweaks Heavenly Performance plan and any other custom plans you've created. This cannot be undone.",
+                Content = "This resets every Windows power plan to its default configuration, including DTToolKit's Dynamic Tweaks Heavenly Performance plan and any other custom plans you've created. This cannot be undone.",
                 PrimaryButtonText = "Restore defaults",
                 CloseButtonText = "Cancel",
                 DefaultButton = ContentDialogButton.Close

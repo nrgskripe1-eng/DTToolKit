@@ -7,7 +7,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     /// <summary>
     /// DTOS disables transparency effects.
-    /// Toggle on = transparency enabled; off = disabled (DTOS).
+    /// Toggle on = transparency enabled; off = disabled (SOS).
     /// </summary>
     internal class TransparencyEffectsConfigurationService : IConfigurationService
     {

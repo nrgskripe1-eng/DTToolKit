@@ -3,12 +3,12 @@
 using System;
 using System.Globalization;
 
-namespace DTToolKit.Services.DtosUpdate
+namespace DTToolKit.Services.DTOSUpdate
 {
     /// <summary>
     /// Presentation model for the DTOS update InfoBar. Contains only what the notice shows.
     /// </summary>
-    public sealed record DtosUpdateNoticeModel(
+    public sealed record DTOSUpdateNoticeModel(
         string Title,
         string BodyLine,
         string? PublishedLine,
@@ -19,9 +19,9 @@ namespace DTToolKit.Services.DtosUpdate
         public bool HasPublishedLine => !string.IsNullOrWhiteSpace(PublishedLine);
     }
 
-    public static class DtosUpdateNotice
+    public static class DTOSUpdateNotice
     {
-        public static DtosUpdateNoticeModel Create(
+        public static DTOSUpdateNoticeModel Create(
             string latestVersion,
             string installedVersion,
             DateTimeOffset? publishedAtUtc,
@@ -31,10 +31,10 @@ namespace DTToolKit.Services.DtosUpdate
             ArgumentNullException.ThrowIfNull(getString);
             culture ??= CultureInfo.CurrentCulture;
 
-            string title = getString("DtosUpdate_Title");
+            string title = getString("DTOSUpdate_Title");
             string body = string.Format(
                 culture,
-                getString("DtosUpdate_Body"),
+                getString("DTOSUpdate_Body"),
                 latestVersion,
                 installedVersion);
 
@@ -44,17 +44,17 @@ namespace DTToolKit.Services.DtosUpdate
                 string shortDate = published.ToLocalTime().ToString("MMM d, yyyy", culture);
                 publishedLine = string.Format(
                     culture,
-                    getString("DtosUpdate_Published"),
+                    getString("DTOSUpdate_Published"),
                     shortDate);
             }
 
-            return new DtosUpdateNoticeModel(
+            return new DTOSUpdateNoticeModel(
                 title,
                 body,
                 publishedLine,
-                getString("DtosUpdate_ViewRelease"),
-                getString("DtosUpdate_RemindLater"),
-                getString("DtosUpdate_SkipVersion"));
+                getString("DTOSUpdate_ViewRelease"),
+                getString("DTOSUpdate_RemindLater"),
+                getString("DTOSUpdate_SkipVersion"));
         }
     }
 }

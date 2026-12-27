@@ -7,7 +7,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     /// <summary>
     /// DTOS disables Aero Shake (DisallowShaking=1).
-    /// Toggle on = shake minimize enabled; off = disabled (DTOS).
+    /// Toggle on = shake minimize enabled; off = disabled (SOS).
     /// </summary>
     internal class AeroShakeConfigurationService : IConfigurationService
     {

@@ -22,6 +22,18 @@ namespace DTToolKit.Controls
 
         public void SetAccountInfo(UserAccountInfo info)
         {
+            DisplayNameText.Text = info.DisplayName;
+
+            if (string.IsNullOrWhiteSpace(info.AccountTypeLabel))
+            {
+                AccountTypeText.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+            }
+            else
+            {
+                AccountTypeText.Text = info.AccountTypeLabel;
+                AccountTypeText.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
+            }
+
             AvatarImage.Source = CreateAvatarSource(info.ProfilePicturePath);
         }
 

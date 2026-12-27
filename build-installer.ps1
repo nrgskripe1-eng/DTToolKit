@@ -49,7 +49,7 @@ if (-not $SkipBuild) {
     # Clean previous builds
     Write-Host "[1/4] Cleaning previous builds..." -ForegroundColor Yellow
     $releaseDir = Join-Path $ProjectDir "bin\x64\$Configuration"
-    $objReleaseDir = Join-Path $ProjectDir "obj\x64\$Configuration"
+    $objReleaseDir = Join-Path $ProjectDir "obj\Release"
     
     if (Test-Path $releaseDir) { Remove-Item $releaseDir -Recurse -Force }
     if (Test-Path $objReleaseDir) { Remove-Item $objReleaseDir -Recurse -Force }
@@ -74,6 +74,7 @@ if (-not $SkipBuild) {
     Write-Host "[3/4] Building and publishing DTToolKit ($Configuration, x64)..." -ForegroundColor Yellow
     # PathMap + CI flags keep local folder names (Users\<you>, hostname paths) out of
     # ReadyToRun/IL metadata. DebugType=none avoids shipping PDBs with absolute paths.
+    # A source archive has no .git metadata for MSBuild SourceRoot discovery.
     $pathMap = "$ScriptDir=X:\src"
     dotnet publish $ProjectFile `
         -c $Configuration `
@@ -81,9 +82,10 @@ if (-not $SkipBuild) {
         -p:Platform=x64 `
         -p:PublishSingleFile=false `
         -p:SelfContained=true `
-        -p:PublishReadyToRun=true `
+        -p:PublishReadyToRun=false `
+        -p:PublishReadyToRunComposite=false `
         -p:Deterministic=true `
-        -p:ContinuousIntegrationBuild=true `
+        -p:ContinuousIntegrationBuild=false `
         -p:DebugType=none `
         -p:DebugSymbols=false `
         -p:PathMap=$pathMap `
@@ -112,8 +114,7 @@ if (-not $SkipInstaller) {
     $innoSearchPaths = @(
         "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
         "C:\Program Files\Inno Setup 6\ISCC.exe",
-        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
-        "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe"
+        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
     )
     
     $innoPath = $null
@@ -141,7 +142,7 @@ if (-not $SkipInstaller) {
             Write-Host "============================================" -ForegroundColor Green
             Write-Host ""
             Write-Host "Installer created at:" -ForegroundColor Cyan
-            Write-Host "  $OutputDir\DTToolKit-Setup-$appVersion-Beta.exe" -ForegroundColor White
+            Write-Host "  $OutputDir\DTToolKit-Setup-$appVersion-Stable.exe" -ForegroundColor White
             Write-Host ""
             Write-Host "Published files at:" -ForegroundColor Cyan
             Write-Host "  $PublishDir" -ForegroundColor White

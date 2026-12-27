@@ -7,7 +7,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     /// <summary>
     /// DTOS blocks Windows Update driver search / delivery.
-    /// Toggle on = driver updates allowed; off = excluded (DTOS).
+    /// Toggle on = driver updates allowed; off = excluded (SOS).
     /// </summary>
     public class DriverUpdatesConfigurationService : IConfigurationService
     {

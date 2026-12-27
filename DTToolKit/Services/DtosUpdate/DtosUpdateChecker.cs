@@ -9,11 +9,11 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DTToolKit.Services.DtosUpdate
+namespace DTToolKit.Services.DTOSUpdate
 {
-    public enum DtosUpdateCheckOutcome
+    public enum DTOSUpdateCheckOutcome
     {
-        SkippedNotDtos,
+        SkippedNotDTOS,
         SkippedDisabled,
         SkippedThrottled,
         SkippedRateLimited,
@@ -23,38 +23,38 @@ namespace DTToolKit.Services.DtosUpdate
         NoReleases
     }
 
-    public sealed record DtosUpdateCheckResult(
-        DtosUpdateCheckOutcome Outcome,
+    public sealed record DTOSUpdateCheckResult(
+        DTOSUpdateCheckOutcome Outcome,
         string? InstalledVersion,
-        DtosCachedRelease? Latest,
-        DtosUpdateNotifyReason NotifyReason,
+        DTOSCachedRelease? Latest,
+        DTOSUpdateNotifyReason NotifyReason,
         bool ShouldNotify,
         string? UserMessageKey);
 
-    public sealed class DtosUpdateChecker
+    public sealed class DTOSUpdateChecker
     {
         /// <summary>
         /// Override for tests or host wiring. Defaults to a no-op until the app assigns
-        /// <see cref="DtosInstalledVersion.GetInstalledDTOSVersion"/>.
+        /// <see cref="DTOSInstalledVersion.GetInstalledDTOSVersion"/>.
         /// </summary>
         public static Func<string?> InstalledVersionProvider { get; set; } = static () => null;
 
-        private static readonly Lazy<DtosUpdateChecker> DefaultInstance = new(() =>
-            new DtosUpdateChecker(
-                new DtosUpdateSettingsStore(),
+        private static readonly Lazy<DTOSUpdateChecker> DefaultInstance = new(() =>
+            new DTOSUpdateChecker(
+                new DTOSUpdateSettingsStore(),
                 CreateDefaultHttpClient(),
                 () => DateTimeOffset.UtcNow,
-                () => null)); // No release feed for this distribution. Skip before HTTP.
+                () => InstalledVersionProvider()));
 
-        private readonly DtosUpdateSettingsStore _settings;
+        private readonly DTOSUpdateSettingsStore _settings;
         private readonly HttpClient _httpClient;
         private readonly Func<DateTimeOffset> _utcNow;
         private readonly Func<string?> _getInstalledVersion;
         private readonly SemaphoreSlim _gate = new(1, 1);
         private bool _notifiedThisSession;
 
-        public DtosUpdateChecker(
-            DtosUpdateSettingsStore settings,
+        public DTOSUpdateChecker(
+            DTOSUpdateSettingsStore settings,
             HttpClient httpClient,
             Func<DateTimeOffset>? utcNow = null,
             Func<string?>? getInstalledVersion = null)
@@ -65,15 +65,15 @@ namespace DTToolKit.Services.DtosUpdate
             _getInstalledVersion = getInstalledVersion ?? (() => InstalledVersionProvider());
         }
 
-        public static DtosUpdateChecker Default => DefaultInstance.Value;
+        public static DTOSUpdateChecker Default => DefaultInstance.Value;
 
-        public DtosUpdateSettingsStore Settings => _settings;
+        public DTOSUpdateSettingsStore Settings => _settings;
 
         public bool HasNotifiedThisSession => _notifiedThisSession;
 
         public void MarkNotifiedThisSession() => _notifiedThisSession = true;
 
-        public async Task<DtosUpdateCheckResult> CheckAsync(
+        public async Task<DTOSUpdateCheckResult> CheckAsync(
             bool forceRefresh = false,
             bool ignoreSessionGate = false,
             CancellationToken cancellationToken = default)
@@ -82,48 +82,48 @@ namespace DTToolKit.Services.DtosUpdate
             try
             {
                 DateTimeOffset now = _utcNow();
-                DtosUpdateSettingsDocument snapshot = _settings.Snapshot();
+                DTOSUpdateSettingsDocument snapshot = _settings.Snapshot();
 
                 string? installed = _getInstalledVersion();
                 if (string.IsNullOrWhiteSpace(installed))
                 {
-                    return new DtosUpdateCheckResult(
-                        DtosUpdateCheckOutcome.SkippedNotDtos,
+                    return new DTOSUpdateCheckResult(
+                        DTOSUpdateCheckOutcome.SkippedNotDTOS,
                         null,
                         snapshot.CachedRelease,
-                        DtosUpdateNotifyReason.InstalledUnknown,
+                        DTOSUpdateNotifyReason.InstalledUnknown,
                         ShouldNotify: false,
                         UserMessageKey: null);
                 }
 
                 if (!forceRefresh && !snapshot.Enabled)
                 {
-                    return new DtosUpdateCheckResult(
-                        DtosUpdateCheckOutcome.SkippedDisabled,
+                    return new DTOSUpdateCheckResult(
+                        DTOSUpdateCheckOutcome.SkippedDisabled,
                         installed,
                         snapshot.CachedRelease,
-                        DtosUpdateNotifyReason.Disabled,
+                        DTOSUpdateNotifyReason.Disabled,
                         ShouldNotify: false,
                         UserMessageKey: null);
                 }
 
-                if (DtosUpdateDecision.IsRateLimited(snapshot.RateLimitRetryAfterUtc, now))
+                if (DTOSUpdateDecision.IsRateLimited(snapshot.RateLimitRetryAfterUtc, now))
                 {
                     return FinishWithCache(
-                        DtosUpdateCheckOutcome.SkippedRateLimited,
+                        DTOSUpdateCheckOutcome.SkippedRateLimited,
                         installed,
                         snapshot,
                         now,
                         forceRefresh,
                         ignoreSessionGate,
-                        "DtosUpdate_CouldNotCheck");
+                        "DTOSUpdate_CouldNotCheck");
                 }
 
                 if (!forceRefresh &&
-                    DtosUpdateDecision.IsWithinCheckInterval(snapshot.LastSuccessfulCheckUtc, now))
+                    DTOSUpdateDecision.IsWithinCheckInterval(snapshot.LastSuccessfulCheckUtc, now))
                 {
                     return FinishWithCache(
-                        DtosUpdateCheckOutcome.SkippedThrottled,
+                        DTOSUpdateCheckOutcome.SkippedThrottled,
                         installed,
                         snapshot,
                         now,
@@ -136,17 +136,28 @@ namespace DTToolKit.Services.DtosUpdate
                     .ConfigureAwait(false);
 
                 snapshot = _settings.Snapshot();
-                DtosCachedRelease? latest = fetch.Release ?? snapshot.CachedRelease;
+                DTOSCachedRelease? latest = fetch.Release ?? snapshot.CachedRelease;
 
                 if (fetch.Status == FetchStatus.NoReleases)
                 {
-                    return new DtosUpdateCheckResult(
-                        DtosUpdateCheckOutcome.NoReleases,
+                    return new DTOSUpdateCheckResult(
+                        DTOSUpdateCheckOutcome.NoReleases,
                         installed,
                         null,
-                        DtosUpdateNotifyReason.LatestUnknown,
+                        DTOSUpdateNotifyReason.LatestUnknown,
                         ShouldNotify: false,
-                        "DtosUpdate_VersionUnknown");
+                        "DTOSUpdate_VersionUnknown");
+                }
+
+                if (string.IsNullOrWhiteSpace(DTOSUpdateConstants.ReleasesApiUrl))
+                {
+                    return new DTOSUpdateCheckResult(
+                        DTOSUpdateCheckOutcome.NoReleases,
+                        installed,
+                        null,
+                        DTOSUpdateNotifyReason.LatestUnknown,
+                        ShouldNotify: false,
+                        "DTOSUpdate_VersionUnknown");
                 }
 
                 // 304 with no cached release, or a failed fetch with nothing usable.
@@ -154,24 +165,24 @@ namespace DTToolKit.Services.DtosUpdate
                     (fetch.Status == FetchStatus.NotModified && latest is null) ||
                     (fetch.Status == FetchStatus.Ok && latest is null))
                 {
-                    return new DtosUpdateCheckResult(
-                        DtosUpdateCheckOutcome.Failed,
+                    return new DTOSUpdateCheckResult(
+                        DTOSUpdateCheckOutcome.Failed,
                         installed,
                         snapshot.CachedRelease,
-                        DtosUpdateNotifyReason.LatestUnknown,
+                        DTOSUpdateNotifyReason.LatestUnknown,
                         ShouldNotify: false,
-                        "DtosUpdate_CouldNotCheck");
+                        "DTOSUpdate_CouldNotCheck");
                 }
 
                 if (latest is null)
                 {
-                    return new DtosUpdateCheckResult(
-                        DtosUpdateCheckOutcome.Failed,
+                    return new DTOSUpdateCheckResult(
+                        DTOSUpdateCheckOutcome.Failed,
                         installed,
                         null,
-                        DtosUpdateNotifyReason.LatestUnknown,
+                        DTOSUpdateNotifyReason.LatestUnknown,
                         ShouldNotify: false,
-                        "DtosUpdate_CouldNotCheck");
+                        "DTOSUpdate_CouldNotCheck");
                 }
 
                 return BuildAvailabilityResult(
@@ -188,13 +199,13 @@ namespace DTToolKit.Services.DtosUpdate
             catch (Exception exception)
             {
                 App.logger.Debug(exception, "DTOS update check failed.");
-                return new DtosUpdateCheckResult(
-                    DtosUpdateCheckOutcome.Failed,
+                return new DTOSUpdateCheckResult(
+                    DTOSUpdateCheckOutcome.Failed,
                     null,
                     _settings.Snapshot().CachedRelease,
-                    DtosUpdateNotifyReason.LatestUnknown,
+                    DTOSUpdateNotifyReason.LatestUnknown,
                     ShouldNotify: false,
-                    "DtosUpdate_CouldNotCheck");
+                    "DTOSUpdate_CouldNotCheck");
             }
             finally
             {
@@ -202,33 +213,33 @@ namespace DTToolKit.Services.DtosUpdate
             }
         }
 
-        public void RemindLater(DtosCachedRelease release)
+        public void RemindLater(DTOSCachedRelease release)
         {
-            DateTimeOffset until = _utcNow().AddDays(DtosUpdateConstants.SnoozeDays);
+            DateTimeOffset until = _utcNow().AddDays(DTOSUpdateConstants.SnoozeDays);
             _settings.SnoozeVersion(release.Version, until);
         }
 
-        public void SkipVersion(DtosCachedRelease release) =>
+        public void SkipVersion(DTOSCachedRelease release) =>
             _settings.SkipVersion(release.Version);
 
-        private DtosUpdateCheckResult FinishWithCache(
-            DtosUpdateCheckOutcome outcome,
+        private DTOSUpdateCheckResult FinishWithCache(
+            DTOSUpdateCheckOutcome outcome,
             string installed,
-            DtosUpdateSettingsDocument snapshot,
+            DTOSUpdateSettingsDocument snapshot,
             DateTimeOffset now,
             bool forceRefresh,
             bool ignoreSessionGate,
             string? fallbackMessageKey)
         {
-            if (outcome is DtosUpdateCheckOutcome.SkippedRateLimited)
+            if (outcome is DTOSUpdateCheckOutcome.SkippedRateLimited)
             {
-                DtosUpdateNotifyReason limitedReason = DtosUpdateDecision.ShouldNotify(
+                DTOSUpdateNotifyReason limitedReason = DTOSUpdateDecision.ShouldNotify(
                     installed,
                     snapshot.CachedRelease,
                     snapshot,
                     now,
                     updatesEnabled: true);
-                return new DtosUpdateCheckResult(
+                return new DTOSUpdateCheckResult(
                     outcome,
                     installed,
                     snapshot.CachedRelease,
@@ -239,17 +250,17 @@ namespace DTToolKit.Services.DtosUpdate
 
             if (snapshot.CachedRelease is null)
             {
-                return new DtosUpdateCheckResult(
+                return new DTOSUpdateCheckResult(
                     outcome,
                     installed,
                     null,
-                    DtosUpdateNotifyReason.LatestUnknown,
+                    DTOSUpdateNotifyReason.LatestUnknown,
                     ShouldNotify: false,
                     fallbackMessageKey);
             }
 
             // Throttled / cache hit: still report real availability (never map skip/snooze → up to date).
-            DtosUpdateCheckResult availability = BuildAvailabilityResult(
+            DTOSUpdateCheckResult availability = BuildAvailabilityResult(
                 installed,
                 snapshot.CachedRelease,
                 snapshot,
@@ -259,30 +270,30 @@ namespace DTToolKit.Services.DtosUpdate
             return availability;
         }
 
-        private DtosUpdateCheckResult BuildAvailabilityResult(
+        private DTOSUpdateCheckResult BuildAvailabilityResult(
             string installed,
-            DtosCachedRelease latest,
-            DtosUpdateSettingsDocument snapshot,
+            DTOSCachedRelease latest,
+            DTOSUpdateSettingsDocument snapshot,
             DateTimeOffset now,
             bool ignoreSessionGate)
         {
-            DtosUpdateAvailability availability =
-                DtosUpdateDecision.GetUpdateStatus(installed, latest);
-            DtosUpdateNotifyReason notifyReason = DtosUpdateDecision.ShouldNotify(
+            DTOSUpdateAvailability availability =
+                DTOSUpdateDecision.GetUpdateStatus(installed, latest);
+            DTOSUpdateNotifyReason notifyReason = DTOSUpdateDecision.ShouldNotify(
                 installed,
                 latest,
                 snapshot,
                 now,
                 updatesEnabled: true);
 
-            DtosUpdateCheckOutcome outcome = availability switch
+            DTOSUpdateCheckOutcome outcome = availability switch
             {
-                DtosUpdateAvailability.UpdateAvailable => DtosUpdateCheckOutcome.UpdateAvailable,
-                DtosUpdateAvailability.UpToDate => DtosUpdateCheckOutcome.UpToDate,
-                _ => DtosUpdateCheckOutcome.Failed,
+                DTOSUpdateAvailability.UpdateAvailable => DTOSUpdateCheckOutcome.UpdateAvailable,
+                DTOSUpdateAvailability.UpToDate => DTOSUpdateCheckOutcome.UpToDate,
+                _ => DTOSUpdateCheckOutcome.Failed,
             };
 
-            bool shouldNotify = DtosUpdateDecision.ShouldShowNotice(
+            bool shouldNotify = DTOSUpdateDecision.ShouldShowNotice(
                 installed,
                 latest,
                 snapshot,
@@ -292,12 +303,12 @@ namespace DTToolKit.Services.DtosUpdate
 
             string? messageKey = outcome switch
             {
-                DtosUpdateCheckOutcome.UpdateAvailable => "DtosUpdate_Available",
-                DtosUpdateCheckOutcome.UpToDate => "DtosUpdate_UpToDate",
-                _ => "DtosUpdate_VersionUnknown",
+                DTOSUpdateCheckOutcome.UpdateAvailable => "DTOSUpdate_Available",
+                DTOSUpdateCheckOutcome.UpToDate => "DTOSUpdate_UpToDate",
+                _ => "DTOSUpdate_VersionUnknown",
             };
 
-            return new DtosUpdateCheckResult(
+            return new DTOSUpdateCheckResult(
                 outcome,
                 installed,
                 latest,
@@ -314,14 +325,14 @@ namespace DTToolKit.Services.DtosUpdate
             Failed
         }
 
-        private readonly record struct FetchResult(FetchStatus Status, DtosCachedRelease? Release);
+        private readonly record struct FetchResult(FetchStatus Status, DTOSCachedRelease? Release);
 
         private async Task<FetchResult> FetchLatestAsync(
-            DtosUpdateSettingsDocument snapshot,
+            DTOSUpdateSettingsDocument snapshot,
             DateTimeOffset now,
             CancellationToken cancellationToken)
         {
-            using HttpRequestMessage request = new(HttpMethod.Get, DtosUpdateConstants.ReleasesApiUrl);
+            using HttpRequestMessage request = new(HttpMethod.Get, DTOSUpdateConstants.ReleasesApiUrl);
             if (!string.IsNullOrWhiteSpace(snapshot.ETag))
             {
                 request.Headers.TryAddWithoutValidation("If-None-Match", snapshot.ETag);
@@ -360,7 +371,7 @@ namespace DTToolKit.Services.DtosUpdate
             }
 
             string json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-            DtosCachedRelease? release = TryParseRelease(json);
+            DTOSCachedRelease? release = TryParseRelease(json);
             if (release is null)
             {
                 App.logger.Debug("DTOS update check received malformed JSON or ignored draft/prerelease.");
@@ -373,7 +384,7 @@ namespace DTToolKit.Services.DtosUpdate
             return new FetchResult(FetchStatus.Ok, release);
         }
 
-        internal static DtosCachedRelease? TryParseRelease(string json)
+        internal static DTOSCachedRelease? TryParseRelease(string json)
         {
             try
             {
@@ -392,7 +403,7 @@ namespace DTToolKit.Services.DtosUpdate
                 string? tagName = root.TryGetProperty("tag_name", out JsonElement tagElement)
                     ? tagElement.GetString()
                     : null;
-                string? normalized = DtosSemVer.NormalizeDisplay(tagName);
+                string? normalized = DTOSSemVer.NormalizeDisplay(tagName);
                 if (normalized is null)
                 {
                     return null;
@@ -403,7 +414,7 @@ namespace DTToolKit.Services.DtosUpdate
                     : null;
                 if (!string.IsNullOrWhiteSpace(name))
                 {
-                    string? nameVersion = DtosSemVer.NormalizeDisplay(name);
+                    string? nameVersion = DTOSSemVer.NormalizeDisplay(name);
                     if (nameVersion is null ||
                         !string.Equals(nameVersion, normalized, StringComparison.OrdinalIgnoreCase))
                     {
@@ -413,7 +424,7 @@ namespace DTToolKit.Services.DtosUpdate
                 }
 
                 // Navigation never uses API html_url (tag-pinned). Always store the list page.
-                string safeUrl = DtosReleaseUrl.ResolveSafeOpenUrl();
+                string safeUrl = DTOSReleaseUrl.ResolveSafeOpenUrl();
 
                 DateTimeOffset? publishedAt = null;
                 if (root.TryGetProperty("published_at", out JsonElement publishedElement) &&
@@ -427,7 +438,7 @@ namespace DTToolKit.Services.DtosUpdate
                     publishedAt = parsedPublished.ToUniversalTime();
                 }
 
-                return new DtosCachedRelease
+                return new DTOSCachedRelease
                 {
                     Version = normalized,
                     HtmlUrl = safeUrl,
@@ -471,13 +482,13 @@ namespace DTToolKit.Services.DtosUpdate
         {
             HttpClient client = new()
             {
-                Timeout = TimeSpan.FromSeconds(DtosUpdateConstants.RequestTimeoutSeconds)
+                Timeout = TimeSpan.FromSeconds(DTOSUpdateConstants.RequestTimeoutSeconds)
             };
-            client.DefaultRequestHeaders.UserAgent.ParseAdd(DtosUpdateConstants.UserAgent);
-            client.DefaultRequestHeaders.Accept.ParseAdd(DtosUpdateConstants.AcceptHeader);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(DTOSUpdateConstants.UserAgent);
+            client.DefaultRequestHeaders.Accept.ParseAdd(DTOSUpdateConstants.AcceptHeader);
             client.DefaultRequestHeaders.TryAddWithoutValidation(
                 "X-GitHub-Api-Version",
-                DtosUpdateConstants.ApiVersionHeader);
+                DTOSUpdateConstants.ApiVersionHeader);
             return client;
         }
     }

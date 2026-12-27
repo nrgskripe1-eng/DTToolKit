@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,7 +16,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class SecurityHealthTrayConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\SecurityHealthTray";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\SecurityHealthTray";
         private const string STATE_VALUE_NAME = "state";
         private const string WINDOWS_RUN_KEY_NAME = @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
         private const string SECURITY_HEALTH_VALUE_NAME = "SecurityHealth";
@@ -29,7 +31,7 @@ namespace DTToolKit.Services.ConfigurationServices
 
         public void Disable()
         {
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
             RegistryHelper.MergeRegFile(@$"{Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData)}\DTToolKit\Scripts\SecurityHealthTray\RemoveTray.reg");
 
             _securityHealthTrayConfigurationService.CurrentSetting = IsEnabled();
@@ -37,7 +39,7 @@ namespace DTToolKit.Services.ConfigurationServices
 
         public void Enable()
         {
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
             RegistryHelper.MergeRegFile(@$"{Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData)}\DTToolKit\Scripts\SecurityHealthTray\AddTray.reg");
 
             _securityHealthTrayConfigurationService.CurrentSetting = IsEnabled();
@@ -47,7 +49,7 @@ namespace DTToolKit.Services.ConfigurationServices
         {
             try
             {
-                string configuredPath = RegistryHelper.GetValue(WINDOWS_RUN_KEY_NAME, SECURITY_HEALTH_VALUE_NAME) as string;
+                string? configuredPath = RegistryHelper.GetValue(WINDOWS_RUN_KEY_NAME, SECURITY_HEALTH_VALUE_NAME) as string;
                 if (string.IsNullOrWhiteSpace(configuredPath))
                 {
                     return false;

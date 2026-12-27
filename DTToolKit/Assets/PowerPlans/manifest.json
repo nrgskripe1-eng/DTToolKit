@@ -139,7 +139,7 @@
       "activeSchemeNameHints": ["Intel Core", "Ultimate Performance Win11", "Ultimate Performance Win11 v1"]
     },
     {
-      "fileName": "IrisOS.pow",
+      "fileName": "IriDTOS.pow",
       "displayName": "IrisOS",
       "description": "IrisOS low-latency power plan.",
       "activeSchemeNameHints": ["Iris Low Latency PowerPlan", "Iris"]
@@ -175,28 +175,28 @@
       "activeSchemeNameHints": ["Kizzimo", "Latency Master", "Extreme Low Latency"]
     },
     {
-      "fileName": "DTOS Desktop.pow",
-      "displayName": "DTOS Desktop",
-      "description": "Desktop plan — full performance",
-      "activeSchemeNameHints": ["DTOS Desktop", "Kwanteks Desktop", "Kwanteks"]
+      "fileName": "Dynamic Tweaks Desktop.pow",
+      "displayName": "Dynamic Tweaks Desktop",
+      "description": "Dynamic Tweaks desktop plan — full performance",
+      "activeSchemeNameHints": ["Dynamic Tweaks Desktop", "Dynamic Tweaks"]
     },
     {
-      "fileName": "DTOS Desktop OLED.pow",
-      "displayName": "DTOS Desktop OLED",
-      "description": "Desktop OLED plan — same performance as desktop; display off after 10 minutes idle.",
-      "activeSchemeNameHints": ["DTOS Desktop OLED", "Kwanteks Desktop OLED"]
+      "fileName": "Dynamic Tweaks Desktop OLED.pow",
+      "displayName": "Dynamic Tweaks Desktop OLED",
+      "description": "Dynamic Tweaks desktop OLED plan — same performance as Dynamic Tweaks Desktop; display off after 10 minutes idle.",
+      "activeSchemeNameHints": ["Dynamic Tweaks Desktop OLED"]
     },
     {
-      "fileName": "DTOS Laptop.pow",
-      "displayName": "DTOS Laptop",
-      "description": "Laptop plan — tuned for use on AC or battery.",
-      "activeSchemeNameHints": ["DTOS Laptop", "Kwanteks Laptop"]
+      "fileName": "Dynamic Tweaks Laptop.pow",
+      "displayName": "Dynamic Tweaks Laptop",
+      "description": "Dynamic Tweaks laptop plan — tuned for use on AC or battery.",
+      "activeSchemeNameHints": ["Dynamic Tweaks Laptop"]
     },
     {
-      "fileName": "DTOS Laptop OLED.pow",
-      "displayName": "DTOS Laptop OLED",
-      "description": "Laptop OLED plan — same performance as laptop; display off after 10 minutes idle on AC or battery.",
-      "activeSchemeNameHints": ["DTOS Laptop OLED", "Kwanteks Laptop OLED"]
+      "fileName": "Dynamic Tweaks Laptop OLED.pow",
+      "displayName": "Dynamic Tweaks Laptop OLED",
+      "description": "Dynamic Tweaks laptop OLED plan — same performance as Dynamic Tweaks Laptop; display off after 10 minutes idle on AC or battery.",
+      "activeSchemeNameHints": ["Dynamic Tweaks Laptop OLED"]
     },
     {
       "fileName": "lawliet.pow",

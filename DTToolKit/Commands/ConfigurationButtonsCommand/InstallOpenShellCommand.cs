@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using System.Threading.Tasks;
 using DTToolKit.Utils;
@@ -6,7 +8,7 @@ namespace DTToolKit.Commands.ConfigurationButtonsCommand
 {
     public class InstallOpenShellCommand : AsyncCommandBase
     {
-        protected override async Task ExecuteAsync(object parameter)
+        protected override async Task ExecuteAsync(object? parameter)
         {
             CommandResult result = await Task.Run(() => CommandPromptHelper.RunProcessResult(
                 "winget.exe",

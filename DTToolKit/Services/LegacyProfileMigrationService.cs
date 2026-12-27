@@ -33,7 +33,7 @@ namespace DTToolKit.Services
         private const string LegacyUninstallKey =
             @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{98A41650-0BAA-476E-A372-01B5FB0A76FA}_is1";
         private const string CompletionMarkerName =
-            "LegacyProfiles-Kwanteks-Syntoolkit-1.5.0.completed";
+            "LegacyProfiles-Dynamic Tweaks-DTToolKit-1.5.0.completed";
         private const int MaximumDirectoryEntries = 4096;
 
         public static LegacyProfileMigrationResult TryMigrateAtStartup()
@@ -107,7 +107,7 @@ namespace DTToolKit.Services
             string sourceDirectory,
             string destinationRoot,
             string destinationDirectory,
-            string migrationStateDirectory, bool fromToolkit = false)
+            string migrationStateDirectory)
         {
             try
             {
@@ -129,7 +129,7 @@ namespace DTToolKit.Services
                     return Failed(stateError);
                 }
 
-                string markerPath = Path.Combine(migrationStateDirectory, fromToolkit ? "ImportedProfilesV1.completed" : CompletionMarkerName);
+                string markerPath = Path.Combine(migrationStateDirectory, CompletionMarkerName);
                 if (TryGetAttributes(markerPath, out FileAttributes markerAttributes))
                 {
                     if ((markerAttributes & FileAttributes.ReparsePoint) != 0)
@@ -352,7 +352,7 @@ namespace DTToolKit.Services
                 or UnauthorizedAccessException
                 or IOException)
             {
-                App.logger.Warn(exception, "Unable to inspect the legacy Syntoolkit registration.");
+                App.logger.Warn(exception, "Unable to inspect the legacy DTToolKit registration.");
                 return false;
             }
         }
@@ -475,9 +475,9 @@ namespace DTToolKit.Services
                 ?? throw new InvalidOperationException("The migration marker directory is unavailable.");
             string temporaryPath = Path.Combine(
                 markerDirectory,
-                $".{Path.GetFileName(markerPath)}.{Guid.NewGuid():N}.tmp");
+                $".{CompletionMarkerName}.{Guid.NewGuid():N}.tmp");
             string markerText =
-                "Migration=" + Path.GetFileNameWithoutExtension(markerPath) + Environment.NewLine +
+                "Migration=LegacyProfiles-Dynamic Tweaks-DTToolKit-1.5.0" + Environment.NewLine +
                 $"CompletedUtc={DateTimeOffset.UtcNow:O}" + Environment.NewLine +
                 $"Copied={copied}" + Environment.NewLine +
                 $"SkippedExisting={skippedExisting}" + Environment.NewLine +

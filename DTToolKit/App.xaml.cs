@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml;
 using DTToolKit.HostBuilder;
 using Microsoft.Extensions.Hosting;
 using DTToolKit.Services.AudioMixer;
-using DTToolKit.Services.DtosUpdate;
+using DTToolKit.Services.DTOSUpdate;
 using DTToolKit.Services.DTToolKitUpdate;
 using DTToolKit.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +17,7 @@ using NLog.Targets;
 using DTToolKit.Services;
 using DTToolKit.Utils;
 using System.Collections.Generic;
+using System.Globalization;
 using Newtonsoft.Json;
 using System.Linq;
 using Windows.ApplicationModel.Core;
@@ -30,6 +31,9 @@ namespace DTToolKit
     public partial class App : Application
     {
         public static readonly Logger logger = LogManager.GetCurrentClassLogger();
+        // Startup timing baseline; the static initializer runs when App is first touched.
+        internal static readonly Stopwatch StartupClock = Stopwatch.StartNew();
+        internal static void LogStartupMark(string name) => logger.Info("[Startup] {0} (+{1} ms)", name, StartupClock.ElapsedMilliseconds);
         public static IHost _host { get; set; }
 
         public static Window m_window;
@@ -41,11 +45,14 @@ namespace DTToolKit
         internal const string AudioMixerNavigationTag = "DTToolKit.Views.AudioMixerPage";
         public static event Action<string> ConfigurationActionSucceeded;
         internal const string DefaultLanguageKey = "en_us";
+        // The language actually loaded, which may come from the machine's own
+        // language rather than from the registry.
+        internal static string ActiveLanguageKey { get; private set; } = DefaultLanguageKey;
         private static Dictionary<string, string> StringList = new Dictionary<string, string>();
         private static Dictionary<string, string> EnglishStringList = new Dictionary<string, string>();
         public static List<IConfigurationItem> RootList = new List<IConfigurationItem>();
-        private const string InstancePipeName = "DTToolKit-89F72047-4423-4FF7-98C1-9EA646ED8BE4";
-        private const string InstanceMutexName = @"Global\DTToolKit-89F72047-4423-4FF7-98C1-9EA646ED8BE4";
+        private const string InstancePipeName = "DTToolKit-FE4CD776-C158-49D7-8B5F-F73D3D342E8C";
+        private const string InstanceMutexName = @"Global\DTToolKit-FE4CD776-C158-49D7-8B5F-F73D3D342E8C";
         private static readonly Mutex _mutex = new(false, InstanceMutexName);
         private DiscordPresenceService _discordPresenceService;
         private SystemTrayService _systemTrayService;
@@ -56,14 +63,17 @@ namespace DTToolKit
         private int _resourcesDisposed;
 
         public static string Version { get; set; }
-        internal const string AppChannel = "Beta";
+        internal const string AppChannel = "Stable";
         public static bool IsReturningUser { get; private set; }
         public static string DisplayUserName { get; private set; } = "there";
         public static string WelcomeGreetingFormat { get; private set; } = "Welcome back, {0}";
         public App()
         {
             ConfigureNLog();
-            logger.Info("[APP]: App Started");
+            logger.Info("[APP]: App Started (+{0} ms)", StartupClock.ElapsedMilliseconds);
+
+            // The seen-tabs file is first needed by MainWindow.LoadText; load it on the pool meanwhile.
+            _ = Task.Run(NavigationNewBadgeService.WarmUp);
 
             // Global handlers for unhandled exceptions - catches both managed and some native crashes
             AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
@@ -88,14 +98,14 @@ namespace DTToolKit
                 logger.Warn(exception, "[Startup] Unable to perform native DLL health check.");
             }
 
-            Services.BrandDataMigration.Run();
+            // Must finish before Build(): ConfigureServices callbacks resolve localized names eagerly.
             InitializeUserGreetingState();
             LoadLangString();
             SelectWelcomeGreeting();
             _host = CreateHostBuilder().Build();
             logger.Info("[HOST]: Building host");
             this.InitializeComponent();
-            logger.Info("[HOST]: Finished initializing components");
+            logger.Info("[HOST]: Finished initializing components (+{0} ms)", StartupClock.ElapsedMilliseconds);
             this.UnhandledException += OnAppUnhandledException;
             AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
         }
@@ -165,7 +175,8 @@ namespace DTToolKit
         /// </summary>
         /// <returns></returns>
         public static IHostBuilder CreateHostBuilder() =>
-            Host.CreateDefaultBuilder()
+            // Plain HostBuilder: no appsettings/env/console logging defaults are consumed by this app.
+            new Microsoft.Extensions.Hosting.HostBuilder()
                 .AddStores()
                 .AddServices()
                 .AddViewModels();
@@ -180,7 +191,7 @@ namespace DTToolKit
                 "DTToolKit",
                 "Logs");
             Directory.CreateDirectory(logDirectory);
-            string name = Path.Combine(logDirectory, $"dttoolkit-{DateTime.Now:yyyy_MM_dd_HH_mm_ss}.log");
+            string name = Path.Combine(logDirectory, $"DTToolKit-{DateTime.Now:yyyy_MM_dd_HH_mm_ss}.log");
             var config = new LoggingConfiguration();
             var logfile = new FileTarget("logfile")
             {
@@ -292,32 +303,18 @@ namespace DTToolKit
                 return;
             }
 
-            if (!CompatibilityHelper.IsDtosCompatible())
-            {
-               logger.Warn("Blocked startup on unsupported installation: DTOS OEM markers not found.");
-               m_window = new IncompatibleVersionWindow(IncompatibleVersionReason.Dtos);
-               m_window.Closed += (_, _) => ShutdownApplication();
-               m_window.Activate();
-               return;
-            }
-
             StartHost();
-            DtosUpdateChecker.InstalledVersionProvider =
-                DtosInstalledVersion.GetInstalledDTOSVersion;
+            DTOSUpdateChecker.InstalledVersionProvider =
+                DTOSInstalledVersion.GetInstalledDTOSVersion;
             DTToolKitUpdateChecker.InstalledVersionProvider =
                 DTToolKitInstalledVersion.GetInstalledDTToolKitVersion;
-            StartDiscordPresence();
 
-            bool wasRanWithArgs = false;
+            logger.Info("Loading without args");
+            logger.Info("[Startup] Splash shown (+{0} ms)", StartupClock.ElapsedMilliseconds);
+            s_window = new LoadingWindow();
+            s_window.Activate();
 
-            if (!wasRanWithArgs)
-            {
-                logger.Info("Loading without args");
-                s_window = new LoadingWindow();
-                s_window.Activate();
-
-                InitializeVMAsync();
-            }
+            _ = InitializeVMAsync();
         }
 
         private static bool TryAcquireInstanceMutex()
@@ -374,6 +371,30 @@ namespace DTToolKit
 
             _discordPresenceService = new DiscordPresenceService();
             _discordPresenceService.TryStart(applicationId, largeImageKey);
+        }
+
+        internal static void UpdateDiscordPresence(string state)
+        {
+            if (Current is App app)
+            {
+                app._discordPresenceService?.UpdateState(state);
+            }
+        }
+
+        internal static void SetDiscordPlayingPresence(string gameName)
+        {
+            if (Current is App app)
+            {
+                app._discordPresenceService?.SetPlayingGame(gameName);
+            }
+        }
+
+        internal static void ClearDiscordPlayingPresence()
+        {
+            if (Current is App app)
+            {
+                app._discordPresenceService?.ClearPlayingGame();
+            }
         }
 
         private void OnProcessExit(object sender, EventArgs eventArgs)
@@ -655,7 +676,7 @@ namespace DTToolKit
         /// <summary>
         /// Starts the program and get all the required services for a faster load time
         /// </summary>
-        private async void InitializeVMAsync()
+        private async Task InitializeVMAsync()
         {
             try
             {
@@ -665,10 +686,16 @@ namespace DTToolKit
                 }
 
                 logger.Info("Loading configuration services");
+                logger.Info("[Startup] DI warm-up start (+{0} ms)", StartupClock.ElapsedMilliseconds);
                 await Task.Run(() => _host.Services.GetRequiredService<ConfigPageViewModel>());
-                logger.Info("Configuration services loaded");
+                logger.Info("[Startup] DI warm-up done (+{0} ms)", StartupClock.ElapsedMilliseconds);
+
+                // Discord Rich Presence is optional; connect off the UI thread so it
+                // does not delay the splash or the first frame of the main window.
+                _ = Task.Run(StartDiscordPresence);
 
                 m_window = new MainWindow();
+                logger.Info("[Startup] MainWindow constructed (+{0} ms)", StartupClock.ElapsedMilliseconds);
                 try
                 {
                     _systemTrayService = new SystemTrayService(m_window, ShutdownApplication, ShowAudioMixer);
@@ -686,6 +713,7 @@ namespace DTToolKit
                 }
 
                 m_window.Activate();
+                logger.Info("[Startup] MainWindow activated (+{0} ms)", StartupClock.ElapsedMilliseconds);
                 InitializeAudioMixerFeature();
 
                 if (_activateRequested)
@@ -702,8 +730,8 @@ namespace DTToolKit
                     mainWindow.DispatcherQueue.TryEnqueue(() =>
                     {
                         mainWindow.ApplyWindowPlacement();
-
-
+                        mainWindow.StartDTOSUpdateChecks();
+                        mainWindow.StartDTToolKitUpdateChecks();
                     });
                 }
             }
@@ -730,7 +758,7 @@ namespace DTToolKit
         public static void ContentDialogCaller(string type) 
         {
             var mainWindow = m_window as MainWindow;
-            mainWindow.ContentDialogContoller(type);
+            _ = mainWindow.ContentDialogContoller(type);
         }
 
         public static void ShowAudioMixer()
@@ -781,13 +809,8 @@ namespace DTToolKit
             StringList = new Dictionary<string, string>(EnglishStringList);
 
             object langValue = RegistryHelper.GetValue(@"HKLM\SOFTWARE\DTToolKit", "lang");
-            string lang = (langValue as string)?.Trim().ToLowerInvariant() ?? DefaultLanguageKey;
-            if (string.IsNullOrWhiteSpace(lang) ||
-                lang.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-                !string.Equals(Path.GetFileName(lang), lang, StringComparison.Ordinal))
-            {
-                lang = DefaultLanguageKey;
-            }
+            string lang = ResolveLanguage(langDir, langValue as string);
+            ActiveLanguageKey = lang;
 
             if (string.Equals(lang, DefaultLanguageKey, StringComparison.OrdinalIgnoreCase))
             {
@@ -814,6 +837,53 @@ namespace DTToolKit
             }
         }
 
+        /// <summary>
+        /// Uses the language picked in settings when that file exists, otherwise the
+        /// machine's own language, otherwise English.
+        /// </summary>
+        private static string ResolveLanguage(string langDir, string requested)
+        {
+            if (TryLanguageFile(langDir, requested, out string requestedKey))
+            {
+                return requestedKey;
+            }
+
+            string machineCulture = CultureInfo.InstalledUICulture.Name;
+            if (TryLanguageFile(langDir, machineCulture, out string machineKey))
+            {
+                return machineKey;
+            }
+
+            // Not every region has its own file (pt-BR, en-GB, ...), so settle for
+            // any file for the same language before giving up on English.
+            string language = machineCulture.Split('-')[0].ToLowerInvariant();
+            string fallback = Directory
+                .EnumerateFiles(langDir, $"{language}_*.json")
+                .Select(Path.GetFileNameWithoutExtension)
+                .OrderBy(name => name, StringComparer.Ordinal)
+                .FirstOrDefault();
+
+            return fallback ?? DefaultLanguageKey;
+        }
+
+        private static bool TryLanguageFile(string langDir, string requested, out string langKey)
+        {
+            langKey = DefaultLanguageKey;
+
+            // .NET cultures use "th-TH"; the files use "th_th".
+            string candidate = (requested ?? string.Empty).Trim().ToLowerInvariant().Replace('-', '_');
+            if (string.IsNullOrWhiteSpace(candidate) ||
+                candidate.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                !string.Equals(Path.GetFileName(candidate), candidate, StringComparison.Ordinal) ||
+                !File.Exists(Path.Combine(langDir, $"{candidate}.json")))
+            {
+                return false;
+            }
+
+            langKey = candidate;
+            return true;
+        }
+
         public static void UpdateDisplayUserName(string displayName)
         {
             if (string.IsNullOrWhiteSpace(displayName))
@@ -828,7 +898,7 @@ namespace DTToolKit
         {
             System.Version assemblyVersion = Assembly.GetExecutingAssembly().GetName().Version;
             string versionNumber = assemblyVersion is null
-                ? "1.8.0"
+                ? "1.9.1"
                 : $"{assemblyVersion.Major}.{assemblyVersion.Minor}.{assemblyVersion.Build}";
 
             return $"{versionNumber} {AppChannel}";

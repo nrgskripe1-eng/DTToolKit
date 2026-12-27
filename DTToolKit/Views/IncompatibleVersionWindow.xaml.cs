@@ -10,13 +10,13 @@ namespace DTToolKit
 {
     public enum IncompatibleVersionReason
     {
-        Dtos,
+        DTOS,
         Windows
     }
 
     public sealed partial class IncompatibleVersionWindow : Window
     {
-        public IncompatibleVersionWindow(IncompatibleVersionReason reason = IncompatibleVersionReason.Dtos)
+        public IncompatibleVersionWindow(IncompatibleVersionReason reason = IncompatibleVersionReason.DTOS)
         {
             WindowManager.Get(this).Width = 1250;
             WindowManager.Get(this).Height = 850;
@@ -76,14 +76,14 @@ namespace DTToolKit
                 string detected = WindowsVersionService.FormatDetected(info);
                 IncompatibleVer.Text =
                     $"This version of Windows is not supported by DTToolKit.\r\n{detected}\r\nDTToolKit requires 64-bit Windows 10 version 2004 (build 19041) or newer.";
-                ReleasesLink.Content = CompatibilityHelper.DtosReleasesUrl;
-                ReleasesLink.NavigateUri = new Uri(CompatibilityHelper.DtosReleasesUrl);
+                ReleasesLink.Content = CompatibilityHelper.DTOSReleasesUrl;
+                ReleasesLink.NavigateUri = new Uri(CompatibilityHelper.DTOSReleasesUrl);
                 return;
             }
 
             IncompatibleVer.Text = App.GetValueFromItemList("IncompatibleVer");
-            ReleasesLink.Content = CompatibilityHelper.DtosReleasesUrl;
-            ReleasesLink.NavigateUri = new Uri(CompatibilityHelper.DtosReleasesUrl);
+            ReleasesLink.Content = CompatibilityHelper.DTOSReleasesUrl;
+            ReleasesLink.NavigateUri = new Uri(CompatibilityHelper.DTOSReleasesUrl);
         }
 
         private void CenterWindowOnScreen()

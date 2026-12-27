@@ -32,7 +32,7 @@ namespace DTToolKit.Services
     {
         public const string Drivers = "drivers";
         public const string Apps = "apps";
-        public const string DTToolKitVersion = "dttoolkit_version";
+        public const string DTToolKitVersion = "DTToolKit_version";
         public const string RestorePoint = "restore_point";
         public const string WindowsTime = "windows_time";
         public const string LowDisk = "low_disk";

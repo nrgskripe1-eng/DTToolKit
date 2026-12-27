@@ -35,18 +35,13 @@ namespace DTToolKit.Services.DTToolKitUpdate
                 return false;
             }
 
-            if (!string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(uri.Host, "dynamictweaks.netlify.app", StringComparison.OrdinalIgnoreCase))
             {
                 return false;
             }
 
             string path = uri.AbsolutePath.TrimEnd('/');
-            if (!path.Equals(
-                    DTToolKitUpdateConstants.ReleasesPathPrefix,
-                    StringComparison.OrdinalIgnoreCase) &&
-                !path.StartsWith(
-                    DTToolKitUpdateConstants.ReleasesPathPrefix + "/",
-                    StringComparison.OrdinalIgnoreCase))
+            if (!path.Equals("", StringComparison.Ordinal))
             {
                 return false;
             }

@@ -825,7 +825,7 @@ namespace DTToolKit.Services
         private static HttpClient CreateManifestClient()
         {
             HttpClient client = new();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("DTToolKit/1.8");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("DTToolKit/1.9");
             client.DefaultRequestHeaders.Accept.ParseAdd("application/octet-stream");
             return client;
         }
@@ -833,7 +833,7 @@ namespace DTToolKit.Services
         private static HttpClient CreateManifestCatalogClient()
         {
             HttpClient client = new();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("DTToolKit/1.8");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("DTToolKit/1.9");
             client.DefaultRequestHeaders.Accept.ParseAdd("text/html");
             return client;
         }

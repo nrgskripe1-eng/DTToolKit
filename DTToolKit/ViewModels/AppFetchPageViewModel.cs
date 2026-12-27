@@ -43,7 +43,7 @@ namespace DTToolKit.ViewModels
         public ObservableCollection<InstallerQueueItemViewModel> InstallQueue { get; } = new();
 
         public IReadOnlyList<string> Categories { get; } =
-            ["All", "Browser", "Communication", "Gaming", "Utility", "Media", "Creator", "Development", "Productivity", "System", "Community"];
+            ["All", "Browser", "Communication", "Gaming", "Utility", "Media", "Creator", "Development", "Productivity", "System", "Community", "Rust Made Alternatives"];
 
         public IReadOnlyList<string> AvailabilityFilters { get; } =
             [
@@ -167,18 +167,6 @@ namespace DTToolKit.ViewModels
                 new("Vesktop", "Communication", "A desktop Discord client with Vencord built in.", "ms-appx:///assets/Icons/Installers/vencord.svg", "https://vencord.dev/download/", "Vencord.Vesktop", ["Vesktop"]),
 
                 // Gaming
-                new("Steam", "Gaming", "PC games, updates, and your game library.", "ms-appx:///assets/Icons/Installers/steam.svg", "https://store.steampowered.com/about/", "Valve.Steam", ["Steam"]),
-                new("Epic Games Launcher", "Gaming", "Epic Games Store library and game launcher.", "ms-appx:///assets/Icons/Installers/epic-games.svg", "https://store.epicgames.com/download", "EpicGames.EpicGamesLauncher", ["Epic Games Launcher"]),
-                new("EA app", "Gaming", "Electronic Arts games, downloads, updates, and friends.", "ms-appx:///assets/Icons/Installers/ea-app.svg", "https://www.ea.com/ea-app", "ElectronicArts.EADesktop", ["EA app"]),
-                new("Battle.net", "Gaming", "Blizzard games, updates, friends, and news.", "ms-appx:///assets/Icons/Installers/battle-net.svg", "https://download.battle.net/", "Blizzard.BattleNet", ["Battle.net"]),
-                new("Riot Games / League", "Gaming", "Riot Client and League of Legends for the EU West region.", "ms-appx:///assets/Icons/Installers/riot-games.svg", "https://www.leagueoflegends.com/download/", "RiotGames.LeagueOfLegends.EUW", ["Riot Client", "League of Legends"]),
-                new("Ubisoft Connect", "Gaming", "Ubisoft games, rewards, friends, and updates.", "ms-appx:///assets/Icons/Installers/ubisoft.svg", "https://ubisoftconnect.com/", "Ubisoft.Connect", ["Ubisoft Connect"]),
-                new("GOG Galaxy", "Gaming", "DRM-free games and connected game libraries.", "ms-appx:///assets/Icons/Installers/gog-galaxy.svg", "https://www.gog.com/galaxy", "GOG.Galaxy", ["GOG GALAXY"]),
-                new("Rockstar Games Launcher", "Gaming", "Rockstar games, cloud saves, updates, and store access.", "ms-appx:///assets/Icons/Installers/rockstar-games.svg", "https://socialclub.rockstargames.com/rockstar-games-launcher", "RockstarGames.Launcher", ["Rockstar Games Launcher"]),
-                new("Amazon Games", "Gaming", "Claim, install, and manage games from Amazon.", "ms-appx:///assets/Icons/Installers/amazon-games.svg", "https://www.amazongames.com/", "Amazon.Games", ["Amazon Games"]),
-                new("Playnite", "Gaming", "Open-source library manager for all your PC games.", "ms-appx:///assets/Icons/Installers/playnite.svg", "https://playnite.link/download.html", "Playnite.Playnite", ["Playnite"]),
-                new("Prism Launcher", "Gaming", "Open-source Minecraft launcher with instance management.", "ms-appx:///assets/Icons/Installers/prism-launcher.svg", "https://prismlauncher.org/download/", "PrismLauncher.PrismLauncher", ["Prism Launcher"]),
-                new("Heroic Games Launcher", "Gaming", "Open-source launcher for Epic, GOG, and Amazon libraries.", "ms-appx:///assets/Icons/Installers/heroic-games.svg", "https://heroicgameslauncher.com/downloads", "HeroicGamesLauncher.HeroicGamesLauncher", ["Heroic"]),
                 new("CurseForge", "Gaming", "Discover and manage mods and add-ons for popular games.", "ms-appx:///assets/Icons/Installers/curseforge.svg", "https://www.curseforge.com/download/app", "Overwolf.CurseForge", ["CurseForge"]),
 
                 // Utilities
@@ -220,6 +208,8 @@ namespace DTToolKit.ViewModels
                 new("NVIDIA App", "System", App.GetValueFromItemList("Installer_NvidiaAppDescription"), "ms-appx:///assets/Icons/Nvidia.png", "https://www.nvidia.com/en-us/software/nvidia-app/", "Manual.NvidiaApp", ["NVIDIA App"], isManualOnly: true),
                 new("NVIDIA Control Panel", "System", App.GetValueFromItemList("Installer_NvidiaControlPanelDescription"), "ms-appx:///assets/Icons/Nvidia.png", "https://apps.microsoft.com/detail/9NF8H0H7WMLT", "9NF8H0H7WMLT", ["NVIDIA Control Panel"], packageSource: "msstore"),
                 new("AMD Software: Adrenalin Edition", "System", App.GetValueFromItemList("Installer_AmdAdrenalinDescription"), "ms-appx:///assets/Icons/Amd.png", "https://www.amd.com/en/products/software/adrenalin.html", "Manual.AmdAdrenalin", ["AMD Software", "AMD Adrenalin Edition"], isManualOnly: true),
+                new("mVolt+", "System", "NVIDIA GPU tuning for voltage, clocks, power, and fan curves.", "ms-appx:///assets/Icons/Nvidia.png", "https://github.com/b00nz/mVolt/releases/latest", "b00nz.mVolt", ["mVolt"]),
+                new("MSI Afterburner", "System", "GPU overclocking, monitoring, and fan control.", "ms-appx:///assets/Icons/Installers/msi-afterburner.svg", "https://us.msi.com/Landing/afterburner", "Guru3D.Afterburner", ["MSI Afterburner"]),
 
                 // Community modifications require their official, visible setup flow.
                 new("SpotX", "Community", "Community Spotify customization and patching tool.", "ms-appx:///assets/Icons/Installers/spotx.svg", "https://github.com/SpotX-Official/SpotX", "Community.SpotX", [], isManualOnly: true),
@@ -238,7 +228,45 @@ namespace DTToolKit.ViewModels
                     isEssential: false,
                     requiresElevation: true,
                     expectedSha256: null,
-                    warningMessage: "ProcessX is not digitally signed. Windows SmartScreen may show a warning when you first run it.")
+                    warningMessage: "ProcessX is not digitally signed. Windows SmartScreen may show a warning when you first run it."),
+                FeaturedInstallerViewModel.CreatePortableApp(
+                    "TestMem5",
+                    "System",
+                    "PC RAM stress test for checking memory stability.",
+                    "ms-appx:///assets/Icons/Installers/testmem5.svg",
+                    "CoolCmd",
+                    "TestMem5",
+                    "TestMem5.7z",
+                    "TM5.exe",
+                    requiresElevation: true,
+                    warningMessage: "Some antivirus tools flag TestMem5 because it is written in assembly. The official release is not malware."),
+                FeaturedInstallerViewModel.CreatePortableApp(
+                    "ZenTimings",
+                    "System",
+                    "Memory timings, voltages, and Infinity Fabric clocks for AMD Ryzen.",
+                    "ms-appx:///assets/Icons/Installers/zentimings.svg",
+                    "irusanov",
+                    "ZenTimings",
+                    "ZenTimings.zip",
+                    "ZenTimings.exe",
+                    requiresElevation: true,
+                    assetNamePattern: @"^ZenTimings_v.+\.zip$"),
+
+                // Rust-made alternatives (GitHub setup installers)
+                FeaturedInstallerViewModel.CreateGitHubSetupApp(
+                    "Argus",
+                    "Rust Made Alternatives",
+                    "A fast, modern Windows task manager built with Rust and GPUI. An alternative to Task Manager.",
+                    "ms-appx:///assets/Icons/Installers/argus.svg",
+                    "Ray-lea",
+                    "Argus",
+                    @"^Argus_.+_x64-setup\.exe$",
+                    ["Argus"],
+                    silentArguments: "/S",
+                    homepageUrl: "https://argustask.com",
+                    categories: ["Utility", "System"],
+                    minimumWindowsBuild: 19045,
+                    requireX64: true)
             };
 
         [ObservableProperty]
@@ -304,14 +332,17 @@ namespace DTToolKit.ViewModels
             FeaturedInstallers.Clear();
             foreach (FeaturedInstallerViewModel installer in _allFeaturedInstallers.Where(
                 installer => (!ShowSelectedOnly || installer.IsSelected) &&
-                    (SelectedCategory == "All" || installer.Category == SelectedCategory) &&
+                    (SelectedCategory == "All" ||
+                        installer.Categories.Any(category =>
+                            category.Equals(SelectedCategory, StringComparison.OrdinalIgnoreCase))) &&
                     (SelectedAvailabilityFilter == AvailabilityFilters[0] ||
                         (SelectedAvailabilityFilter == AvailabilityFilters[1] && installer.AvailabilityState is InstallerAvailabilityState.Installed or InstallerAvailabilityState.UpdateAvailable) ||
                         (SelectedAvailabilityFilter == AvailabilityFilters[2] && installer.AvailabilityState == InstallerAvailabilityState.NotInstalled) ||
                         (SelectedAvailabilityFilter == AvailabilityFilters[3] && installer.AvailabilityState == InstallerAvailabilityState.UpdateAvailable)) &&
                     (searchTerm.Length == 0 ||
                         installer.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                        installer.Category.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+                        installer.Categories.Any(category =>
+                            category.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)) ||
                         installer.Description.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
                         installer.PackageIdentifier.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))))
             {
@@ -356,7 +387,7 @@ namespace DTToolKit.ViewModels
                     ApplyCatalogFilter();
                 }
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException) { /* a newer keystroke replaced this debounce */ }
             finally
             {
                 if (ReferenceEquals(_catalogSearchCancellation, source))
@@ -445,17 +476,89 @@ namespace DTToolKit.ViewModels
 
             try
             {
-                // Check status of non-portable, non-manual apps via WinGet
+                // Check status of non-portable, non-manual, non-GitHub-setup apps via WinGet
                 IReadOnlyList<CuratedPackageStatus> statuses =
                     await _wingetInstallerService.DetectPackageStatusesAsync(
                         _allFeaturedInstallers
-                            .Where(installer => !installer.IsManualOnly && !installer.IsPortableApp)
+                            .Where(installer =>
+                                !installer.IsManualOnly &&
+                                !installer.IsPortableApp &&
+                                !installer.IsGitHubSetupApp)
                             .Select(installer => new CuratedPackageProbe(
                                 installer.PackageIdentifier,
                                 installer.InstalledDisplayNamePrefixes,
                                 installer.PackageSource))
                             .ToList(),
                         cancellationToken);
+
+                // GitHub setup apps: detect via uninstall registry, compare to GitHub latest.
+                Dictionary<string, CuratedPackageStatus> gitHubSetupStatuses = new(StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, string> gitHubSetupUnavailableReasons = new(StringComparer.OrdinalIgnoreCase);
+                IReadOnlyList<FeaturedInstallerViewModel> gitHubSetupInstallers = _allFeaturedInstallers
+                    .Where(installer => installer.IsGitHubSetupApp && installer.GitHubSetupDefinition != null)
+                    .ToList();
+                if (gitHubSetupInstallers.Count > 0)
+                {
+                    IReadOnlyList<CuratedPackageStatus> setupStatuses =
+                        await _wingetInstallerService.DetectPackageStatusesAsync(
+                            gitHubSetupInstallers
+                                .Select(installer => new CuratedPackageProbe(
+                                    installer.PackageIdentifier,
+                                    installer.InstalledDisplayNamePrefixes,
+                                    "msstore"))
+                                .ToList(),
+                            cancellationToken);
+
+                    foreach (CuratedPackageStatus setupStatus in setupStatuses)
+                    {
+                        gitHubSetupStatuses[setupStatus.PackageIdentifier] = setupStatus;
+                    }
+
+                    foreach (FeaturedInstallerViewModel installer in gitHubSetupInstallers)
+                    {
+                        if (!gitHubSetupStatuses.TryGetValue(installer.PackageIdentifier, out CuratedPackageStatus? setupStatus) ||
+                            installer.GitHubSetupDefinition is null)
+                        {
+                            continue;
+                        }
+
+                        string? unavailableReason =
+                            PortableAppService.GetGitHubSetupUnavailableReason(installer.GitHubSetupDefinition);
+                        if (!string.IsNullOrWhiteSpace(unavailableReason) && !setupStatus.IsInstalled)
+                        {
+                            gitHubSetupUnavailableReasons[installer.PackageIdentifier] = unavailableReason;
+                            continue;
+                        }
+
+                        string? availableVersion = await _portableAppService.GetLatestReleaseTagAsync(
+                            installer.GitHubSetupDefinition.GitHubOwner,
+                            installer.GitHubSetupDefinition.GitHubRepo,
+                            cancellationToken);
+
+                        bool isUpdateAvailable = false;
+                        bool isUpdateCheckComplete = false;
+                        if (setupStatus.IsInstalled &&
+                            !string.IsNullOrWhiteSpace(availableVersion) &&
+                            !string.IsNullOrWhiteSpace(setupStatus.InstalledVersion))
+                        {
+                            string normalizedInstalled = setupStatus.InstalledVersion.TrimStart('v', 'V');
+                            string normalizedAvailable = availableVersion.TrimStart('v', 'V');
+                            isUpdateCheckComplete = true;
+                            isUpdateAvailable = !string.Equals(
+                                normalizedInstalled,
+                                normalizedAvailable,
+                                StringComparison.OrdinalIgnoreCase);
+                        }
+
+                        gitHubSetupStatuses[installer.PackageIdentifier] = new CuratedPackageStatus(
+                            setupStatus.PackageIdentifier,
+                            setupStatus.IsInstalled,
+                            isUpdateAvailable,
+                            setupStatus.InstalledVersion,
+                            availableVersion,
+                            isUpdateCheckComplete || !setupStatus.IsInstalled);
+                    }
+                }
 
                 Dictionary<string, CuratedPackageStatus> statusesByIdentifier = statuses.ToDictionary(
                     status => status.PackageIdentifier,
@@ -520,6 +623,39 @@ namespace DTToolKit.ViewModels
                             installer.HasDesktopShortcut =
                                 installer.PortableAppDefinition != null &&
                                 _portableAppService.DesktopShortcutExists(installer.PortableAppDefinition);
+                            continue;
+                        }
+
+                        if (installer.IsGitHubSetupApp)
+                        {
+                            if (gitHubSetupUnavailableReasons.TryGetValue(
+                                    installer.PackageIdentifier,
+                                    out string? unavailableReason))
+                            {
+                                installer.ApplyAvailabilityState(
+                                    InstallerAvailabilityState.Unavailable,
+                                    unavailableReason: unavailableReason);
+                                continue;
+                            }
+
+                            if (!gitHubSetupStatuses.TryGetValue(
+                                    installer.PackageIdentifier,
+                                    out CuratedPackageStatus? setupStatus))
+                            {
+                                installer.ApplyAvailabilityState(InstallerAvailabilityState.Unavailable);
+                                continue;
+                            }
+
+                            InstallerAvailabilityState setupAvailabilityState = !setupStatus.IsInstalled
+                                ? InstallerAvailabilityState.NotInstalled
+                                : setupStatus.IsUpdateAvailable
+                                    ? InstallerAvailabilityState.UpdateAvailable
+                                    : InstallerAvailabilityState.Installed;
+                            installer.ApplyAvailabilityState(
+                                setupAvailabilityState,
+                                setupStatus.InstalledVersion,
+                                setupStatus.AvailableVersion,
+                                setupStatus.IsUpdateCheckComplete);
                             continue;
                         }
 
@@ -813,6 +949,43 @@ namespace DTToolKit.ViewModels
                             failedCount++;
                             OnPropertyChanged(nameof(CanRetryFailed));
                         }
+                        continue;
+                    }
+
+                    if (queueItem.Installer.IsGitHubSetupApp && queueItem.Installer.GitHubSetupDefinition != null)
+                    {
+                        PortableAppInstallResult setupResult = await _portableAppService.InstallGitHubSetupAsync(
+                            queueItem.Installer.GitHubSetupDefinition,
+                            new Progress<double>(value =>
+                            {
+                                queueItem.Progress = value * 100;
+                                queueItem.Detail = value < 0.8
+                                    ? $"Downloading {value * 100:0}%"
+                                    : value < 0.9 ? "Verifying" : "Installing";
+                            }),
+                            cancellationToken);
+
+                        if (setupResult.Succeeded)
+                        {
+                            queueItem.State = InstallerQueueState.Completed;
+                            queueItem.Detail = wasUpdate ? "Updated" : "Installed";
+                            queueItem.DetailToolTip = setupResult.Message;
+                            queueItem.Installer.ApplyAvailabilityState(
+                                InstallerAvailabilityState.Installed,
+                                setupResult.InstalledVersion,
+                                setupResult.InstalledVersion);
+                            queueItem.Installer.IsSelected = false;
+                            if (wasUpdate) updatedCount++; else installedCount++;
+                        }
+                        else
+                        {
+                            queueItem.State = InstallerQueueState.Failed;
+                            queueItem.Detail = "Download, verification, or setup failed";
+                            queueItem.DetailToolTip = setupResult.Message;
+                            failedCount++;
+                            OnPropertyChanged(nameof(CanRetryFailed));
+                        }
+
                         continue;
                     }
 

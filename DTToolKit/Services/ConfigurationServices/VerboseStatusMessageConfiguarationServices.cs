@@ -11,7 +11,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class VerboseStatusMessageConfiguarationServices : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\VerboseStatusMessage";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\VerboseStatusMessage";
         private const string STATE_VALUE_NAME = "state";
 
         private const string SYSTEM_POLICIES_KEY_NAME = @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System";
@@ -27,7 +27,7 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Disable()
         {
             RegistryHelper.DeleteValue(SYSTEM_POLICIES_KEY_NAME, VERBOSE_STATUS);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _verboseStatusMessageConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -35,7 +35,7 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Enable()
         {
             RegistryHelper.SetValue(SYSTEM_POLICIES_KEY_NAME, VERBOSE_STATUS, 1, Microsoft.Win32.RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _verboseStatusMessageConfigurationService.CurrentSetting = IsEnabled();
         }

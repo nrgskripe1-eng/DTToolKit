@@ -7,7 +7,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     /// <summary>
     /// DTOS hides the Recommended section in Start.
-    /// Toggle on = recommended shown; off = hidden (DTOS).
+    /// Toggle on = recommended shown; off = hidden (SOS).
     /// </summary>
     internal class StartRecommendedConfigurationService : IConfigurationService
     {

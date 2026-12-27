@@ -12,7 +12,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class SnapLayoutsConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\SnapLayouts";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\SnapLayouts";
         private const string STATE_VALUE_NAME = "state";
 
         private const string ADVANCED_KEY_NAME = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
@@ -33,7 +33,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.SetValue(ADVANCED_KEY_NAME, ENABLE_SNAP_ASSIST_FLYOUT_VALUE_NAME, 0, RegistryValueKind.DWord);
             RegistryHelper.SetValue(ADVANCED_KEY_NAME, ENABLE_SNAP_BAR_VALUE_NAME, 0, RegistryValueKind.DWord);
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _snapLayoutsConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -43,7 +43,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.SetValue(ADVANCED_KEY_NAME, ENABLE_SNAP_ASSIST_FLYOUT_VALUE_NAME, 1, RegistryValueKind.DWord);
             RegistryHelper.SetValue(ADVANCED_KEY_NAME, ENABLE_SNAP_BAR_VALUE_NAME, 1, RegistryValueKind.DWord);
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _snapLayoutsConfigurationService.CurrentSetting = IsEnabled();
         }

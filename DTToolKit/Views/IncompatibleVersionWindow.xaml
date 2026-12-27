@@ -11,17 +11,17 @@
         <MicaBackdrop Kind="Base" />
     </Window.SystemBackdrop>
 
-    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
         <TextBlock
             x:Name="IncompatibleVer"
             MaxWidth="920"
-            FontSize="20" Foreground="{StaticResource DtCopperBrush}"
+            FontSize="20"
             TextAlignment="Center"
             TextWrapping="Wrap" />
         <HyperlinkButton
             x:Name="ReleasesLink"
             HorizontalAlignment="Center"
-            FontSize="20" Foreground="{StaticResource DtCopperBrush}"
+            FontSize="20"
             NavigateUri="https://dynamictweaks.netlify.app/" />
     </StackPanel>
 </Window>

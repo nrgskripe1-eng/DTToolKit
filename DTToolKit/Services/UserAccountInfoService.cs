@@ -136,7 +136,7 @@ namespace DTToolKit.Services
 
             if (localAccount)
             {
-                return "DTOS User";
+                return "Proud DTOS User";
             }
 
             if (!string.Equals(domain, Environment.MachineName, StringComparison.OrdinalIgnoreCase))
@@ -179,7 +179,7 @@ namespace DTToolKit.Services
                     {
                         1 => "Microsoft Account",
                         2 => "Work or school account",
-                        0 => "DTOS User",
+                        0 => "Proud DTOS User",
                         _ => null
                     };
                 }
@@ -286,7 +286,7 @@ namespace DTToolKit.Services
 
                 string registryPath = $@"HKLM\{AccountPictureRegistryRoot}\{sid.Value}";
                 string? preferredPath = null;
-                if (RegistryHelper.TryReadValue(registryPath, "UserPicturePath", out object userPicturePath) &&
+                if (RegistryHelper.TryReadValue(registryPath, "UserPicturePath", out object? userPicturePath) &&
                     userPicturePath is string userPicturePathString &&
                     IsExistingImageFile(userPicturePathString))
                 {
@@ -295,7 +295,7 @@ namespace DTToolKit.Services
 
                 foreach (int resolution in ProfilePictureResolutionPreference)
                 {
-                    if (!RegistryHelper.TryReadValue(registryPath, $"Image{resolution}", out object value) ||
+                    if (!RegistryHelper.TryReadValue(registryPath, $"Image{resolution}", out object? value) ||
                         value is not string candidatePath ||
                         !IsExistingImageFile(candidatePath))
                     {

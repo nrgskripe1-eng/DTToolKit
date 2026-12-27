@@ -7,7 +7,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     /// <summary>
     /// DTOS disables Windows Settings Sync.
-    /// Toggle on = sync allowed; off = disabled (DTOS).
+    /// Toggle on = sync allowed; off = disabled (SOS).
     /// </summary>
     internal class SettingsSyncConfigurationService : IConfigurationService
     {

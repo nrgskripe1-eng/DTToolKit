@@ -11,7 +11,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class AutomaticFolderDiscoveryConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\AutomaticFolderDiscovery";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\AutomaticFolderDiscovery";
         private const string STATE_VALUE_NAME = "state";
 
         private const string SHELL_KEY_NAME = @"HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell";
@@ -31,7 +31,7 @@ namespace DTToolKit.Services.ConfigurationServices
             // This Explorer override stops content sniffing without changing any
             // of the user's other Bag settings.
             RegistryHelper.SetValue(SHELL_KEY_NAME, FOLDER_TYPE_VALUE_NAME, "NotSpecified", Microsoft.Win32.RegistryValueKind.String);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _automaticFolderDiscoveryConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -39,7 +39,7 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Enable()
         {
             RegistryHelper.DeleteValue(SHELL_KEY_NAME, FOLDER_TYPE_VALUE_NAME);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _automaticFolderDiscoveryConfigurationService.CurrentSetting = IsEnabled();
         }

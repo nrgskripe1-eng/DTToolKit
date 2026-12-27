@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +13,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class GalleryConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\Gallery";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\Gallery";
         private const string STATE_VALUE_NAME = "state";
 
         private const string LONG_STRING_KEY_NAME = @"HKCU\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}";
@@ -31,7 +33,7 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Disable()
         {
             RegistryHelper.SetValue(LONG_STRING_KEY_NAME, IS_PINNED_TO_NAME_SPACE_TREE_VALUE_NAME, 0, Microsoft.Win32.RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _galleryConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -39,7 +41,7 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Enable()
         {
             RegistryHelper.SetValue(LONG_STRING_KEY_NAME, IS_PINNED_TO_NAME_SPACE_TREE_VALUE_NAME, 1, Microsoft.Win32.RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _galleryConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -48,7 +50,7 @@ namespace DTToolKit.Services.ConfigurationServices
         {
             try
             {
-                object value = RegistryHelper.GetValue(
+                object? value = RegistryHelper.GetValue(
                     LONG_STRING_KEY_NAME, IS_PINNED_TO_NAME_SPACE_TREE_VALUE_NAME);
                 // This key is a per-user override. When absent, Explorer uses the
                 // built-in pinned state on Windows builds that provide Gallery.

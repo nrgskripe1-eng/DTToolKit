@@ -34,8 +34,8 @@ namespace DTToolKit.Controls
             UpdateNotesTile.Description = App.GetValueFromItemList("Tile_UpdateNotesDescription");
             DocumentationTile.Title = App.GetValueFromItemList("Tile_DocumentationTitle");
             DocumentationTile.Description = App.GetValueFromItemList("Tile_DocumentationDescription");
-            DtosTile.Title = App.GetValueFromItemList("Tile_DtosTitle");
-            DtosTile.Description = App.GetValueFromItemList("Tile_DtosDescription");
+            DTOSTile.Title = App.GetValueFromItemList("Tile_DTOSTitle");
+            DTOSTile.Description = App.GetValueFromItemList("Tile_DTOSDescription");
             DTToolKitRepoTile.Title = App.GetValueFromItemList("Tile_DTToolKitTitle");
             DTToolKitRepoTile.Description = App.GetValueFromItemList("Tile_DTToolKitDescription");
             ReportBugTile.Title = App.GetValueFromItemList("Tile_ReportBugTitle");
@@ -46,8 +46,8 @@ namespace DTToolKit.Controls
 
         private void ApplyFixedLinks()
         {
-            DocumentationTile.Link = CommunityLinks.SupportUrl;
-            DtosTile.Link = CommunityLinks.DtosRepoUrl;
+            DocumentationTile.Link = CommunityLinks.DynamicTweaksYouTubeUrl;
+            DTOSTile.Link = CommunityLinks.DTOSRepoUrl;
             DTToolKitRepoTile.Link = CommunityLinks.DTToolKitRepoUrl;
             DiscordTile.Link = CommunityLinks.DiscordInviteUrl;
         }
@@ -79,22 +79,22 @@ namespace DTToolKit.Controls
         {
             MenuFlyout flyout = new MenuFlyout();
 
-            MenuFlyoutItem toolkitItem = new MenuFlyoutItem
+            MenuFlyoutItem DTToolKitItem = new MenuFlyoutItem
             {
                 Text = App.GetValueFromItemList("Tile_ReportBug_DTToolKit")
             };
-            toolkitItem.Click += async (_, _) =>
+            DTToolKitItem.Click += async (_, _) =>
                 await CommunityLinks.LaunchUriAsync(CommunityLinks.DTToolKitBugTemplateUrl);
 
-            MenuFlyoutItem dtosItem = new MenuFlyoutItem
+            MenuFlyoutItem DTOSItem = new MenuFlyoutItem
             {
-                Text = App.GetValueFromItemList("Tile_ReportBug_Dtos")
+                Text = App.GetValueFromItemList("Tile_ReportBug_DTOS")
             };
-            dtosItem.Click += async (_, _) =>
-                await CommunityLinks.LaunchUriAsync(CommunityLinks.DtosBugTemplateUrl);
+            DTOSItem.Click += async (_, _) =>
+                await CommunityLinks.LaunchUriAsync(CommunityLinks.DTOSBugTemplateUrl);
 
-            flyout.Items.Add(toolkitItem);
-            flyout.Items.Add(dtosItem);
+            flyout.Items.Add(DTToolKitItem);
+            flyout.Items.Add(DTOSItem);
             flyout.ShowAt(ReportBugTile);
         }
 

@@ -3,24 +3,22 @@
 namespace DTToolKit.Services.DTToolKitUpdate
 {
     /// <summary>
-    /// Single source of truth for DTToolKit GitHub release checks.
+    /// Single source of truth for DTToolKit release checks.
     /// </summary>
     public static class DTToolKitUpdateConstants
     {
-        public const string GithubOwner = "nrgskripe1-eng";
-        public const string GithubRepo = "DTToolKit";
-
-        public const string ReleasesApiUrl =
-            "https://api.github.com/repos/" + GithubOwner + "/" + GithubRepo + "/releases/latest";
+        // A DTToolKit release repository has not been configured yet. Do not
+        // query the original project's API or accidentally offer its releases.
+        public const string ReleasesApiUrl = "";
 
         /// <summary>
         /// Fixed releases list page. Never a /tag/ or /latest redirect URL.
         /// </summary>
         public const string ReleasesPageUrl =
-            "https://github.com/nrgskripe1-eng/DTToolKit/releases";
+            "https://dynamictweaks.netlify.app/";
 
         public const string ReleasesPathPrefix =
-            "/nrgskripe1-eng/dttoolkit/releases";
+            "/";
 
         public const int CheckIntervalHours = 24;
         public const int RequestTimeoutSeconds = 10;

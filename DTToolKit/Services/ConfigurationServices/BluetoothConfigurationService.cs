@@ -1,3 +1,5 @@
+#nullable enable
+
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
 using DTToolKit.Stores;
@@ -151,7 +153,7 @@ namespace DTToolKit.Services.ConfigurationServices
                     $"No saved state exists for Bluetooth service '{serviceName}', so DTToolKit will not guess its startup type. Disable then re-enable through the app to record one.");
             }
 
-            object storedMode = RegistryHelper.GetValue(
+            object? storedMode = RegistryHelper.GetValue(
                 DTToolKitStoreKey,
                 SnapshotStartModeValue(serviceName));
             if (storedMode is not int modeValue || !Enum.IsDefined(typeof(ServiceStartMode), modeValue))

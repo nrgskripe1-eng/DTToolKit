@@ -5,21 +5,21 @@ using DTToolKit.Models;
 using DTToolKit.Utils;
 using System;
 
-namespace DTToolKit.Services.DtosUpdate
+namespace DTToolKit.Services.DTOSUpdate
 {
     /// <summary>
     /// Single entry point for reading the installed DTOS playbook version.
     /// Source: AME/OEM playbook metadata via <see cref="ISystemInformationService"/>,
-    /// gated by <see cref="CompatibilityHelper.IsDtosCompatible"/> OEM markers
-    /// (Manufacturer=Maikeru, Model=DTOS 10 or DTOS 11, SupportURL=https://dynamictweaks.netlify.app/).
+    /// gated by <see cref="CompatibilityHelper.IsDTOSCompatible"/> OEM markers
+    /// (Manufacturer=Dynamic Tweaks, Model=DTOS 10|DTOS 11|DTOS, SupportURL=dynamictweaks.netlify.app).
     /// </summary>
-    public static class DtosInstalledVersion
+    public static class DTOSInstalledVersion
     {
         public static string? GetInstalledDTOSVersion()
         {
             try
             {
-                if (!CompatibilityHelper.IsDtosCompatible())
+                if (!CompatibilityHelper.IsDTOSCompatible())
                 {
                     App.logger.Debug("DTOS update check skipped: DTOS OEM markers not detected.");
                     return null;
@@ -58,7 +58,7 @@ namespace DTToolKit.Services.DtosUpdate
                 return null;
             }
 
-            return DtosSemVer.NormalizeDisplay(playbook.Version);
+            return DTOSSemVer.NormalizeDisplay(playbook.Version);
         }
     }
 }

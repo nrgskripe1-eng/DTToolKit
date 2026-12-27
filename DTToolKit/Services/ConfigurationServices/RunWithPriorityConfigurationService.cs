@@ -11,7 +11,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class RunWithPriorityConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\RunWithPriority";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\RunWithPriority";
         private const string STATE_VALUE_NAME = "state";
 
         private const string PRIORITY_KEY_NAME = @"HKCR\exefile\shell\Priority";
@@ -50,7 +50,7 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Disable()
         {
             RegistryHelper.DeleteKey(PRIORITY_KEY_NAME);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
         }
 
@@ -71,7 +71,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.SetValue(SIX_FLYOUT_KEY_NAME, "", "Low");
             RegistryHelper.SetValue(SIX_COMMAND_KEY_NAME, "", LOW_COMMAND);
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
         }
 
         public bool IsEnabled()

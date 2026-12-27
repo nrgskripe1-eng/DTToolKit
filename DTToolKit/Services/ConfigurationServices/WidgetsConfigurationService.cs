@@ -12,7 +12,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     class WidgetsConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\Widgets";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\Widgets";
         private const string STATE_VALUE_NAME = "state";
 
         private const string WINDOWS_FEED_KEY_NAME = @"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Feeds";
@@ -35,7 +35,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.SetValue(WINDOWS_FEED_KEY_NAME, ENABLE_FIELDS_VALUE_NAME, 0, Microsoft.Win32.RegistryValueKind.DWord);
             RegistryHelper.SetValue(DSH_KEY_NAME, ALLOW_NEWS_AND_INTERESTS_VALUE_NAME, 0, Microsoft.Win32.RegistryValueKind.DWord);
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             CommandPromptHelper.RestartExplorer();
 
@@ -47,7 +47,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.DeleteValue(WINDOWS_FEED_KEY_NAME, ENABLE_FIELDS_VALUE_NAME);
             RegistryHelper.DeleteValue(DSH_KEY_NAME, ALLOW_NEWS_AND_INTERESTS_VALUE_NAME);
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             CommandPromptHelper.RestartExplorer();
             _widgetsConfigurationService.CurrentSetting = IsEnabled();

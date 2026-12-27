@@ -7,7 +7,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class CompactViewConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\CompactView";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\CompactView";
         private const string STATE_VALUE_NAME = "state";
 
 
@@ -25,7 +25,7 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Disable()
         {
             RegistryHelper.SetValue(ADVANCED_KEY_NAME, USE_COMPACT_MODE_VALUE_NAME, 0, Microsoft.Win32.RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _compactViewConfigurationStore.CurrentSetting = IsEnabled();
         }
@@ -33,7 +33,7 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Enable()
         {
             RegistryHelper.SetValue(ADVANCED_KEY_NAME, USE_COMPACT_MODE_VALUE_NAME, 1, Microsoft.Win32.RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _compactViewConfigurationStore.CurrentSetting = IsEnabled();
         }

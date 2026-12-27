@@ -1,6 +1,6 @@
 #nullable enable
 
-using DTToolKit.Services.DtosUpdate;
+using DTToolKit.Services.DTOSUpdate;
 using DTToolKit.Services.DTToolKitUpdate;
 using DTToolKit.Utils;
 using System.Globalization;
@@ -17,6 +17,7 @@ internal static class DTToolKitUpdateTests
         RunStep(nameof(TestLegacyCachedTagUrlMigrated), TestLegacyCachedTagUrlMigrated);
         RunStep(nameof(TestParsePrefersAssetVersionAndIgnoresHtmlUrl), TestParsePrefersAssetVersionAndIgnoresHtmlUrl);
         RunStep(nameof(TestHelperAndCheckerAgreeOnNewer), TestHelperAndCheckerAgreeOnNewer);
+        RunStep(nameof(TestVersionSyncAllowsOnePointZeroReset), TestVersionSyncAllowsOnePointZeroReset);
         RunStep(nameof(TestManualCheckNeverReopensNotice), TestManualCheckNeverReopensNotice);
         Console.WriteLine("DTToolKitUpdateTests: all passed.");
     }
@@ -36,24 +37,24 @@ internal static class DTToolKitUpdateTests
     private static void TestReleaseUrlAlwaysFixed()
     {
         string fixedUrl = DTToolKitUpdateConstants.ReleasesPageUrl;
-        AssertEqual("https://github.com/unconfigured/dttoolkit/releases", fixedUrl);
+        AssertEqual("https://dynamictweaks.netlify.app/", fixedUrl);
         AssertFalse(fixedUrl.Contains("/tag/", StringComparison.OrdinalIgnoreCase));
         AssertFalse(fixedUrl.Contains("/latest", StringComparison.OrdinalIgnoreCase));
 
         AssertEqual(fixedUrl, DTToolKitReleaseUrl.ResolveSafeOpenUrl(
-            "https://github.com/Unconfigured/DTToolKit/releases/tag/v1.7.0"));
+            "https://github.com/DTToolKit-Tweaks/DTToolKit/releases/tag/v1.7.0"));
         AssertEqual(fixedUrl, DTToolKitReleaseUrl.ResolveSafeOpenUrl(
-            "https://evil.com/Unconfigured/DTToolKit/releases/tag/1"));
+            "https://evil.com/DTToolKit-Tweaks/DTToolKit/releases/tag/1"));
         AssertEqual(fixedUrl, DTToolKitReleaseUrl.ResolveSafeOpenUrl(null));
         AssertEqual(fixedUrl, DTToolKitReleaseUrl.ResolveSafeOpenUrl("not a url"));
     }
 
     private static void TestVersionComparisonAssemblyVsTag()
     {
-        AssertEqual(0, DtosSemVer.CompareVersions("1.7.0.0", "v1.7.0"));
-        AssertTrue(DtosSemVer.CompareVersions("v1.10", "v1.9") > 0);
-        AssertFalse(DtosSemVer.IsNewer("1.7.0", "1.7.0.0"));
-        AssertTrue(DtosSemVer.IsNewer("1.8.0", "1.7.0.0"));
+        AssertEqual(0, DTOSSemVer.CompareVersions("1.7.0.0", "v1.7.0"));
+        AssertTrue(DTOSSemVer.CompareVersions("v1.10", "v1.9") > 0);
+        AssertFalse(DTOSSemVer.IsNewer("1.7.0", "1.7.0.0"));
+        AssertTrue(DTOSSemVer.IsNewer("1.8.0", "1.7.0.0"));
     }
 
     private static void TestNotifyDecisionSkipSnoozeDisabled()
@@ -143,7 +144,7 @@ internal static class DTToolKitUpdateTests
               "Enabled": true,
               "CachedRelease": {
                 "Version": "1.6.0",
-                "HtmlUrl": "https://github.com/Unconfigured/DTToolKit/releases/tag/v1.6.0",
+                "HtmlUrl": "https://github.com/DTToolKit-Tweaks/DTToolKit/releases/tag/v1.6.0",
                 "PublishedAtUtc": "2026-09-02T00:54:56Z"
               }
             }
@@ -166,7 +167,7 @@ internal static class DTToolKitUpdateTests
         {
           "tag_name": "v1.0.0",
           "name": "DTToolKit 1.0.0",
-          "html_url": "https://github.com/Unconfigured/DTToolKit/releases/tag/v1.0.0",
+          "html_url": "https://github.com/DTToolKit-Tweaks/DTToolKit/releases/tag/v1.0.0",
           "published_at": "2026-09-02T00:54:56Z",
           "draft": false,
           "prerelease": false,
@@ -204,6 +205,27 @@ internal static class DTToolKitUpdateTests
             DTToolKitUpdateDecision.GetUpdateStatus("1.7.0.0", Release("1.7.0")));
     }
 
+    private static void TestVersionSyncAllowsOnePointZeroReset()
+    {
+        AssertTrue(DTToolKitVersionSync.IsUpdateAvailable("1.0.0", "1.9.0.0"));
+        AssertTrue(DTToolKitVersionSync.IsUpdateAvailable("1.0", "1.8.0"));
+        AssertTrue(DTToolKitVersionSync.IsResetDowngrade("1.0.1", "1.9.0"));
+        AssertFalse(DTToolKitVersionSync.IsUpdateAvailable("1.0.0", "1.0.0"));
+        AssertFalse(DTToolKitVersionSync.IsUpdateAvailable("1.8.0", "1.9.0"));
+        AssertFalse(DTToolKitVersionSync.IsUpdateAvailable("1.1.0", "1.9.0"));
+        AssertTrue(DTToolKitVersionSync.IsUpdateAvailable("1.10.0", "1.9.0"));
+
+        DTToolKitUpdateStatus status = new(new Version(1, 9, 0, 0), new Version(1, 0, 0), "https://example.com/setup.exe");
+        AssertTrue(status.IsUpdateAvailable);
+
+        AssertEqual(
+            DTToolKitUpdateAvailability.UpdateAvailable,
+            DTToolKitUpdateDecision.GetUpdateStatus("1.9.0.0", Release("1.0.0")));
+        AssertEqual(
+            DTToolKitUpdateAvailability.UpToDate,
+            DTToolKitUpdateDecision.GetUpdateStatus("1.0.0", Release("1.0.0")));
+    }
+
     private static void TestManualCheckNeverReopensNotice()
     {
         string path = Path.Combine(Path.GetTempPath(), "DTToolKit-tests", Guid.NewGuid().ToString("N") + ".json");
@@ -212,7 +234,7 @@ internal static class DTToolKitUpdateTests
         const string releaseJson = """
         {
           "tag_name": "v1.8.0",
-          "html_url": "https://github.com/Unconfigured/DTToolKit/releases/tag/v1.8.0",
+          "html_url": "https://github.com/DTToolKit-Tweaks/DTToolKit/releases/tag/v1.8.0",
           "published_at": "2026-09-02T00:54:56Z",
           "draft": false,
           "prerelease": false,

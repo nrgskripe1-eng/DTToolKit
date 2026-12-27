@@ -15,7 +15,7 @@ namespace DTToolKit.Services.ConfigurationServices
     /// </summary>
     internal class MultiPlaneOverlayConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\MultiPlaneOverlay";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\MultiPlaneOverlay";
         private const string STATE_VALUE_NAME = "state";
 
         private readonly ConfigurationStore _multiPlaneOverlayConfigurationStore;
@@ -46,7 +46,7 @@ namespace DTToolKit.Services.ConfigurationServices
                 MultiPlaneOverlayValues.OverlayTestModeValueName,
                 unchecked((int)MultiPlaneOverlayValues.DisableMpoValue),
                 RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             MultiPlaneOverlayValues.DetectionResult after = DetectCurrentState();
             _multiPlaneOverlayConfigurationStore.CurrentSetting = after.Kind == MultiPlaneOverlayValues.DetectionKind.Enabled;
@@ -79,7 +79,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.DeleteValue(
                 MultiPlaneOverlayValues.DwmKeyPath,
                 MultiPlaneOverlayValues.OverlayTestModeValueName);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             MultiPlaneOverlayValues.DetectionResult after = DetectCurrentState();
             _multiPlaneOverlayConfigurationStore.CurrentSetting = after.Kind == MultiPlaneOverlayValues.DetectionKind.Enabled;

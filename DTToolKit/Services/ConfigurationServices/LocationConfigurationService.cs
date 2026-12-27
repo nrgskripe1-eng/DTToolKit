@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -14,7 +16,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     internal class LocationConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\Location";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\Location";
         private const string STATE_VALUE_NAME = "state";
 
         private const string LOCATION_SERVICE_NAME = "lfsvc";
@@ -37,7 +39,7 @@ namespace DTToolKit.Services.ConfigurationServices
                 ServiceHelper.SetStartupType(LOCATION_SERVICE_NAME, ServiceStartMode.Disabled);
                 ServiceHelper.StopService(LOCATION_SERVICE_NAME);
             }
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _locationConfigurationStore.CurrentSetting = IsEnabled();
         }
@@ -52,7 +54,7 @@ namespace DTToolKit.Services.ConfigurationServices
 
             ServiceHelper.SetStartupType(LOCATION_SERVICE_NAME, ServiceStartMode.Manual);
             RegistryHelper.DeleteValue(LOCATION_AND_SENSORS_KEY_NAME, DISABLE_LOCATION_VALUE_NAME);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _locationConfigurationStore.CurrentSetting = IsEnabled();
         }
@@ -61,7 +63,7 @@ namespace DTToolKit.Services.ConfigurationServices
         {
             try
             {
-                object policy = RegistryHelper.GetValue(
+                object? policy = RegistryHelper.GetValue(
                     LOCATION_AND_SENSORS_KEY_NAME, DISABLE_LOCATION_VALUE_NAME);
                 return !(policy is int disabled && disabled != 0)
                     && ServiceHelper.TryGetStartupType(LOCATION_SERVICE_NAME, out ServiceStartMode startupType)

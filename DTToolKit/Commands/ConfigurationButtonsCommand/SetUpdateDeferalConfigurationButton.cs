@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,14 +13,14 @@ namespace DTToolKit.Commands.ConfigurationButtonsCommand
 {
     public class SetUpdateDeferralConfigurationButton : AsyncCommandBase
     {
-        protected override async Task ExecuteAsync(object parameter)
+        protected override async Task ExecuteAsync(object? parameter)
         {
             UpdateDeferralPage page = new UpdateDeferralPage();
             await Task.Run(() =>
             {
                 // stupid hack idk why microsoft doesn't allow us to do a DispatcherQueue.EnqueueAsync
                 // in things other than pages and whatnot
-                page.ShowUpdateDeferralPrompt();
+                return page.ShowUpdateDeferralPrompt();
             });
         }
 

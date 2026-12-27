@@ -10,7 +10,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class RemovableDrivesInSidebarConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\RemovableDrivesInSidebar";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\RemovableDrivesInSidebar";
         private const string STATE_VALUE_NAME = "state";
 
 
@@ -35,7 +35,7 @@ namespace DTToolKit.Services.ConfigurationServices
                 RegistryHelper.DeleteKey(keyName);
             }
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _removableDrivesInSidebarConfigurationStore.CurrentSetting = IsEnabled();
         }
@@ -46,7 +46,7 @@ namespace DTToolKit.Services.ConfigurationServices
             {
                 RegistryHelper.SetValue(keyName, string.Empty, "Removable Drives");
             }
-                RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+                RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _removableDrivesInSidebarConfigurationStore.CurrentSetting = IsEnabled();
         }

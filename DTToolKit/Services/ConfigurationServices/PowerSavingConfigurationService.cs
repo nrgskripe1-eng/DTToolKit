@@ -7,7 +7,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     /// <summary>
     /// DTOS disables USB/device selective-suspend style power saving flags.
-    /// Toggle on = power saving allowed; off = forced off (DTOS).
+    /// Toggle on = power saving allowed; off = forced off (SOS).
     /// </summary>
     internal class PowerSavingConfigurationService : IConfigurationService
     {

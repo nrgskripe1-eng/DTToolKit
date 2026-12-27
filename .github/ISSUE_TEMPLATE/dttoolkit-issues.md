@@ -3,7 +3,7 @@ name: DTToolKit Issues
 about: Create a report to help us improve DTToolKit
 title: ''
 labels: bug, enhancement
-assignees: ""
+assignees: Mika
 
 ---
 

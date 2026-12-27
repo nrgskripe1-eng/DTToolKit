@@ -2,12 +2,12 @@
 
 using System;
 
-namespace DTToolKit.Services.DtosUpdate
+namespace DTToolKit.Services.DTOSUpdate
 {
     /// <summary>
     /// Pure update availability — never considers dismissed, snoozed, skipped, or session state.
     /// </summary>
-    public enum DtosUpdateAvailability
+    public enum DTOSUpdateAvailability
     {
         UpdateAvailable,
         UpToDate,
@@ -15,7 +15,7 @@ namespace DTToolKit.Services.DtosUpdate
         CheckFailed
     }
 
-    public enum DtosUpdateNotifyReason
+    public enum DTOSUpdateNotifyReason
     {
         Notify,
         InstalledUnknown,
@@ -27,31 +27,31 @@ namespace DTToolKit.Services.DtosUpdate
         Disabled
     }
 
-    public static class DtosUpdateDecision
+    public static class DTOSUpdateDecision
     {
         /// <summary>
         /// Compares installed vs latest release only. Does not read dismiss/snooze/skip/session.
         /// </summary>
-        public static DtosUpdateAvailability GetUpdateStatus(
+        public static DTOSUpdateAvailability GetUpdateStatus(
             string? installedVersion,
-            DtosCachedRelease? latestRelease)
+            DTOSCachedRelease? latestRelease)
         {
             if (string.IsNullOrWhiteSpace(installedVersion) ||
-                !DtosSemVer.TryParse(installedVersion, out _))
+                !DTOSSemVer.TryParse(installedVersion, out _))
             {
-                return DtosUpdateAvailability.Unknown;
+                return DTOSUpdateAvailability.Unknown;
             }
 
             if (latestRelease is null ||
                 string.IsNullOrWhiteSpace(latestRelease.Version) ||
-                !DtosSemVer.TryParse(latestRelease.Version, out _))
+                !DTOSSemVer.TryParse(latestRelease.Version, out _))
             {
-                return DtosUpdateAvailability.Unknown;
+                return DTOSUpdateAvailability.Unknown;
             }
 
-            return DtosSemVer.IsNewer(latestRelease.Version, installedVersion)
-                ? DtosUpdateAvailability.UpdateAvailable
-                : DtosUpdateAvailability.UpToDate;
+            return DTOSSemVer.IsNewer(latestRelease.Version, installedVersion)
+                ? DTOSUpdateAvailability.UpdateAvailable
+                : DTOSUpdateAvailability.UpToDate;
         }
 
         /// <summary>
@@ -60,8 +60,8 @@ namespace DTToolKit.Services.DtosUpdate
         /// </summary>
         public static bool ShouldShowNotice(
             string? installedVersion,
-            DtosCachedRelease? latest,
-            DtosUpdateSettingsDocument settings,
+            DTOSCachedRelease? latest,
+            DTOSUpdateSettingsDocument settings,
             DateTimeOffset utcNow,
             bool updatesEnabled,
             bool notifiedThisSession)
@@ -71,93 +71,93 @@ namespace DTToolKit.Services.DtosUpdate
                 return false;
             }
 
-            if (GetUpdateStatus(installedVersion, latest) != DtosUpdateAvailability.UpdateAvailable)
+            if (GetUpdateStatus(installedVersion, latest) != DTOSUpdateAvailability.UpdateAvailable)
             {
                 return false;
             }
 
-            DtosUpdateNotifyReason reason = ShouldNotify(
+            DTOSUpdateNotifyReason reason = ShouldNotify(
                 installedVersion,
                 latest,
                 settings,
                 utcNow,
                 updatesEnabled);
-            return reason == DtosUpdateNotifyReason.Notify;
+            return reason == DTOSUpdateNotifyReason.Notify;
         }
 
-        public static DtosUpdateNotifyReason ShouldNotify(
+        public static DTOSUpdateNotifyReason ShouldNotify(
             string? installedVersion,
-            DtosCachedRelease? latest,
-            DtosUpdateSettingsDocument settings,
+            DTOSCachedRelease? latest,
+            DTOSUpdateSettingsDocument settings,
             DateTimeOffset utcNow,
             bool updatesEnabled)
         {
             if (!updatesEnabled)
             {
-                return DtosUpdateNotifyReason.Disabled;
+                return DTOSUpdateNotifyReason.Disabled;
             }
 
-            DtosUpdateAvailability availability = GetUpdateStatus(installedVersion, latest);
-            if (availability == DtosUpdateAvailability.Unknown)
+            DTOSUpdateAvailability availability = GetUpdateStatus(installedVersion, latest);
+            if (availability == DTOSUpdateAvailability.Unknown)
             {
                 if (string.IsNullOrWhiteSpace(installedVersion) ||
-                    !DtosSemVer.TryParse(installedVersion, out _))
+                    !DTOSSemVer.TryParse(installedVersion, out _))
                 {
-                    return DtosUpdateNotifyReason.InstalledUnknown;
+                    return DTOSUpdateNotifyReason.InstalledUnknown;
                 }
 
-                return DtosUpdateNotifyReason.LatestUnknown;
+                return DTOSUpdateNotifyReason.LatestUnknown;
             }
 
-            if (availability == DtosUpdateAvailability.UpToDate)
+            if (availability == DTOSUpdateAvailability.UpToDate)
             {
-                return DtosUpdateNotifyReason.NotNewer;
+                return DTOSUpdateNotifyReason.NotNewer;
             }
 
             // availability == UpdateAvailable — apply skip / snooze only here.
             if (!string.IsNullOrWhiteSpace(settings.SkippedVersion) &&
-                DtosSemVer.CompareVersions(latest!.Version, settings.SkippedVersion) == 0)
+                DTOSSemVer.CompareVersions(latest!.Version, settings.SkippedVersion) == 0)
             {
-                return DtosUpdateNotifyReason.SkippedVersion;
+                return DTOSUpdateNotifyReason.SkippedVersion;
             }
 
             if (!string.IsNullOrWhiteSpace(settings.SnoozedVersion) &&
-                DtosSemVer.CompareVersions(latest!.Version, settings.SnoozedVersion) == 0 &&
+                DTOSSemVer.CompareVersions(latest!.Version, settings.SnoozedVersion) == 0 &&
                 settings.SnoozeUntilUtc is DateTimeOffset snoozeUntil &&
                 utcNow < snoozeUntil)
             {
-                return DtosUpdateNotifyReason.Snoozed;
+                return DTOSUpdateNotifyReason.Snoozed;
             }
 
-            return DtosUpdateNotifyReason.Notify;
+            return DTOSUpdateNotifyReason.Notify;
         }
 
         public static bool IsVersionSkipped(
-            DtosCachedRelease? latest,
-            DtosUpdateSettingsDocument settings) =>
+            DTOSCachedRelease? latest,
+            DTOSUpdateSettingsDocument settings) =>
             latest is not null &&
             !string.IsNullOrWhiteSpace(settings.SkippedVersion) &&
-            DtosSemVer.CompareVersions(latest.Version, settings.SkippedVersion) == 0;
+            DTOSSemVer.CompareVersions(latest.Version, settings.SkippedVersion) == 0;
 
         /// <summary>
         /// Formats Settings-row status text. "You're up to date" only when status is UpToDate.
         /// </summary>
         public static string FormatSettingsStatusText(
-            DtosUpdateAvailability status,
+            DTOSUpdateAvailability status,
             string? installedVersion,
-            DtosCachedRelease? latest,
+            DTOSCachedRelease? latest,
             bool isSkipped,
             Func<string, string> getString)
         {
             return status switch
             {
-                DtosUpdateAvailability.UpdateAvailable when latest is not null =>
+                DTOSUpdateAvailability.UpdateAvailable when latest is not null =>
                     FormatAvailable(installedVersion, latest.Version, isSkipped, getString),
-                DtosUpdateAvailability.UpToDate =>
-                    getString("DtosUpdate_UpToDate"),
-                DtosUpdateAvailability.CheckFailed =>
-                    getString("DtosUpdate_CouldNotCheck"),
-                _ => getString("DtosUpdate_VersionUnknown"),
+                DTOSUpdateAvailability.UpToDate =>
+                    getString("DTOSUpdate_UpToDate"),
+                DTOSUpdateAvailability.CheckFailed =>
+                    getString("DTOSUpdate_CouldNotCheck"),
+                _ => getString("DTOSUpdate_VersionUnknown"),
             };
         }
 
@@ -170,12 +170,12 @@ namespace DTToolKit.Services.DtosUpdate
             string installed = string.IsNullOrWhiteSpace(installedVersion) ? "?" : installedVersion.Trim();
             string text = string.Format(
                 System.Globalization.CultureInfo.CurrentCulture,
-                getString("DtosUpdate_AvailableStatus"),
+                getString("DTOSUpdate_AvailableStatus"),
                 latestVersion,
                 installed);
             if (isSkipped)
             {
-                text += " " + getString("DtosUpdate_SkippedMarker");
+                text += " " + getString("DTOSUpdate_SkippedMarker");
             }
 
             return text;
@@ -184,7 +184,7 @@ namespace DTToolKit.Services.DtosUpdate
         public static bool IsWithinCheckInterval(
             DateTimeOffset? lastSuccessfulCheckUtc,
             DateTimeOffset utcNow,
-            int intervalHours = DtosUpdateConstants.CheckIntervalHours)
+            int intervalHours = DTOSUpdateConstants.CheckIntervalHours)
         {
             if (lastSuccessfulCheckUtc is null)
             {

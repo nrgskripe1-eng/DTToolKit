@@ -30,7 +30,7 @@ echo.
 :: Clean previous builds
 echo [1/4] Cleaning previous builds...
 if exist "%PROJECT_DIR%\bin\x64\Release" rd /s /q "%PROJECT_DIR%\bin\x64\Release"
-if exist "%PROJECT_DIR%\obj\x64\Release" rd /s /q "%PROJECT_DIR%\obj\x64\Release"
+if exist "%PROJECT_DIR%\obj\Release" rd /s /q "%PROJECT_DIR%\obj\Release"
 if exist "%PUBLISH_DIR%" rd /s /q "%PUBLISH_DIR%"
 if exist "%OUTPUT_DIR%" rd /s /q "%OUTPUT_DIR%"
 mkdir "%PUBLISH_DIR%"
@@ -93,7 +93,7 @@ if defined INNO_PATH (
         echo ============================================
         echo.
         echo Installer created at:
-        echo   %OUTPUT_DIR%\DTToolKit-Setup-1.8.0-Beta.exe
+        echo   %OUTPUT_DIR%\DTToolKit-Setup-1.7.0-Stable.exe
         echo.
         echo Published files at:
         echo   %PUBLISH_DIR%

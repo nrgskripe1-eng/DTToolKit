@@ -13,7 +13,7 @@
         <MicaBackdrop Kind="Base" />
     </Window.SystemBackdrop>
 
-    <Grid x:Name="RootGrid" Background="{StaticResource DtAppBgBrush}">
+    <Grid x:Name="RootGrid">
         <ProgressRing
             Width="48"
             Height="48"
@@ -22,7 +22,7 @@
             IsActive="True" />
         <TextBlock
             x:Name="StartingServices"
-            Margin="24,0,24,24"
+            Margin="12,0,12,28"
             HorizontalAlignment="Center"
             VerticalAlignment="Bottom"
             TextAlignment="Center"

@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <Compile Include="..\DTToolKit\Utils\BoundedCache.cs" Link="Utils\BoundedCache.cs" />
+    <Compile Include="..\DTToolKit\Services\ReleaseNotesText.cs" Link="Services\ReleaseNotesText.cs" />
     <Compile Include="..\DTToolKit\Commands\AsyncCommandBase.cs" Link="Commands\AsyncCommandBase.cs" />
     <Compile Include="..\DTToolKit\Models\SystemInformationSnapshot.cs" Link="Models\SystemInformationSnapshot.cs" />
     <Compile Include="..\DTToolKit\Models\SystemSpecs.cs" Link="Models\SystemSpecs.cs" />
@@ -50,15 +51,16 @@
     <Compile Include="..\DTToolKit\Utils\CommandPromptHelper.cs" Link="Utils\CommandPromptHelper.cs" />
     <Compile Include="..\DTToolKit\Services\Win32Priority\Win32PrioritySeparationValues.cs" Link="Services\Win32Priority\Win32PrioritySeparationValues.cs" />
     <Compile Include="..\DTToolKit\Services\Mmcss\SystemResponsivenessValues.cs" Link="Services\Mmcss\SystemResponsivenessValues.cs" />
-    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosUpdateConstants.cs" Link="Services\DtosUpdate\DtosUpdateConstants.cs" />
-    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosSemVer.cs" Link="Services\DtosUpdate\DtosSemVer.cs" />
-    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosReleaseUrl.cs" Link="Services\DtosUpdate\DtosReleaseUrl.cs" />
-    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosUpdateDecision.cs" Link="Services\DtosUpdate\DtosUpdateDecision.cs" />
-    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosUpdateSettingsStore.cs" Link="Services\DtosUpdate\DtosUpdateSettingsStore.cs" />
-    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosUpdateChecker.cs" Link="Services\DtosUpdate\DtosUpdateChecker.cs" />
-    <Compile Include="..\DTToolKit\Services\DtosUpdate\DtosUpdateNotice.cs" Link="Services\DtosUpdate\DtosUpdateNotice.cs" />
+    <Compile Include="..\DTToolKit\Services\DTOSUpdate\DTOSUpdateConstants.cs" Link="Services\DTOSUpdate\DTOSUpdateConstants.cs" />
+    <Compile Include="..\DTToolKit\Services\DTOSUpdate\DTOSSemVer.cs" Link="Services\DTOSUpdate\DTOSSemVer.cs" />
+    <Compile Include="..\DTToolKit\Services\DTOSUpdate\DTOSReleaseUrl.cs" Link="Services\DTOSUpdate\DTOSReleaseUrl.cs" />
+    <Compile Include="..\DTToolKit\Services\DTOSUpdate\DTOSUpdateDecision.cs" Link="Services\DTOSUpdate\DTOSUpdateDecision.cs" />
+    <Compile Include="..\DTToolKit\Services\DTOSUpdate\DTOSUpdateSettingsStore.cs" Link="Services\DTOSUpdate\DTOSUpdateSettingsStore.cs" />
+    <Compile Include="..\DTToolKit\Services\DTOSUpdate\DTOSUpdateChecker.cs" Link="Services\DTOSUpdate\DTOSUpdateChecker.cs" />
+    <Compile Include="..\DTToolKit\Services\DTOSUpdate\DTOSUpdateNotice.cs" Link="Services\DTOSUpdate\DTOSUpdateNotice.cs" />
     <Compile Include="..\DTToolKit\Services\DTToolKitUpdate\DTToolKitUpdateConstants.cs" Link="Services\DTToolKitUpdate\DTToolKitUpdateConstants.cs" />
     <Compile Include="..\DTToolKit\Services\DTToolKitUpdate\DTToolKitReleaseUrl.cs" Link="Services\DTToolKitUpdate\DTToolKitReleaseUrl.cs" />
+    <Compile Include="..\DTToolKit\Services\DTToolKitUpdate\DTToolKitVersionSync.cs" Link="Services\DTToolKitUpdate\DTToolKitVersionSync.cs" />
     <Compile Include="..\DTToolKit\Services\DTToolKitUpdate\DTToolKitUpdateDecision.cs" Link="Services\DTToolKitUpdate\DTToolKitUpdateDecision.cs" />
     <Compile Include="..\DTToolKit\Services\DTToolKitUpdate\DTToolKitUpdateSettingsStore.cs" Link="Services\DTToolKitUpdate\DTToolKitUpdateSettingsStore.cs" />
     <Compile Include="..\DTToolKit\Services\DTToolKitUpdate\DTToolKitUpdateChecker.cs" Link="Services\DTToolKitUpdate\DTToolKitUpdateChecker.cs" />
@@ -71,8 +73,15 @@
     <Compile Include="..\DTToolKit\Drives\Core\LeftoverFinder.cs" Link="Drives\Core\LeftoverFinder.cs" />
     <Compile Include="..\DTToolKit\Drives\Core\Env.cs" Link="Drives\Core\Env.cs" />
     <Compile Include="..\DTToolKit\Drives\Core\Native.cs" Link="Drives\Core\Native.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="..\DTToolKit\Services\BrandDataMigration.cs" Link="Services\BrandDataMigration.cs" />
+    <Compile Include="..\DTToolKit\Services\TweakJournal\RegistryValueSnapshot.cs" Link="Services\TweakJournal\RegistryValueSnapshot.cs" />
+    <Compile Include="..\DTToolKit\Services\TweakJournal\TweakJournalModels.cs" Link="Services\TweakJournal\TweakJournalModels.cs" />
+    <Compile Include="..\DTToolKit\Services\TweakJournal\TweakJournalStore.cs" Link="Services\TweakJournal\TweakJournalStore.cs" />
+    <Compile Include="..\DTToolKit\Services\TweakJournal\TweakChangeScope.cs" Link="Services\TweakJournal\TweakChangeScope.cs" />
+    <Compile Include="..\DTToolKit\Services\TweakJournal\TweakJournalCapture.cs" Link="Services\TweakJournal\TweakJournalCapture.cs" />
+    <Compile Include="..\DTToolKit\Services\TweakJournal\TweakJournalRuntime.cs" Link="Services\TweakJournal\TweakJournalRuntime.cs" />
+    <Compile Include="..\DTToolKit\Services\TweakJournal\TweakJournalUndo.cs" Link="Services\TweakJournal\TweakJournalUndo.cs" />
+    <Compile Include="..\DTToolKit\Services\TweakJournal\ServiceState.cs" Link="Services\TweakJournal\ServiceState.cs" />
+    <Compile Include="..\DTToolKit\Services\Drivers\DeviceDriverStatus.cs" Link="Services\Drivers\DeviceDriverStatus.cs" />
+    <Compile Include="..\DTToolKit\Utils\RegistryHelper.cs" Link="Utils\RegistryHelper.cs" />
   </ItemGroup>
 </Project>

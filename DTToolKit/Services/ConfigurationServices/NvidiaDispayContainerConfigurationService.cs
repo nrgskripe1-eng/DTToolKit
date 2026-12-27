@@ -1,3 +1,5 @@
+#nullable enable
+
 using DTToolKit.Stores;
 using DTToolKit.Utils;
 using Microsoft.Extensions.DependencyInjection;
@@ -133,8 +135,8 @@ namespace DTToolKit.Services.ConfigurationServices
             state = default;
             try
             {
-                object startupValue = RegistryHelper.GetValue(SNAPSHOT_KEY_NAME, SNAPSHOT_STARTUP_VALUE_NAME);
-                object runningValue = RegistryHelper.GetValue(SNAPSHOT_KEY_NAME, SNAPSHOT_RUNNING_VALUE_NAME);
+                object? startupValue = RegistryHelper.GetValue(SNAPSHOT_KEY_NAME, SNAPSHOT_STARTUP_VALUE_NAME);
+                object? runningValue = RegistryHelper.GetValue(SNAPSHOT_KEY_NAME, SNAPSHOT_RUNNING_VALUE_NAME);
                 if (startupValue is null || runningValue is null)
                 {
                     return false;

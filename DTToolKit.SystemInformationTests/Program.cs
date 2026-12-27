@@ -39,7 +39,7 @@ internal static class Program
         Run("Invalid AME versions are omitted", InvalidVersionsAreOmitted);
         Run("Same Playbook with conflicting versions stays explicit", SameNameVersionConflict);
         Run("BIOS version is not a custom OS", BiosVersionIsNotCustomWindows);
-        Run("DTOS version is a custom OS", DtosVersionIsCustomWindows);
+        Run("DTOS version is a custom OS", DTOSVersionIsCustomWindows);
         Run("Bare AME generations are not Playbooks", BareAmeGenerationIsNotPlaybook);
         Run("Named versioned Playbook is accepted", NamedVersionedPlaybookIsAccepted);
         Run("Current project metadata precedes legacy history", CurrentProjectMetadataPrecedesLegacy);
@@ -56,8 +56,6 @@ internal static class Program
         Run("Radeon bulk selections notify the UI", RadeonBulkSelectionsNotifyTheUi);
         Run("Legacy profile registration match is exact", LegacyRegistrationMatchIsExact);
         Run("Valid legacy profile JSON is accepted", ValidLegacyProfileIsAccepted);
-        Run("Toolkit profile migration is copy-only and idempotent", ToolkitMigrationTests);
-        Run("Local data migration preserves existing files", LocalMigrationTests);
         Run("Malformed legacy profiles are rejected", MalformedLegacyProfilesAreRejected);
         Run("Oversized legacy profiles are rejected", OversizedLegacyProfileIsRejected);
         Run("NVIDIA profile export preserves imported settings", NvidiaProfileExportRoundTrips);
@@ -116,7 +114,7 @@ internal static class Program
         Run("Win32PrioritySeparation detection rules", Win32PrioritySeparationTests.DetectionRules);
         Run("Win32PrioritySeparation custom validation", Win32PrioritySeparationTests.CustomValidation);
         Run("Win32PrioritySeparation helper text uses allowed values", Win32PrioritySeparationTests.HelperTextUsesAllowedValues);
-        Run("DTOS update checks", DtosUpdateTests.RunAll);
+        Run("DTOS update checks", DTOSUpdateTests.RunAll);
         Run("DTToolKit update checks", DTToolKitUpdateTests.RunAll);
         Run("Win32PrioritySeparation custom dialog prefill", Win32PrioritySeparationTests.PrefillUsesAllowedRawOrFallsBackTo36);
         Run("SystemResponsiveness preset values are unique", SystemResponsivenessTests.PresetValuesAreUnique);
@@ -131,10 +129,59 @@ internal static class Program
         Run("SystemResponsiveness uint conversion", SystemResponsivenessTests.UIntConversionHandlesSignedNegativeOne);
         Run("Context menu service tests", ContextMenuServiceTests.RunAll);
         Run("Uninstaller queue tests", UninstallerQueueTests.RunAll);
+        Run("Release notes preview tests", ReleaseNotesTextTests.RunAll);
+        Run("Thai strings keep every English key and placeholder", ThaiStringsTests.MatchEnglish);
+        Run("Every language file is usable", ThaiStringsTests.EveryLanguageIsUsable);
+        Run("Only missing and broken devices warn", DeviceDriverStatusTests.OnlyMissingAndBrokenDevicesWarn);
+        Run("Device kind comes from the bus", DeviceDriverStatusTests.KindComesFromTheBus);
+        Run("Device model and maker are identified", DeviceDriverStatusTests.IdentifiesTheModelAndMaker);
         Run("Display rotation swaps only portrait modes", DisplayModeTests.RotationSwapsOnlyPortrait);
         Run("Display rotation flags match CCD values", DisplayModeTests.SwapsDimensionsMatchesCcdRotations);
         Run("Drives cache finder detects Chromium layouts", DrivesCoreTests.CacheFinderDetectsChromiumLayout);
         Run("Drives leftover finder excludes recent/small folders", DrivesCoreTests.LeftoverFinderSkipsRecentOrSmallFolders);
+        Run("Tweak journal snapshots round-trip every registry kind", TweakJournalTests.SnapshotRoundTripsEveryKind);
+        Run("Tweak journal entries persist with metadata", TweakJournalTests.EntriesPersistWithMetadata);
+        Run("Tweak journal backs up a corrupt file", TweakJournalTests.CorruptFileIsBackedUp);
+        Run("Tweak journal refuses a future version", TweakJournalTests.FutureVersionIsBackedUp);
+        Run("Tweak journal trims only the oldest entries", TweakJournalTests.TrimsOldestEntriesOnly);
+        Run("Tweak journal keeps the first original value", TweakJournalTests.FirstOriginalWins);
+        Run("Tweak journal stores the first baseline only", TweakJournalTests.BaselineIsSetOnce);
+        Run("Tweak journal treats default and empty value names alike", TweakJournalTests.DefaultAndEmptyValueNamesAreTheSame);
+        Run("Tweak change scope flows through await and Task.Run", TweakJournalTests.ScopeRecordsAcrossAwaitAndTaskRun);
+        Run("Tweak change records need an active scope", TweakJournalTests.RecordsWithoutScopeAreIgnored);
+        Run("An empty tweak change scope writes nothing", TweakJournalTests.EmptyScopeWritesNothing);
+        Run("Parallel tweak change scopes stay separate", TweakJournalTests.ParallelScopesStaySeparate);
+        Run("A failed tweak change scope keeps partial changes", TweakJournalTests.FailedScopeRecordsPartialChanges);
+        Run("Nested tweak change scopes commit once", TweakJournalTests.NestedScopesCommitOnce);
+        Run("Tweak journal serializes concurrent appends", TweakJournalTests.ConcurrentAppendsAreSerialized);
+        Run("Parallel records inside one tweak change scope are all kept", TweakJournalTests.ParallelRecordsInOneScopeAreAllKept);
+        Run("Tweak journal wiring: Set value captures previous value", TweakJournalWiringTests.SetValueCapturesPreviousValue);
+        Run("Tweak journal wiring: Deletes are captured", TweakJournalWiringTests.DeletesAreCaptured);
+        Run("Tweak journal wiring: Key deletion survives reload", TweakJournalWiringTests.KeyDeletionSurvivesReload);
+        Run("Tweak journal wiring: Writes outside scope are not journaled", TweakJournalWiringTests.WritesOutsideScopeAreNotJournaled);
+        Run("Tweak journal wiring: Hook keeps unsigned conversions", TweakJournalWiringTests.HookKeepsUnsignedConversions);
+        Run("Tweak journal wiring: Broken journal never blocks tweak", TweakJournalWiringTests.BrokenJournalNeverBlocksTweak);
+        Run("Tweak journal wiring: Tweak failure is journaled and rethrown", TweakJournalWiringTests.TweakFailureIsJournaledAndRethrown);
+        Run("Tweak journal wiring: Unreadable values are noted not guessed", TweakJournalWiringTests.UnreadableValuesAreNotedNotGuessed);
+        Run("Tweak journal wiring: Parallel writes are all captured", TweakJournalWiringTests.ParallelWritesAreAllCaptured);
+        Run("Tweak journal wiring: Work outliving the scope is ignored", TweakJournalWiringTests.WorkOutlivingTheScopeIsIgnored);
+        Run("Tweak journal undo: Undo restores every kind", TweakJournalUndoTests.UndoRestoresEveryKind);
+        Run("Tweak journal undo: Undo restores missing default value", TweakJournalUndoTests.UndoRestoresMissingDefaultValue);
+        Run("Tweak journal undo: Undo restores deleted tree", TweakJournalUndoTests.UndoRestoresDeletedTree);
+        Run("Tweak journal undo: Undo removes only created keys", TweakJournalUndoTests.UndoRemovesOnlyCreatedKeys);
+        Run("Tweak journal undo: Original survives key deletion", TweakJournalUndoTests.OriginalSurvivesKeyDeletion);
+        Run("Tweak journal undo: Undo is ordered and reversible", TweakJournalUndoTests.UndoIsOrderedAndReversible);
+        Run("Tweak journal undo: Later key deletion blocks undo", TweakJournalUndoTests.LaterKeyDeletionBlocksUndo);
+        Run("Tweak journal undo: Partially journaled tweaks are refused", TweakJournalUndoTests.PartiallyJournaledTweaksAreRefused);
+        Run("Tweak journal undo: External commands are noted", TweakJournalUndoTests.ExternalCommandsAreNoted);
+        Run("Tweak journal undo: Originals shared with another tweak are refused", TweakJournalUndoTests.OriginalsSharedWithAnotherTweakAreRefused);
+        Run("Tweak journal undo: Failed undo can be retried", TweakJournalUndoTests.FailedUndoCanBeRetried);
+        Run("Tweak journal undo: Undo restarts Explorer only when the tweak did", TweakJournalUndoTests.UndoRestartsExplorerOnlyWhenTheTweakDid);
+        Run("Tweak journal undo: Latest changes skip undone ones", TweakJournalUndoTests.LatestChangesInPlaceSkipUndoneOnes);
+        Run("Tweak journal undo: services are configured before they start", TweakJournalUndoTests.ServicesAreConfiguredBeforeTheyStart);
+        Run("Tweak journal undo: service originals are kept", TweakJournalUndoTests.ServiceOriginalsAreKept);
+        Run("Tweak journal undo: service conflicts block undo", TweakJournalUndoTests.ServiceConflictsBlockUndo);
+        Run("Tweak journal undo: service undo needs a restorer", TweakJournalUndoTests.ServiceUndoNeedsARestorer);
 
         Console.WriteLine(_failures == 0
             ? "All DTToolKit service tests passed."
@@ -401,7 +448,7 @@ internal static class Program
         True(result is null, "A BIOS version must not be presented as a custom Windows build.");
     }
 
-    private static void DtosVersionIsCustomWindows()
+    private static void DTOSVersionIsCustomWindows()
     {
         CustomWindowsInformation? result = SystemInformationService.TryParseCustomWindowsMarker(
             "DTOS 1.5.1",
@@ -644,10 +691,10 @@ internal static class Program
     {
         True(
             LegacyProfileMigrationPolicy.IsExactLegacyRegistration(
-                " Syntoolkit ",
-                "Kwanteks",
+                " DTToolKit ",
+                "Dynamic Tweaks",
                 "1.5.0"),
-            "The exact legacy Kwanteks registration should be eligible.");
+            "The exact legacy Dynamic Tweaks registration should be eligible.");
         True(
             !LegacyProfileMigrationPolicy.IsExactLegacyRegistration(
                 "Atlas Toolbox",
@@ -656,8 +703,8 @@ internal static class Program
             "The official Atlas registration that shares the old AppId must not be eligible.");
         True(
             !LegacyProfileMigrationPolicy.IsExactLegacyRegistration(
-                "Syntoolkit",
-                "Kwanteks",
+                "DTToolKit",
+                "Dynamic Tweaks",
                 "1.5.1"),
             "A different DTToolKit version must not be treated as the legacy product.");
     }
@@ -677,57 +724,6 @@ internal static class Program
                 "Gaming.json",
                 out string rejectionReason),
             $"A normal legacy profile should be accepted: {rejectionReason}");
-    }
-
-    private static void ToolkitMigrationTests()
-    {
-        using var sandbox = new TemporaryBrandFolder();
-        var root = sandbox.PathName;
-        var source = Path.Combine(root, "Synergy", "Profiles");
-        var destination = Path.Combine(root, "DTToolKit", "Profiles");
-        var state = Path.Combine(root, "DTToolKit", "MigrationState");
-        Directory.CreateDirectory(source);
-        Directory.CreateDirectory(destination);
-        Directory.CreateDirectory(state);
-        File.WriteAllText(Path.Combine(state, "LegacyProfiles-Kwanteks-Syntoolkit-1.5.0.completed"), "");
-        string original = Path.Combine(source, "Gaming.json");
-        const string json = "{\"Name\":\"Gaming\",\"Config\":[\"Bluetooth\"],\"MultiConfig\":[]}";
-        File.WriteAllText(original, json);
-        File.WriteAllText(Path.Combine(source, "Broken.json"), "invalid");
-        File.WriteAllText(Path.Combine(source, "Existing.json"), json.Replace("Gaming", "Existing"));
-        File.WriteAllText(Path.Combine(destination, "Existing.json"), "keep");
-        var result = LegacyProfileMigrationService.MigrateProfiles(root, source, root, destination, state, fromToolkit: true);
-        True(result.Copied == 1 && result.Rejected == 1, $"Expected one copy and one rejection: {result}");
-        True(File.ReadAllText(original) == json && File.ReadAllText(Path.Combine(destination, "Gaming.json")) == json, "Profile contents changed.");
-        True(File.ReadAllText(Path.Combine(destination, "Existing.json")) == "keep", "Overwrote an existing profile.");
-        True(LegacyProfileMigrationService.MigrateProfiles(root, source, root, destination, state, fromToolkit: true).Status ==
-            LegacyProfileMigrationStatus.AlreadyCompleted, "Profile migration ran twice.");
-    }
-
-    private static void LocalMigrationTests()
-    {
-        using var sandbox = new TemporaryBrandFolder();
-        string root = sandbox.PathName;
-        string old = Path.Combine(root, "SynToolkit");
-        string current = Path.Combine(root, "DTToolKit");
-        Directory.CreateDirectory(Path.Combine(old, "CustomWallpapers"));
-        Directory.CreateDirectory(current);
-        File.WriteAllText(Path.Combine(old, "game-library.json"), "original");
-        File.WriteAllText(Path.Combine(old, "CustomWallpapers", "cover.png"), "image");
-        File.WriteAllText(Path.Combine(old, "CustomWallpapers", "ignore.exe"), "ignore");
-        BrandDataMigration.CopyLocalData(root);
-        True(File.ReadAllText(Path.Combine(current, "game-library.json")) == "original", "Missing library.");
-        File.WriteAllText(Path.Combine(current, "game-library.json"), "new");
-        BrandDataMigration.CopyLocalData(root);
-        True(File.ReadAllText(Path.Combine(current, "game-library.json")) == "new", "Library overwritten.");
-        True(File.Exists(Path.Combine(current, "CustomWallpapers", "cover.png")) &&
-            !File.Exists(Path.Combine(current, "CustomWallpapers", "ignore.exe")), "Unexpected wallpaper copy.");
-    }
-
-    private sealed class TemporaryBrandFolder : IDisposable
-    {
-        public string PathName { get; } = Directory.CreateTempSubdirectory("DTToolKit-brand-").FullName;
-        public void Dispose() => Directory.Delete(PathName, recursive: true);
     }
 
     private static void MalformedLegacyProfilesAreRejected()

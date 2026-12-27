@@ -1,0 +1,137 @@
+<div dir="rtl">
+
+<div align="center">
+
+<img src="../docs/images/banner.svg" width="100%" alt="DTToolKit">
+
+**لوحة تحكم DTOS: التعديلات والتطبيقات وخطط الطاقة والإصلاحات في مكان واحد**
+
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D4)](#-المتطلبات)
+[![License](https://img.shields.io/badge/license-GPL--3.0-A42E2B?logo=gnu&logoColor=white)](../LICENSE)
+[![Discord](https://img.shields.io/discord/1395215998646489211?color=5865F2&logo=discord&logoColor=white&label=Discord)](https://dynamictweaks.netlify.app/)
+
+[الميزات](#-الميزات) · [التراجع عن التغييرات](#-التراجع-عن-التغييرات) · [التنزيل](#-التنزيل) · [البناء من المصدر](#-البناء-من-المصدر) · [المجتمع](#-المجتمع)
+
+[English](../README.md) · [ไทย](README.th.md) · **العربية** · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md)
+
+</div>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/screenshots/home-ar-dark.webp"><img src="../docs/images/screenshots/home-ar-light.webp" width="100%" alt="DTToolKit: الرئيسية"></picture>
+
+<br>
+
+‏DTToolKit تطبيق WinUI 3 من [Mika](https://dynamictweaks.netlify.app/) ضمن [Dynamic Tweaks](https://dynamictweaks.netlify.app/). ثبّت [DTOS](https://dynamictweaks.netlify.app/) أولاً، ثم استخدم DTToolKit لضبط النظام بما يناسب جهازك.
+
+## ✨ الميزات
+
+<table>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/tweaks-ar-dark.svg"><img src="../docs/images/features/tweaks-ar-light.svg" width="100%" alt="DTToolKit: Tweaks"></picture><br><b>Tweaks</b><br>اضبط الأداء والشبكة والخصوصية والواجهة. كل خيار يشرح ما يفعله.</td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/history-ar-dark.svg"><img src="../docs/images/features/history-ar-light.svg" width="100%" alt="DTToolKit: سجل التعديلات"></picture><br><b>سجل التعديلات</b><br>اعرف ما غيّرته ومتى، ثم تراجع عن تغيير واحد أو استعد القيمة الأصلية.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/installer-ar-dark.svg"><img src="../docs/images/features/installer-ar-light.svg" width="100%" alt="DTToolKit: التثبيت"></picture><br><b>التثبيت</b><br>ثبّت التطبيقات واحداً تلو الآخر أو ضمن قائمة انتظار. تأتي الحزم من كتالوج WinGet.</td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/power-plans-ar-dark.svg"><img src="../docs/images/features/power-plans-ar-light.svg" width="100%" alt="DTToolKit: خطط الطاقة"></picture><br><b>خطط الطاقة</b><br>استورد خطط طاقة Windows وعدّلها وقارنها وفعّلها، مع إمكانية العودة إلى الخطة السابقة.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/gpu-ar-dark.svg"><img src="../docs/images/features/gpu-ar-light.svg" width="100%" alt="DTToolKit: كرت الشاشة"></picture><br><b>كرت الشاشة</b><br>نزّل برامج تشغيل NVIDIA وAMD، أو قلّص الحزمة قبل التثبيت، أو أزل البقايا.</td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/display-ar-dark.svg"><img src="../docs/images/features/display-ar-light.svg" width="100%" alt="DTToolKit: الشاشة"></picture><br><b>الشاشة</b><br>رتّب الشاشات واضبط المقياس والدقة ومعدل التحديث والاتجاه وHDR.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/attention-ar-dark.svg"><img src="../docs/images/features/attention-ar-light.svg" width="100%" alt="DTToolKit: يتطلب الانتباه"></picture><br><b>يتطلب الانتباه</b><br>يفحص برامج التشغيل ومساحة القرص ونقاط الاستعادة وساعة Windows وتحديثات التطبيقات. لكثير من العناصر زر لحل المشكلة.</td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/cleaner-ar-dark.svg"><img src="../docs/images/features/cleaner-ar-light.svg" width="100%" alt="DTToolKit: تنظيف محركات الأقراص"></picture><br><b>تنظيف محركات الأقراص</b><br>يعثر على الملفات المؤقتة والمخزنة والبقايا، ويوضح ما يشغل المساحة.</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top"><b>إزالة التطبيقات</b><br>يزيل عدة تطبيقات سطح مكتب وتطبيقات Store دفعة واحدة.</td>
+<td width="50%" valign="top"><b>الألعاب</b><br>يعرض ألعاب Steam وEpic وGOG، والألعاب التي تضيفها بنفسك.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>خالط الصوت</b><br>يضبط مستوى صوت كل تطبيق ويتذكره، ويبدّل جهاز الإخراج.</td>
+<td width="50%" valign="top"><b>المواصفات</b><br>يعرض عتاد جهازك وإصدار Windows، مع استخدام المعالج مباشرة.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>الأمان</b><br>يتحكم في Defender وعزل النواة وإجراءات التخفيف وUAC.</td>
+<td width="50%" valign="top"><b>المظهر واللغات</b><br>مظهر فاتح وداكن، ومظهر شتوي اختياري، و15 لغة. بعضها مترجم جزئياً فقط.</td>
+</tr>
+</table>
+
+<sub>اللقطات من فرع <code>main</code> الحالي. تظهر النصوص غير المترجمة بالإنجليزية. بعض الأجزاء، مثل القائمة المجمّعة وسجل التعديلات، غير موجودة في الإصدار 1.8. تستخدم الرسوم المتحركة بيانات نموذجية.</sub>
+
+## ⏪ التراجع عن التغييرات
+
+قبل أن يغيّر أي تعديل قيمة في السجل أو خدمة من خدمات Windows، يحفظ DTToolKit الحالة الحالية على جهازك. بعدها يمكنك من صفحة **الرئيسية** أو **حل المشاكل**:
+
+- اختيار **تراجع** للعودة إلى الحالة التي سبقت التغيير مباشرة.
+- اختيار **استعادة الأصل** للعودة إلى الحالة التي سبقت أول تغيير أجراه DTToolKit. وإذا كان DTOS قد ضبط قيمة من قبل، فستعود تلك القيمة.
+
+التعديلات التي تغيّر إعدادات الإقلاع أو تشغّل أوامر خارجية لا يمكن التراجع عنها بهذه الطريقة بعد. أنشئ نقطة استعادة أولاً.
+
+## 📦 التنزيل
+
+نزّل المثبّت من [GitHub Releases](https://dynamictweaks.netlify.app/).
+
+> **مهم:** نزّل DTToolKit من هذا المستودع أو من خادم Discord الرسمي فقط. لا نتحمل مسؤولية النسخ المعدّلة أو المعاد تغليفها.
+
+## 💻 المتطلبات
+
+- ‏[DTOS](https://dynamictweaks.netlify.app/)، وهو البيئة المدعومة
+- ‏Windows 10 الإصدار 2004 (البنية 19041) أو أحدث، أو Windows 11
+- جهاز 64 بت وصلاحيات المسؤول
+
+## 🔧 البناء من المصدر
+
+1. ثبّت [Visual Studio 2022](https://visualstudio.microsoft.com/vs/) مع حزمة العمل **.NET desktop development** ومكونات **Windows App SDK**.
+2. ثبّت [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+3. افتح `DTToolKit.sln` واختر مشروع البدء `DTToolKit` والمنصة **x64**، ثم شغّله.
+
+لنشر إصدار وإنشاء المثبّت، ثبّت [Inno Setup 6](https://jrsoftware.org/isinfo.php) ثم شغّل:
+
+```powershell
+.\build-installer.ps1
+```
+
+أضف `-SkipInstaller` للنشر فقط، أو `-SkipBuild` لإعادة استخدام ملفات نشر موجودة.
+
+## 💬 المجتمع
+
+[![Discord](https://img.shields.io/badge/Discord-Mika-5865F2?logo=discord&logoColor=white)](https://dynamictweaks.netlify.app/) [![YouTube](https://img.shields.io/badge/YouTube-Mika-FF0000?logo=youtube&logoColor=white)](https://dynamictweaks.netlify.app/) [![GitHub Issues](https://img.shields.io/badge/GitHub-Issues-181717?logo=github&logoColor=white)](https://dynamictweaks.netlify.app/)
+
+اطرح أسئلتك على Discord، أو أبلغ عن الأخطاء واقترح الميزات في [Issues](https://dynamictweaks.netlify.app/). يوضح [لوح المشروع](https://github.com/orgs/Dynamic Tweaks/projects) الأعمال الجارية.
+
+> **نصيحة:** هل تريد المساهمة؟ علّق على المشكلة قبل أن تبدأ لنسندها إليك ونتجنب تكرار العمل.
+
+
+## 🙏 شكر وتقدير
+
+| المشروع | الاستخدام |
+| --- | --- |
+| [WinUI 3 Gallery](https://apps.microsoft.com/detail/9P3JFPWWDZRC) | معرض البطاقات في الصفحة الرئيسية وأنماط الواجهة المرتبطة به |
+| [Windows Community Toolkit](https://github.com/CommunityToolkit/Windows) | بطاقات الإعدادات والحركات وأدوات MVVM |
+| [Atlas Toolbox](https://github.com/Atlas-OS/atlas-toolbox) | البنية الأساسية الأولى |
+| [Ameliorated Privacy+ Settings](https://github.com/Ameliorated-LLC/ame-settings-cli) | أفكار لإعدادات التخصيص |
+| [Ameliorated App Fetch](https://github.com/Ameliorated-LLC/appfetch) | أسلوب كتالوج التثبيت |
+| [Roomy](https://github.com/krezio/roomy) | محرك Drives Cleaner وأساس تجربة استخدامه (MIT) |
+| [SteamTrayWebHelper](https://github.com/NobbyBollocks/SteamTrayWebHelper) | مفتاح Steam WebHelper ‏(GPL-3.0) |
+| [Argus](https://github.com/Ray-lea/Argus) | مصدر إلهام لتصميم README والمعاينات المتحركة |
+
+تحتفظ الأدوات المحمولة في `DTToolKit/Assets`، مثل CrystalDiskMark و7-Zip، بتراخيصها الخاصة. راجع [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) و[LICENSE-MIT.md](../LICENSE-MIT.md).
+
+## ⭐ سجل النجوم
+
+  <picture>
+  </picture>
+</a>
+
+## 📄 الترخيص
+
+‏DTToolKit برنامج حر بموجب [GNU General Public License v3.0](../LICENSE).
+
+<div align="center">
+<br>
+<sub>DTToolKit · لوحة تحكم DTOS · من Mika والمساهمين</sub>
+</div>
+
+</div>

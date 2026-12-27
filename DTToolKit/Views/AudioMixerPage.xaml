@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Page
-    Background="{StaticResource DtAppBgBrush}"
     x:Class="DTToolKit.Views.AudioMixerPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -16,443 +15,396 @@
     <Page.Resources>
         <local:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
         <local:BoolToVisibilityInverseConverter x:Key="BoolToVisibilityInverseConverter" />
-        <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource DtInteriorHeading}" />
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,8,0,10" />
+        </Style>
     </Page.Resources>
 
-    <Grid>
-        <Grid.Resources>
-            <SolidColorBrush x:Key="ButtonBackground" Color="#26272E" />
-            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#33353D" />
-            <SolidColorBrush x:Key="ButtonBorderBrush" Color="#32343A" />
-            <SolidColorBrush x:Key="TextControlBackground" Color="#141519" />
-            <SolidColorBrush x:Key="ComboBoxBackground" Color="#24252C" />
-            <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#392D27" />
-            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#49372D" />
-            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#1D1E24" />
-            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#2B2C33" />
-            <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
-        </Grid.Resources>
-        <VisualStateManager.VisualStateGroups>
-            <VisualStateGroup x:Name="InteriorLayoutStates">
-                <VisualState x:Name="InteriorWide">
-                    <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="1100" />
-                    </VisualState.StateTriggers>
-                    <VisualState.Setters>
-                        <Setter Target="AudioRight.(Grid.Row)" Value="0" />
-                        <Setter Target="AudioRight.(Grid.Column)" Value="1" />
-                        <Setter Target="AudioRight.(Grid.ColumnSpan)" Value="1" />
-                        <Setter Target="AudioLeft.(Grid.ColumnSpan)" Value="1" />
-                    </VisualState.Setters>
-                </VisualState>
-                <VisualState x:Name="InteriorCompact">
-                    <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="0" />
-                    </VisualState.StateTriggers>
-                </VisualState>
-            </VisualStateGroup>
-        </VisualStateManager.VisualStateGroups>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <ScrollViewer>
-            <StackPanel Margin="28,0,0,48">
-                <TextBlock
-                    Margin="0,20,28,6"
-                    Style="{StaticResource DtInteriorTitle}"
-                    Text="Audio Mixer"
-                    local:LocalizedText.TextKey="AudioMixerPage_Title" />
-                <TextBlock
-                    Margin="0,0,28,16"
-                    Foreground="{StaticResource DtTextSecondaryBrush}"
-                    Text="Adjust the master output level, choose a default level for new audio apps, and fine-tune individual app volumes while they are running."
-                    TextWrapping="Wrap"
-                    local:LocalizedText.TextKey="AudioMixerPage_Description" />
+    <ScrollViewer>
+        <StackPanel Margin="36,0,0,48">
+            <TextBlock
+                Margin="0,24,36,8"
+                Style="{StaticResource PageTitleTextStyle}"
+                Text="Audio Mixer"
+                local:LocalizedText.TextKey="AudioMixerPage_Title" />
+            <TextBlock
+                Margin="0,0,36,18"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="Adjust the master output level, choose a default level for new audio apps, and fine-tune individual app volumes while they are running."
+                TextWrapping="Wrap"
+                local:LocalizedText.TextKey="AudioMixerPage_Description" />
 
-                <InfoBar
-                    x:Name="TipsInfoBar"
-                    Margin="0,0,28,16"
-                    IsClosable="True"
-                    IsOpen="{Binding IsTipsOpen, Mode=TwoWay}"
-                    Closed="TipsInfoBar_Closed"
-                    Message="{Binding TipsMessage, Mode=OneWay}"
-                    Severity="Informational"
-                    Title="Quick tip"
-                    local:LocalizedText.TitleKey="AudioMixerPage_QuickTip" />
+            <InfoBar
+                x:Name="TipsInfoBar"
+                Margin="0,0,36,18"
+                IsClosable="True"
+                IsOpen="{Binding IsTipsOpen, Mode=TwoWay}"
+                Closed="TipsInfoBar_Closed"
+                Message="{Binding TipsMessage, Mode=OneWay}"
+                Severity="Informational"
+                Title="Quick tip"
+                local:LocalizedText.TitleKey="AudioMixerPage_QuickTip" />
 
-                <InfoBar
-                    Margin="0,0,28,16"
-                    IsClosable="True"
-                    IsOpen="{Binding HasError, Mode=OneWay}"
-                    Message="{Binding ErrorMessage, Mode=OneWay}"
-                    Severity="Error"
-                    Title="Audio Mixer"
-                    local:LocalizedText.TitleKey="AudioMixerPage_Title" />
+            <InfoBar
+                Margin="0,0,36,18"
+                IsClosable="True"
+                IsOpen="{Binding HasError, Mode=OneWay}"
+                Message="{Binding ErrorMessage, Mode=OneWay}"
+                Severity="Error"
+                Title="Audio Mixer"
+                local:LocalizedText.TitleKey="AudioMixerPage_Title" />
 
-                <TextBlock
-                    Style="{StaticResource SectionTitle}"
-                    Text="Now Playing"
-                    local:LocalizedText.TextKey="AudioMixerPage_NowPlaying" />
+            <TextBlock
+                Style="{StaticResource SectionTitle}"
+                Text="Now Playing"
+                local:LocalizedText.TextKey="AudioMixerPage_NowPlaying" />
 
-                <Border
-                    Margin="0,0,28,16"
-                    Padding="16"
-                    Background="{StaticResource DtSurfaceBrush}"
-                    BorderBrush="{StaticResource DtBorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8">
-                    <StackPanel Width="640" Spacing="14">
-                        <Grid
-                            ColumnSpacing="16"
-                            Visibility="{Binding HasMediaSession, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+            <Border
+                Margin="0,0,36,18"
+                Padding="18"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel Width="640" Spacing="14">
+                    <Grid
+                        ColumnSpacing="16"
+                        Visibility="{Binding HasMediaSession, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                            <Border
-                                Width="132"
-                                Height="132"
-                                Background="{StaticResource DtElevatedBrush}"
-                                CornerRadius="12">
-                                <Grid>
-                                    <Image
-                                        Source="{Binding SelectedMediaSession.ThumbnailSource, Mode=OneWay}"
-                                        Stretch="UniformToFill"
-                                        Visibility="{Binding SelectedMediaSession.HasThumbnail, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                    <FontIcon
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        FontSize="32"
-                                        Glyph="&#xE189;"
-                                        Visibility="{Binding SelectedMediaSession.HasThumbnail, Mode=OneWay, Converter={StaticResource BoolToVisibilityInverseConverter}}" />
-                                </Grid>
-                            </Border>
+                        <Border
+                            Width="132"
+                            Height="132"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            CornerRadius="12">
+                            <Grid>
+                                <Image
+                                    Source="{Binding SelectedMediaSession.ThumbnailSource, Mode=OneWay}"
+                                    Stretch="UniformToFill"
+                                    Visibility="{Binding SelectedMediaSession.HasThumbnail, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                <FontIcon
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    FontSize="32"
+                                    Glyph="&#xE189;"
+                                    Visibility="{Binding SelectedMediaSession.HasThumbnail, Mode=OneWay, Converter={StaticResource BoolToVisibilityInverseConverter}}" />
+                            </Grid>
+                        </Border>
 
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="12">
-                                <StackPanel Spacing="6">
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <Grid Width="28" Height="28">
-                                            <Border
-                                                Background="{StaticResource DtElevatedBrush}"
-                                                CornerRadius="14" />
-                                            <Image
-                                                Width="18"
-                                                Height="18"
-                                                HorizontalAlignment="Center"
-                                                Source="{Binding SelectedMediaSession.AppIconSource, Mode=OneWay}"
-                                                VerticalAlignment="Center"
-                                                Visibility="{Binding SelectedMediaSession.HasAppIcon, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                            <TextBlock
-                                                HorizontalAlignment="Center"
-                                                Text="{Binding SelectedMediaSession.SourceBadgeText, Mode=OneWay}"
-                                                VerticalAlignment="Center"
-                                                Visibility="{Binding SelectedMediaSession.HasAppIcon, Mode=OneWay, Converter={StaticResource BoolToVisibilityInverseConverter}}" />
-                                        </Grid>
-                                        <StackPanel Spacing="1">
-                                            <TextBlock
-                                                FontSize="13"
-                                                FontWeight="SemiBold"
-                                                Text="{Binding SelectedMediaSession.SourceAppName, Mode=OneWay}" />
-                                            <TextBlock
-                                                FontSize="12"
-                                                Foreground="{StaticResource DtTextSecondaryBrush}"
-                                                Text="{Binding SelectedMediaSession.SessionSummary, Mode=OneWay}" />
-                                        </StackPanel>
-                                    </StackPanel>
-                                    <TextBlock
-                                        FontSize="18"
-                                        FontWeight="SemiBold"
-                                        MaxLines="2"
-                                        Text="{Binding SelectedMediaSession.Title, Mode=OneWay}"
-                                        TextTrimming="CharacterEllipsis"
-                                        TextWrapping="WrapWholeWords" />
-                                    <TextBlock
-                                        FontSize="13"
-                                        Foreground="{StaticResource DtTextSecondaryBrush}"
-                                        MaxLines="2"
-                                        Text="{Binding SelectedMediaSession.Subtitle, Mode=OneWay}"
-                                        TextTrimming="CharacterEllipsis"
-                                        TextWrapping="WrapWholeWords" />
-                                </StackPanel>
-
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="12">
+                            <StackPanel Spacing="6">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Button
-                                        x:Name="PreviousTrackButton"
-                                        Command="{Binding SkipPreviousCommand}"
-                                        IsEnabled="{Binding CanSkipPrevious, Mode=OneWay}"
-                                        ToolTipService.ToolTip="Previous track">
-                                        <FontIcon FontSize="16" Glyph="&#xE892;" />
-                                    </Button>
-                                    <Button
-                                        Command="{Binding TogglePlaybackCommand}"
-                                        IsEnabled="{Binding CanTogglePlayback, Mode=OneWay}"
-                                        ToolTipService.ToolTip="{Binding PlayPauseText, Mode=OneWay}">
-                                        <FontIcon FontSize="16" Glyph="{Binding PlayPauseGlyph, Mode=OneWay}" />
-                                    </Button>
-                                    <Button
-                                        x:Name="NextTrackButton"
-                                        Command="{Binding SkipNextCommand}"
-                                        IsEnabled="{Binding CanSkipNext, Mode=OneWay}"
-                                        ToolTipService.ToolTip="Next track">
-                                        <FontIcon FontSize="16" Glyph="&#xE893;" />
-                                    </Button>
+                                    <Grid Width="28" Height="28">
+                                        <Border
+                                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                            CornerRadius="14" />
+                                        <Image
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Source="{Binding SelectedMediaSession.AppIconSource, Mode=OneWay}"
+                                            VerticalAlignment="Center"
+                                            Visibility="{Binding SelectedMediaSession.HasAppIcon, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            Text="{Binding SelectedMediaSession.SourceBadgeText, Mode=OneWay}"
+                                            VerticalAlignment="Center"
+                                            Visibility="{Binding SelectedMediaSession.HasAppIcon, Mode=OneWay, Converter={StaticResource BoolToVisibilityInverseConverter}}" />
+                                    </Grid>
+                                    <StackPanel Spacing="1">
+                                        <TextBlock
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Text="{Binding SelectedMediaSession.SourceAppName, Mode=OneWay}" />
+                                        <TextBlock
+                                            FontSize="12"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{Binding SelectedMediaSession.SessionSummary, Mode=OneWay}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock
+                                    FontSize="18"
+                                    FontWeight="SemiBold"
+                                    MaxLines="2"
+                                    Text="{Binding SelectedMediaSession.Title, Mode=OneWay}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="WrapWholeWords" />
+                                <TextBlock
+                                    FontSize="13"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    MaxLines="2"
+                                    Text="{Binding SelectedMediaSession.Subtitle, Mode=OneWay}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button
+                                    x:Name="PreviousTrackButton"
+                                    Command="{Binding SkipPreviousCommand}"
+                                    IsEnabled="{Binding CanSkipPrevious, Mode=OneWay}"
+                                    ToolTipService.ToolTip="Previous track" local:LocalizedText.ToolTipKey="AudioMixerPageToolTipC50A886D0DC5">
+                                    <FontIcon FontSize="16" Glyph="&#xE892;" />
+                                </Button>
+                                <Button
+                                    Command="{Binding TogglePlaybackCommand}"
+                                    IsEnabled="{Binding CanTogglePlayback, Mode=OneWay}"
+                                    ToolTipService.ToolTip="{Binding PlayPauseText, Mode=OneWay}">
+                                    <FontIcon FontSize="16" Glyph="{Binding PlayPauseGlyph, Mode=OneWay}" />
+                                </Button>
+                                <Button
+                                    x:Name="NextTrackButton"
+                                    Command="{Binding SkipNextCommand}"
+                                    IsEnabled="{Binding CanSkipNext, Mode=OneWay}"
+                                    ToolTipService.ToolTip="Next track" local:LocalizedText.ToolTipKey="AudioMixerPageToolTipF930A5DF6B51">
+                                    <FontIcon FontSize="16" Glyph="&#xE893;" />
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel
+                        Margin="0,2,0,0"
+                        Spacing="4"
+                        VerticalAlignment="Top"
+                        Visibility="{Binding HasMediaSession, Converter={StaticResource BoolToVisibilityInverseConverter}}">
+                        <TextBlock
+                            FontSize="15"
+                            FontWeight="SemiBold"
+                            Text="Nothing playing right now"
+                            local:LocalizedText.TextKey="AudioMixerPage_NothingPlayingTitle" />
+                        <TextBlock
+                            FontSize="13"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="Start playback in any media app and the controls will appear here automatically."
+                            TextWrapping="WrapWholeWords"
+                            local:LocalizedText.TextKey="AudioMixerPage_NothingPlayingDescription" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock
+                Style="{StaticResource SectionTitle}"
+                Text="Controls"
+                local:LocalizedText.TextKey="AudioMixerPage_Controls" />
+
+            <controls:SettingsCard
+                Margin="0,0,36,10"
+                Description="Changes the current default playback device volume immediately."
+                Header="Master volume"
+                Style="{StaticResource ConfigurationSettingsCardTemplate}"
+                local:LocalizedText.HeaderKey="AudioMixerPage_MasterVolume"
+                local:LocalizedText.DescriptionKey="AudioMixerPage_MasterVolumeDescription">
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="12"
+                    VerticalAlignment="Center">
+                    <Slider
+                        Width="260"
+                        Maximum="100"
+                        Minimum="0"
+                        Value="{Binding MasterVolume, Mode=TwoWay}" />
+                    <TextBlock
+                        MinWidth="44"
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="{Binding MasterVolumeText, Mode=OneWay}" />
+                </StackPanel>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard
+                Margin="0,0,36,10"
+                Description="Applied automatically to apps the first time they create an audio session."
+                Header="Default volume for new apps"
+                Style="{StaticResource ConfigurationSettingsCardTemplate}"
+                local:LocalizedText.HeaderKey="AudioMixerPage_DefaultVolume"
+                local:LocalizedText.DescriptionKey="AudioMixerPage_DefaultVolumeDescription">
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="12"
+                    VerticalAlignment="Center">
+                    <Slider
+                        Width="260"
+                        Maximum="100"
+                        Minimum="0"
+                        Value="{Binding DefaultVolume, Mode=TwoWay}" />
+                    <TextBlock
+                        MinWidth="44"
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="{Binding DefaultVolumeText, Mode=OneWay}" />
+                </StackPanel>
+            </controls:SettingsCard>
+
+            <TextBlock
+                Style="{StaticResource SectionTitle}"
+                Text="Devices"
+                local:LocalizedText.TextKey="AudioMixerPage_Devices" />
+
+            <controls:SettingsCard
+                Margin="0,0,36,10"
+                Description="Plays audio through the selected device."
+                Header="Output device"
+                Style="{StaticResource ConfigurationSettingsCardTemplate}"
+                local:LocalizedText.HeaderKey="AudioMixerPage_OutputDevice"
+                local:LocalizedText.DescriptionKey="AudioMixerPage_OutputDeviceDescription">
+                <controls:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE7F5;" />
+                </controls:SettingsCard.HeaderIcon>
+                <ComboBox
+                    Width="280"
+                    DisplayMemberPath="DisplayName"
+                    ItemsSource="{Binding OutputDevices}"
+                    SelectedItem="{Binding SelectedOutputDevice, Mode=TwoWay}" />
+            </controls:SettingsCard>
+
+            <controls:SettingsCard
+                Margin="0,0,36,10"
+                Description="Records audio from the selected device."
+                Header="Input device"
+                Style="{StaticResource ConfigurationSettingsCardTemplate}"
+                local:LocalizedText.HeaderKey="AudioMixerPage_InputDevice"
+                local:LocalizedText.DescriptionKey="AudioMixerPage_InputDeviceDescription">
+                <controls:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE720;" />
+                </controls:SettingsCard.HeaderIcon>
+                <ComboBox
+                    Width="280"
+                    DisplayMemberPath="DisplayName"
+                    ItemsSource="{Binding InputDevices}"
+                    SelectedItem="{Binding SelectedInputDevice, Mode=TwoWay}" />
+            </controls:SettingsCard>
+
+            <controls:SettingsExpander
+                Margin="0,0,36,18"
+                Description="{Binding HotkeySummary, Mode=OneWay}"
+                Header="Open Audio Mixer hotkey"
+                Style="{StaticResource ConfigurationSettingsExpanderTemplate}"
+                local:LocalizedText.HeaderKey="AudioMixerPage_HotkeyHeader">
+                <controls:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE765;" />
+                </controls:SettingsExpander.HeaderIcon>
+                <controls:SettingsExpander.Items>
+                    <controls:SettingsCard
+                        Description="When off, the shortcut does not open the mixer."
+                        Header="Enable global hotkey"
+                        local:LocalizedText.HeaderKey="AudioMixerPage_HotkeyEnabled"
+                        local:LocalizedText.DescriptionKey="AudioMixerPage_HotkeyEnabledDescription">
+                        <ToggleSwitch IsOn="{Binding HotkeyEnabled, Mode=TwoWay}" />
+                    </controls:SettingsCard>
+                    <controls:SettingsCard IsEnabled="{Binding IsHotkeyShortcutEnabled, Mode=OneWay}">
+                        <controls:SettingsCard.Header>
+                            <StackPanel Spacing="8">
+                                <StackPanel Spacing="2">
+                                    <TextBlock
+                                        FontWeight="SemiBold"
+                                        Text="Shortcut"
+                                        local:LocalizedText.TextKey="AudioMixerPage_Shortcut" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Text="Choose at least one modifier plus a key. The default is Ctrl + Shift + V."
+                                        TextWrapping="WrapWholeWords"
+                                        local:LocalizedText.TextKey="AudioMixerPage_ShortcutDescription" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <CheckBox Content="Ctrl" IsChecked="{Binding HotkeyCtrl, Mode=TwoWay}" />
+                                    <CheckBox Content="Shift" IsChecked="{Binding HotkeyShift, Mode=TwoWay}" />
+                                    <CheckBox Content="Alt" IsChecked="{Binding HotkeyAlt, Mode=TwoWay}" />
+                                    <CheckBox Content="Win" IsChecked="{Binding HotkeyWin, Mode=TwoWay}" />
+                                    <ComboBox
+                                        Width="84"
+                                        ItemsSource="{Binding HotkeyKeys}"
+                                        SelectedItem="{Binding SelectedHotkeyKey, Mode=TwoWay}" />
                                 </StackPanel>
                             </StackPanel>
-                        </Grid>
+                        </controls:SettingsCard.Header>
+                    </controls:SettingsCard>
+                </controls:SettingsExpander.Items>
+            </controls:SettingsExpander>
 
-                        <StackPanel
-                            Margin="0,2,0,0"
-                            Spacing="4"
-                            VerticalAlignment="Top"
-                            Visibility="{Binding HasMediaSession, Converter={StaticResource BoolToVisibilityInverseConverter}}">
-                            <TextBlock
-                                FontSize="15"
-                                FontWeight="SemiBold"
-                                Text="Nothing playing right now"
-                                local:LocalizedText.TextKey="AudioMixerPage_NothingPlayingTitle" />
-                            <TextBlock
-                                FontSize="13"
-                                Foreground="{StaticResource DtTextSecondaryBrush}"
-                                Text="Start playback in any media app and the controls will appear here automatically."
-                                TextWrapping="WrapWholeWords"
-                                local:LocalizedText.TextKey="AudioMixerPage_NothingPlayingDescription" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
+            <TextBlock
+                Style="{StaticResource SectionTitle}"
+                Text="Apps"
+                local:LocalizedText.TextKey="AudioMixerPage_Apps" />
 
-                <Grid Margin="0,0,28,8" ColumnSpacing="16">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel x:Name="AudioLeft" Grid.ColumnSpan="2">
-                        <TextBlock
-                                        Style="{StaticResource SectionTitle}"
-                                        Text="Controls"
-                                        local:LocalizedText.TextKey="AudioMixerPage_Controls" />
-                        <controls:SettingsCard
-                                        Margin="0,0,0,6"
-                                        Description="Changes the current default playback device volume immediately."
-                                        Header="Master volume"
-                                        Style="{StaticResource ConfigurationSettingsCardTemplate}"
-                                        local:LocalizedText.HeaderKey="AudioMixerPage_MasterVolume"
-                                        local:LocalizedText.DescriptionKey="AudioMixerPage_MasterVolumeDescription">
-                                        <StackPanel
-                                            Orientation="Horizontal"
-                                            Spacing="12"
-                                            VerticalAlignment="Center">
-                                            <Slider
-                                                Width="160"
-                                                Maximum="100"
-                                                Minimum="0"
-                                                Value="{Binding MasterVolume, Mode=TwoWay}" />
-                                            <TextBlock
-                                                MinWidth="44"
-                                                VerticalAlignment="Center"
-                                                Foreground="{StaticResource DtTextSecondaryBrush}"
-                                                Text="{Binding MasterVolumeText, Mode=OneWay}" />
-                                        </StackPanel>
-                                    </controls:SettingsCard>
-                        <controls:SettingsCard
-                                        Margin="0,0,0,6"
-                                        Description="Applied automatically to apps the first time they create an audio session."
-                                        Header="Default volume for new apps"
-                                        Style="{StaticResource ConfigurationSettingsCardTemplate}"
-                                        local:LocalizedText.HeaderKey="AudioMixerPage_DefaultVolume"
-                                        local:LocalizedText.DescriptionKey="AudioMixerPage_DefaultVolumeDescription">
-                                        <StackPanel
-                                            Orientation="Horizontal"
-                                            Spacing="12"
-                                            VerticalAlignment="Center">
-                                            <Slider
-                                                Width="160"
-                                                Maximum="100"
-                                                Minimum="0"
-                                                Value="{Binding DefaultVolume, Mode=TwoWay}" />
-                                            <TextBlock
-                                                MinWidth="44"
-                                                VerticalAlignment="Center"
-                                                Foreground="{StaticResource DtTextSecondaryBrush}"
-                                                Text="{Binding DefaultVolumeText, Mode=OneWay}" />
-                                        </StackPanel>
-                                    </controls:SettingsCard>
-                    </StackPanel>
-                    <StackPanel x:Name="AudioRight" Grid.Row="1" Grid.ColumnSpan="2">
-                        <TextBlock
-                                        Style="{StaticResource SectionTitle}"
-                                        Text="Devices"
-                                        local:LocalizedText.TextKey="AudioMixerPage_Devices" />
-                        <controls:SettingsCard
-                                        Margin="0,0,0,6"
-                                        Description="Plays audio through the selected device."
-                                        Header="Output device"
-                                        Style="{StaticResource ConfigurationSettingsCardTemplate}"
-                                        local:LocalizedText.HeaderKey="AudioMixerPage_OutputDevice"
-                                        local:LocalizedText.DescriptionKey="AudioMixerPage_OutputDeviceDescription">
-                                        <controls:SettingsCard.HeaderIcon>
-                                            <FontIcon Glyph="&#xE7F5;" />
-                                        </controls:SettingsCard.HeaderIcon>
-                                        <ComboBox
-                                            Width="210"
-                                            DisplayMemberPath="DisplayName"
-                                            ItemsSource="{Binding OutputDevices}"
-                                            SelectedItem="{Binding SelectedOutputDevice, Mode=TwoWay}" />
-                                    </controls:SettingsCard>
-                        <controls:SettingsCard
-                                        Margin="0,0,0,6"
-                                        Description="Records audio from the selected device."
-                                        Header="Input device"
-                                        Style="{StaticResource ConfigurationSettingsCardTemplate}"
-                                        local:LocalizedText.HeaderKey="AudioMixerPage_InputDevice"
-                                        local:LocalizedText.DescriptionKey="AudioMixerPage_InputDeviceDescription">
-                                        <controls:SettingsCard.HeaderIcon>
-                                            <FontIcon Glyph="&#xE720;" />
-                                        </controls:SettingsCard.HeaderIcon>
-                                        <ComboBox
-                                            Width="210"
-                                            DisplayMemberPath="DisplayName"
-                                            ItemsSource="{Binding InputDevices}"
-                                            SelectedItem="{Binding SelectedInputDevice, Mode=TwoWay}" />
-                                    </controls:SettingsCard>
-                    </StackPanel>
-                </Grid>
+            <TextBlock
+                Margin="0,0,36,18"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="Move a slider to update the app instantly. Adjusted apps are remembered automatically and restored the next time they play audio."
+                TextWrapping="Wrap"
+                local:LocalizedText.TextKey="AudioMixerPage_AppsDescription" />
 
-                <controls:SettingsExpander
-                    Margin="0,0,28,16"
-                    Description="{Binding HotkeySummary, Mode=OneWay}"
-                    Header="Open Audio Mixer hotkey"
-                    Style="{StaticResource ConfigurationSettingsExpanderTemplate}"
-                    local:LocalizedText.HeaderKey="AudioMixerPage_HotkeyHeader">
-                    <controls:SettingsExpander.HeaderIcon>
-                        <FontIcon Glyph="&#xE765;" />
-                    </controls:SettingsExpander.HeaderIcon>
-                    <controls:SettingsExpander.Items>
+            <TextBlock
+                Margin="0,0,36,18"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="No active or remembered audio sessions yet. Start playback in an app, then return here."
+                Visibility="{Binding HasSessions, Converter={StaticResource BoolToVisibilityInverseConverter}}"
+                local:LocalizedText.TextKey="AudioMixerPage_NoSessions" />
+
+            <ItemsControl ItemsSource="{Binding Sessions}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="viewmodel:AudioMixerSessionViewModel">
                         <controls:SettingsCard
-                            Description="When off, the shortcut does not open the mixer."
-                            Header="Enable global hotkey"
-                            local:LocalizedText.HeaderKey="AudioMixerPage_HotkeyEnabled"
-                            local:LocalizedText.DescriptionKey="AudioMixerPage_HotkeyEnabledDescription">
-                            <ToggleSwitch IsOn="{Binding HotkeyEnabled, Mode=TwoWay}" />
-                        </controls:SettingsCard>
-                        <controls:SettingsCard IsEnabled="{Binding IsHotkeyShortcutEnabled, Mode=OneWay}">
+                            Margin="0,0,36,8"
+                            Style="{StaticResource ConfigurationSettingsCardTemplate}">
                             <controls:SettingsCard.Header>
-                                <StackPanel Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Grid Width="32" Height="32">
+                                        <Border
+                                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                            CornerRadius="16" />
+                                        <Image
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Source="{Binding IconSource}"
+                                            VerticalAlignment="Center"
+                                            Visibility="{Binding HasCustomIcon, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        <FontIcon
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="16"
+                                            Glyph="&#xE7F5;"
+                                            Visibility="{Binding HasCustomIcon, Converter={StaticResource BoolToVisibilityInverseConverter}}" />
+                                    </Grid>
                                     <StackPanel Spacing="2">
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding DisplayName}" />
                                         <TextBlock
-                                            FontWeight="SemiBold"
-                                            Text="Shortcut"
-                                            local:LocalizedText.TextKey="AudioMixerPage_Shortcut" />
-                                        <TextBlock
-                                            Foreground="{StaticResource DtTextSecondaryBrush}"
-                                            Text="Choose at least one modifier plus a key. The default is Ctrl + Shift + V."
-                                            TextWrapping="WrapWholeWords"
-                                            local:LocalizedText.TextKey="AudioMixerPage_ShortcutDescription" />
-                                    </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <CheckBox Content="Ctrl" IsChecked="{Binding HotkeyCtrl, Mode=TwoWay}" />
-                                        <CheckBox Content="Shift" IsChecked="{Binding HotkeyShift, Mode=TwoWay}" />
-                                        <CheckBox Content="Alt" IsChecked="{Binding HotkeyAlt, Mode=TwoWay}" />
-                                        <CheckBox Content="Win" IsChecked="{Binding HotkeyWin, Mode=TwoWay}" />
-                                        <ComboBox
-                                            Width="84"
-                                            ItemsSource="{Binding HotkeyKeys}"
-                                            SelectedItem="{Binding SelectedHotkeyKey, Mode=TwoWay}" />
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{Binding StatusText}"
+                                            TextWrapping="WrapWholeWords" />
                                     </StackPanel>
                                 </StackPanel>
                             </controls:SettingsCard.Header>
+                            <StackPanel
+                                Orientation="Horizontal"
+                                Spacing="12"
+                                VerticalAlignment="Center">
+                                <Slider
+                                    Width="240"
+                                    Maximum="100"
+                                    Minimum="0"
+                                    Value="{Binding Volume, Mode=TwoWay}" />
+                                <TextBlock
+                                    MinWidth="44"
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Text="{Binding VolumeText}" />
+                                <Button
+                                    Command="{Binding ForgetCommand}"
+                                    Content="Forget"
+                                    Visibility="{Binding IsSaved, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    local:LocalizedText.ContentKey="AudioMixerPage_Forget" />
+                            </StackPanel>
                         </controls:SettingsCard>
-                    </controls:SettingsExpander.Items>
-                </controls:SettingsExpander>
-
-                <TextBlock
-                    Style="{StaticResource SectionTitle}"
-                    Text="Apps"
-                    local:LocalizedText.TextKey="AudioMixerPage_Apps" />
-
-                <TextBlock
-                    Margin="0,0,28,16"
-                    Foreground="{StaticResource DtTextSecondaryBrush}"
-                    Text="Move a slider to update the app instantly. Adjusted apps are remembered automatically and restored the next time they play audio."
-                    TextWrapping="Wrap"
-                    local:LocalizedText.TextKey="AudioMixerPage_AppsDescription" />
-
-                <TextBlock
-                    Margin="0,0,28,16"
-                    Foreground="{StaticResource DtTextSecondaryBrush}"
-                    Text="No active or remembered audio sessions yet. Start playback in an app, then return here."
-                    Visibility="{Binding HasSessions, Converter={StaticResource BoolToVisibilityInverseConverter}}"
-                    local:LocalizedText.TextKey="AudioMixerPage_NoSessions" />
-
-                <ItemsControl ItemsSource="{Binding Sessions}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="viewmodel:AudioMixerSessionViewModel">
-                            <controls:SettingsCard
-                                Margin="0,0,28,8"
-                                Style="{StaticResource ConfigurationSettingsCardTemplate}">
-                                <controls:SettingsCard.Header>
-                                    <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <Grid Width="32" Height="32">
-                                            <Border
-                                                Background="{StaticResource DtElevatedBrush}"
-                                                CornerRadius="16" />
-                                            <Image
-                                                Width="18"
-                                                Height="18"
-                                                HorizontalAlignment="Center"
-                                                Source="{Binding IconSource}"
-                                                VerticalAlignment="Center"
-                                                Visibility="{Binding HasCustomIcon, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                            <FontIcon
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                FontSize="16"
-                                                Glyph="&#xE7F5;"
-                                                Visibility="{Binding HasCustomIcon, Converter={StaticResource BoolToVisibilityInverseConverter}}" />
-                                        </Grid>
-                                        <StackPanel Spacing="2">
-                                            <TextBlock FontWeight="SemiBold" Text="{Binding DisplayName}" />
-                                            <TextBlock
-                                                Foreground="{StaticResource DtTextSecondaryBrush}"
-                                                Text="{Binding StatusText}"
-                                                TextWrapping="WrapWholeWords" />
-                                        </StackPanel>
-                                    </StackPanel>
-                                </controls:SettingsCard.Header>
-                                <StackPanel
-                                    Orientation="Horizontal"
-                                    Spacing="12"
-                                    VerticalAlignment="Center">
-                                    <Slider
-                                        Width="240"
-                                        Maximum="100"
-                                        Minimum="0"
-                                        Value="{Binding Volume, Mode=TwoWay}" />
-                                    <TextBlock
-                                        MinWidth="44"
-                                        VerticalAlignment="Center"
-                                        Foreground="{StaticResource DtTextSecondaryBrush}"
-                                        Text="{Binding VolumeText}" />
-                                    <Button
-                                        Command="{Binding ForgetCommand}"
-                                        Content="Forget"
-                                        Visibility="{Binding IsSaved, Converter={StaticResource BoolToVisibilityConverter}}"
-                                        local:LocalizedText.ContentKey="AudioMixerPage_Forget" />
-                                </StackPanel>
-                            </controls:SettingsCard>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-        </ScrollViewer>
-        <Grid Grid.Row="1" Margin="28,4,28,0" Padding="0,10,0,12" BorderBrush="{StaticResource DtBorderBrush}" BorderThickness="0,1,0,0">
-            <TextBlock FontSize="11" Foreground="{StaticResource DtTextSecondaryBrush}"><Run Text="Dynamic Tweaks" FontWeight="SemiBold" /><Run Text="  /  Mika" /></TextBlock>
-            <TextBlock FontSize="11" HorizontalAlignment="Right" Foreground="{StaticResource DtTextSecondaryBrush}" Text="DTToolKit" />
-        </Grid>
-    </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
 </Page>

@@ -57,7 +57,7 @@ namespace DTToolKit.Services
             schemeId == PowerSaverSchemeId || schemeId == UltimatePerformanceSchemeId;
 
         private const string BuiltInSchemeName = "Dynamic Tweaks Heavenly Performance";
-        private const string LegacyBuiltInSchemeName = "SynToolkit Performance";
+        private const string LegacyBuiltInSchemeName = "DTToolKit Performance";
         private const string BuiltInResourceName = "DTToolKit.PowerPlans.DTOS.pow";
         private const string StateRegistryPath = @"SOFTWARE\DTToolKit\PowerPlans";
         private const string PreviousSchemeValueName = "PreviousSchemeGuid";
@@ -87,8 +87,8 @@ namespace DTToolKit.Services
             System.Diagnostics.Debug.Assert(
                 !TryNormalizePlanIdentity("   ", "desc", out _, out _));
             System.Diagnostics.Debug.Assert(
-                TryNormalizePlanIdentity("  DTToolKit  ", "  notes  ", out string n, out string d)
-                && n == "DTToolKit" && d == "notes");
+                TryNormalizePlanIdentity("  Dynamic Tweaks  ", "  notes  ", out string n, out string d)
+                && n == "Dynamic Tweaks" && d == "notes");
         }
 
         /// <summary>
@@ -298,7 +298,7 @@ namespace DTToolKit.Services
                     continue;
 
                 // Retired single-file bundle; split into Desktop/Laptop (+ OLED) variants.
-                if (fileName.Equals("Kwanteks.pow", StringComparison.OrdinalIgnoreCase))
+                if (fileName.Equals("Dynamic Tweaks.pow", StringComparison.OrdinalIgnoreCase))
                     continue;
                 
                 string displayName;
@@ -902,7 +902,7 @@ namespace DTToolKit.Services
                         "/changename",
                         destinationSchemeId.ToString("D"),
                         BuiltInSchemeName,
-                        "Optimized for low latency, smooth gameplay, and system responsiveness.");
+                        "Dynamic Tweaks Heavenly Performance power plan managed by DTToolKit");
                 }
 
                 if (originalActiveSchemeId is Guid previousSchemeId && previousSchemeId != destinationSchemeId)
@@ -1143,7 +1143,6 @@ namespace DTToolKit.Services
             scheme.Id == DTToolKitSchemeId &&
             (ownershipMarker == DTToolKitSchemeId ||
              string.Equals(scheme.Name, BuiltInSchemeName, StringComparison.OrdinalIgnoreCase) ||
-             string.Equals(scheme.Name, "SynToolkit SOS Performance", StringComparison.OrdinalIgnoreCase) ||
              string.Equals(scheme.Name, LegacyBuiltInSchemeName, StringComparison.OrdinalIgnoreCase));
 
         private static IReadOnlyList<PowerSchemeInfo> ParseSchemeRecords(string output)

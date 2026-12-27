@@ -7,7 +7,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     /// <summary>
     /// DTOS disables Sleep Study and related power telemetry.
-    /// Toggle on = Sleep Study allowed; off = disabled (DTOS).
+    /// Toggle on = Sleep Study allowed; off = disabled (SOS).
     /// The event channel and scheduled task don't exist on machines without
     /// S0 standby: those steps are skipped (logged) instead of throwing.
     /// </summary>

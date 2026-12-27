@@ -1,25 +1,21 @@
 #nullable enable
 
-namespace DTToolKit.Services.DtosUpdate
+namespace DTToolKit.Services.DTOSUpdate
 {
     /// <summary>
-    /// Single source of truth for DTOS GitHub release checks.
+    /// Single source of truth for DTOS release checks.
     /// </summary>
-    public static class DtosUpdateConstants
+    public static class DTOSUpdateConstants
     {
-        // API paths keep the historical Unconfigured casing; page opens use the
-        // fixed releases list URL (GitHub paths are case-insensitive).
-        public const string GithubOwner = "Unconfigured";
-        public const string GithubRepo = "DTOS";
-
-        public const string ReleasesApiUrl =
-            "https://api.github.com/repos/" + GithubOwner + "/" + GithubRepo + "/releases/latest";
+        // Keep release checks off until a Dynamic Tweaks release feed is
+        // configured. Never query the former project's releases.
+        public const string ReleasesApiUrl = "";
 
         /// <summary>
         /// Fixed releases list page. Never a /tag/ or /latest redirect URL.
         /// </summary>
         public const string ReleasesPageUrl =
-            "https://github.com/unconfigured/dtos/releases";
+            "https://dynamictweaks.netlify.app/";
 
         /// <summary>
         /// Kept for callers that still reference the old name; same as <see cref="ReleasesPageUrl"/>.
@@ -27,7 +23,7 @@ namespace DTToolKit.Services.DtosUpdate
         public const string ReleasesLatestPageUrl = ReleasesPageUrl;
 
         public const string ReleasesPathPrefix =
-            "/unconfigured/dtos/releases";
+            "/";
 
         public const int CheckIntervalHours = 24;
         public const int RequestTimeoutSeconds = 10;

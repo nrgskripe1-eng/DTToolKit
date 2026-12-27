@@ -1,7 +1,7 @@
 #nullable enable
 
 using System;
-using DTToolKit.Services.DtosUpdate;
+using DTToolKit.Services.DTOSUpdate;
 
 namespace DTToolKit.Services.DTToolKitUpdate
 {
@@ -32,19 +32,19 @@ namespace DTToolKit.Services.DTToolKitUpdate
             DTToolKitCachedRelease? latestRelease)
         {
             if (string.IsNullOrWhiteSpace(installedVersion) ||
-                !DtosSemVer.TryParse(installedVersion, out _))
+                !DTOSSemVer.TryParse(installedVersion, out _))
             {
                 return DTToolKitUpdateAvailability.Unknown;
             }
 
             if (latestRelease is null ||
                 string.IsNullOrWhiteSpace(latestRelease.Version) ||
-                !DtosSemVer.TryParse(latestRelease.Version, out _))
+                !DTOSSemVer.TryParse(latestRelease.Version, out _))
             {
                 return DTToolKitUpdateAvailability.Unknown;
             }
 
-            return DtosSemVer.IsNewer(latestRelease.Version, installedVersion)
+            return DTToolKitVersionSync.IsUpdateAvailable(latestRelease.Version, installedVersion)
                 ? DTToolKitUpdateAvailability.UpdateAvailable
                 : DTToolKitUpdateAvailability.UpToDate;
         }
@@ -92,7 +92,7 @@ namespace DTToolKit.Services.DTToolKitUpdate
             if (availability == DTToolKitUpdateAvailability.Unknown)
             {
                 if (string.IsNullOrWhiteSpace(installedVersion) ||
-                    !DtosSemVer.TryParse(installedVersion, out _))
+                    !DTOSSemVer.TryParse(installedVersion, out _))
                 {
                     return DTToolKitUpdateNotifyReason.InstalledUnknown;
                 }
@@ -106,13 +106,13 @@ namespace DTToolKit.Services.DTToolKitUpdate
             }
 
             if (!string.IsNullOrWhiteSpace(settings.SkippedVersion) &&
-                DtosSemVer.CompareVersions(latest!.Version, settings.SkippedVersion) == 0)
+                DTOSSemVer.CompareVersions(latest!.Version, settings.SkippedVersion) == 0)
             {
                 return DTToolKitUpdateNotifyReason.SkippedVersion;
             }
 
             if (!string.IsNullOrWhiteSpace(settings.SnoozedVersion) &&
-                DtosSemVer.CompareVersions(latest!.Version, settings.SnoozedVersion) == 0 &&
+                DTOSSemVer.CompareVersions(latest!.Version, settings.SnoozedVersion) == 0 &&
                 settings.SnoozeUntilUtc is DateTimeOffset snoozeUntil &&
                 utcNow < snoozeUntil)
             {
@@ -127,7 +127,7 @@ namespace DTToolKit.Services.DTToolKitUpdate
             DTToolKitUpdateSettingsDocument settings) =>
             latest is not null &&
             !string.IsNullOrWhiteSpace(settings.SkippedVersion) &&
-            DtosSemVer.CompareVersions(latest.Version, settings.SkippedVersion) == 0;
+            DTOSSemVer.CompareVersions(latest.Version, settings.SkippedVersion) == 0;
 
         public static string FormatSettingsStatusText(
             DTToolKitUpdateAvailability status,

@@ -1,3 +1,5 @@
+#nullable enable
+
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using DTToolKit.Utils;
@@ -66,8 +68,28 @@ namespace DTToolKit
                 RootGrid.Loaded -= OnLoaded;
             }
 
-            // Loaded fires before the compositor presents the frame.
-            await Task.Delay(350);
+            // Loaded fires before the compositor presents the frame. Wait for a
+            // couple of render ticks so one frame with the splash content is
+            // submitted instead of guessing with a fixed delay.
+            TaskCompletionSource rendered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            int frames = 0;
+            void OnRendering(object? sender, object e)
+            {
+                if (++frames >= 2)
+                {
+                    rendered.TrySetResult();
+                }
+            }
+
+            Microsoft.UI.Xaml.Media.CompositionTarget.Rendering += OnRendering;
+            try
+            {
+                await Task.WhenAny(rendered.Task, Task.Delay(250));
+            }
+            finally
+            {
+                Microsoft.UI.Xaml.Media.CompositionTarget.Rendering -= OnRendering;
+            }
         }
 
         private void ApplyWindowIcon()

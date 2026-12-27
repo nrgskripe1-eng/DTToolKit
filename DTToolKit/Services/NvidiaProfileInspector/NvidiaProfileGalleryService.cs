@@ -11,7 +11,11 @@ namespace DTToolKit.Services.NvidiaProfileInspector
 
     /// <summary>
     /// Lists bundled .nip files under assets/NvidiaProfiles so they can be picked from a
-    /// gallery or loaded directly from disk.
+    /// gallery instead of always browsing for a file. DTToolKit ships this folder empty —
+    /// fabricating "known-good" NVIDIA setting IDs without the ability to verify them against
+    /// real hardware would risk silently writing incorrect driver settings, which conflicts
+    /// with this feature's own correctness bar. Users (or a future update) can drop trusted
+    /// .nip files into the folder to populate the gallery; see assets/NvidiaProfiles/README.txt.
     /// </summary>
     public static class NvidiaProfileGalleryService
     {

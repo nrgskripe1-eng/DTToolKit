@@ -8,7 +8,7 @@ namespace DTToolKit.Services.ConfigurationServices
     public class AddNvidiaDisplayContainerContextMenuConfigurationService : IConfigurationService
     {
 
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\NVidiaDisplayContainerContextMenu";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\NVidiaDisplayContainerContextMenu";
         private const string STATE_VALUE_NAME = "state";
 
         // Use the explicit machine Classes store. HKCR is a merged view and can
@@ -53,7 +53,7 @@ namespace DTToolKit.Services.ConfigurationServices
                 RegistryHelper.DeleteKey(NVIDIA_CONTAINER_KEY_NAME);
             }
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _addNvidiaDisplayContainerContextMenuConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -101,7 +101,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.SetValue(NVIDIA_CONTAINER_002_COMMAND_KEY_NAME, "", disableCommand, Microsoft.Win32.RegistryValueKind.String);
 
             CommandPromptHelper.RestartExplorer();
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _addNvidiaDisplayContainerContextMenuConfigurationService.CurrentSetting = IsEnabled();
         }

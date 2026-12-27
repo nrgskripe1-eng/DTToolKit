@@ -43,7 +43,7 @@ namespace DTToolKit.Services.DTToolKitUpdate
             _settingsPath = settingsPath ?? Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "DTToolKit",
-                "dttoolkit-update-settings.json");
+                "DTToolKit-update-settings.json");
             _document = Load();
         }
 

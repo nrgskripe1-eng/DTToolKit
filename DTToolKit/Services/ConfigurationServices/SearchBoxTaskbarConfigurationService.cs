@@ -7,7 +7,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     /// <summary>
     /// DTOS hides the taskbar search box.
-    /// Toggle on = search box shown; off = hidden (DTOS).
+    /// Toggle on = search box shown; off = hidden (SOS).
     /// </summary>
     internal class SearchBoxTaskbarConfigurationService : IConfigurationService
     {

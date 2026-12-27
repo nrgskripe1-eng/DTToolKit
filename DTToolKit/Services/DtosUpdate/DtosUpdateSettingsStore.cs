@@ -5,28 +5,28 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace DTToolKit.Services.DtosUpdate
+namespace DTToolKit.Services.DTOSUpdate
 {
-    public sealed class DtosCachedRelease
+    public sealed class DTOSCachedRelease
     {
         public string Version { get; set; } = string.Empty;
         public string HtmlUrl { get; set; } = string.Empty;
         public DateTimeOffset? PublishedAtUtc { get; set; }
     }
 
-    public sealed class DtosUpdateSettingsDocument
+    public sealed class DTOSUpdateSettingsDocument
     {
         public bool Enabled { get; set; } = true;
         public DateTimeOffset? LastSuccessfulCheckUtc { get; set; }
         public string? ETag { get; set; }
-        public DtosCachedRelease? CachedRelease { get; set; }
+        public DTOSCachedRelease? CachedRelease { get; set; }
         public string? SkippedVersion { get; set; }
         public string? SnoozedVersion { get; set; }
         public DateTimeOffset? SnoozeUntilUtc { get; set; }
         public DateTimeOffset? RateLimitRetryAfterUtc { get; set; }
     }
 
-    public sealed class DtosUpdateSettingsStore
+    public sealed class DTOSUpdateSettingsStore
     {
         private static readonly JsonSerializerOptions SerializerOptions = new()
         {
@@ -36,18 +36,18 @@ namespace DTToolKit.Services.DtosUpdate
 
         private readonly object _lock = new();
         private readonly string _settingsPath;
-        private DtosUpdateSettingsDocument _document;
+        private DTOSUpdateSettingsDocument _document;
 
-        public DtosUpdateSettingsStore(string? settingsPath = null)
+        public DTOSUpdateSettingsStore(string? settingsPath = null)
         {
             _settingsPath = settingsPath ?? Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "DTToolKit",
-                "dtos-update-settings.json");
+                "DTOS-update-settings.json");
             _document = Load();
         }
 
-        public DtosUpdateSettingsDocument Snapshot()
+        public DTOSUpdateSettingsDocument Snapshot()
         {
             lock (_lock)
             {
@@ -74,7 +74,7 @@ namespace DTToolKit.Services.DtosUpdate
             }
         }
 
-        public void MarkSuccessfulCheck(DateTimeOffset utcNow, string? etag, DtosCachedRelease? release)
+        public void MarkSuccessfulCheck(DateTimeOffset utcNow, string? etag, DTOSCachedRelease? release)
         {
             lock (_lock)
             {
@@ -136,34 +136,34 @@ namespace DTToolKit.Services.DtosUpdate
             }
         }
 
-        private DtosUpdateSettingsDocument Load()
+        private DTOSUpdateSettingsDocument Load()
         {
             try
             {
                 if (!File.Exists(_settingsPath))
                 {
-                    return new DtosUpdateSettingsDocument();
+                    return new DTOSUpdateSettingsDocument();
                 }
 
                 string json = File.ReadAllText(_settingsPath);
-                DtosUpdateSettingsDocument? document =
-                    JsonSerializer.Deserialize<DtosUpdateSettingsDocument>(json, SerializerOptions);
+                DTOSUpdateSettingsDocument? document =
+                    JsonSerializer.Deserialize<DTOSUpdateSettingsDocument>(json, SerializerOptions);
                 if (document is null)
                 {
-                    return new DtosUpdateSettingsDocument();
+                    return new DTOSUpdateSettingsDocument();
                 }
 
                 // Migrate legacy cached tag-pinned urls so they can never be opened.
                 if (document.CachedRelease is not null)
                 {
-                    document.CachedRelease.HtmlUrl = DtosUpdateConstants.ReleasesPageUrl;
+                    document.CachedRelease.HtmlUrl = DTOSUpdateConstants.ReleasesPageUrl;
                 }
 
                 return document;
             }
             catch
             {
-                return new DtosUpdateSettingsDocument();
+                return new DTOSUpdateSettingsDocument();
             }
         }
 
@@ -187,7 +187,7 @@ namespace DTToolKit.Services.DtosUpdate
             }
         }
 
-        private static DtosUpdateSettingsDocument Clone(DtosUpdateSettingsDocument source) =>
+        private static DTOSUpdateSettingsDocument Clone(DTOSUpdateSettingsDocument source) =>
             new()
             {
                 Enabled = source.Enabled,
@@ -200,13 +200,13 @@ namespace DTToolKit.Services.DtosUpdate
                 RateLimitRetryAfterUtc = source.RateLimitRetryAfterUtc
             };
 
-        private static DtosCachedRelease? CloneRelease(DtosCachedRelease? source) =>
+        private static DTOSCachedRelease? CloneRelease(DTOSCachedRelease? source) =>
             source is null
                 ? null
-                : new DtosCachedRelease
+                : new DTOSCachedRelease
                 {
                     Version = source.Version,
-                    HtmlUrl = DtosUpdateConstants.ReleasesPageUrl,
+                    HtmlUrl = DTOSUpdateConstants.ReleasesPageUrl,
                     PublishedAtUtc = source.PublishedAtUtc
                 };
     }

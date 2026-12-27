@@ -1,3 +1,5 @@
+#nullable enable
+
 using DTToolKit.Services;
 using DTToolKit.Services.ConfigurationServices;
 using DTToolKit.Stores;
@@ -10,7 +12,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     internal class BackgroundAppsConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\BackgroundApps";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\BackgroundApps";
         private const string STATE_VALUE_NAME = "state";
 
         private const string BACKGROUND_ACCESS_APPLICATION_KEY_NAME = @"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications";
@@ -33,7 +35,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.SetValue(APP_PRIVACY_KEY_NAME, LET_APPS_RUN_IN_BACKGROUND_VALUE_NAME, 2, Microsoft.Win32.RegistryValueKind.DWord);
             RegistryHelper.SetValue(BACKGROUND_ACCESS_APPLICATION_KEY_NAME, GLOBAL_USER_DISABLED_VALUE_NAME, 1, Microsoft.Win32.RegistryValueKind.DWord);
             RegistryHelper.SetValue(SEARCH_KEY_NAME, BACKGROUND_APP_GLOBAL_TOGGLE_VALUE_NAME, 0, Microsoft.Win32.RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _backgroundAppsConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -43,7 +45,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.DeleteValue(APP_PRIVACY_KEY_NAME, LET_APPS_RUN_IN_BACKGROUND_VALUE_NAME);
             RegistryHelper.DeleteValue(BACKGROUND_ACCESS_APPLICATION_KEY_NAME, GLOBAL_USER_DISABLED_VALUE_NAME);
             RegistryHelper.DeleteValue(SEARCH_KEY_NAME, BACKGROUND_APP_GLOBAL_TOGGLE_VALUE_NAME);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _backgroundAppsConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -52,11 +54,11 @@ namespace DTToolKit.Services.ConfigurationServices
         {
             try
             {
-                object policy = RegistryHelper.GetValue(
+                object? policy = RegistryHelper.GetValue(
                     APP_PRIVACY_KEY_NAME, LET_APPS_RUN_IN_BACKGROUND_VALUE_NAME);
-                object globalDisabled = RegistryHelper.GetValue(
+                object? globalDisabled = RegistryHelper.GetValue(
                     BACKGROUND_ACCESS_APPLICATION_KEY_NAME, GLOBAL_USER_DISABLED_VALUE_NAME);
-                object searchToggle = RegistryHelper.GetValue(
+                object? searchToggle = RegistryHelper.GetValue(
                     SEARCH_KEY_NAME, BACKGROUND_APP_GLOBAL_TOGGLE_VALUE_NAME);
 
                 // Per-app allow/deny lists intentionally remain untouched. This

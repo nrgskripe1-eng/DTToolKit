@@ -21,35 +21,35 @@ namespace DTToolKit.Utils
     /// </summary>
     public static class CommunityLinks
     {
-        public const string DtosRepoUrl = "https://dynamictweaks.netlify.app/";
+        public const string DTOSRepoUrl = "https://dynamictweaks.netlify.app/";
         public const string DTToolKitRepoUrl = "https://dynamictweaks.netlify.app/";
 
-        public const string DtosBugTemplateUrl =
+        public const string DTOSBugTemplateUrl =
             "https://dynamictweaks.netlify.app/";
 
         public const string DTToolKitBugTemplateUrl =
             "https://dynamictweaks.netlify.app/";
 
-        public const string DtosReleasesUrl = "https://dynamictweaks.netlify.app/";
+        public const string DTOSReleasesUrl = "https://dynamictweaks.netlify.app/";
         public const string DTToolKitReleasesUrl = "https://dynamictweaks.netlify.app/";
 
         /// <summary>
         /// Obsolete name kept so older call sites compile; always the releases list page.
         /// </summary>
-        public const string DtosReleasesLatestUrl = DtosReleasesUrl;
+        public const string DTOSReleasesLatestUrl = DTOSReleasesUrl;
 
         public const string DiscordInviteUrl = "https://dynamictweaks.netlify.app/";
-        public const string SupportUrl = "https://dynamictweaks.netlify.app/";
+        public const string DynamicTweaksYouTubeUrl = "https://www.youtube.com/@DynamicTweaks";
 
         public static string GetRepositoryUrl(PreferredGitHubRepository repository) =>
-            repository == PreferredGitHubRepository.DTOS ? DtosRepoUrl : DTToolKitRepoUrl;
+            repository == PreferredGitHubRepository.DTOS ? DTOSRepoUrl : DTToolKitRepoUrl;
 
         public static string GetCloneCommand(PreferredGitHubRepository repository) =>
-            SupportUrl;
+            "git clone " + GetRepositoryUrl(repository);
 
         public static string GetNewIssueUrl(PreferredGitHubRepository repository) =>
             repository == PreferredGitHubRepository.DTOS
-                ? DtosBugTemplateUrl
+                ? DTOSBugTemplateUrl
                 : DTToolKitBugTemplateUrl;
 
         public static async Task LaunchUriAsync(string url)
@@ -85,7 +85,7 @@ namespace DTToolKit.Utils
     {
         private const string RegistryPath = @"HKLM\SOFTWARE\DTToolKit";
         private const string ValueName = "PreferredGitHubRepository";
-        private const string DtosKey = "DTOS";
+        private const string DTOSKey = "DTOS";
         private const string DTToolKitKey = "DTToolKit";
 
         public static PreferredGitHubRepository Get()
@@ -94,7 +94,7 @@ namespace DTToolKit.Utils
             {
                 object? value = RegistryHelper.GetValue(RegistryPath, ValueName);
                 if (value is string text &&
-                    text.Trim().Equals(DtosKey, StringComparison.OrdinalIgnoreCase))
+                    text.Trim().Equals(DTOSKey, StringComparison.OrdinalIgnoreCase))
                 {
                     return PreferredGitHubRepository.DTOS;
                 }
@@ -109,14 +109,14 @@ namespace DTToolKit.Utils
 
         public static void Set(PreferredGitHubRepository repository)
         {
-            string value = repository == PreferredGitHubRepository.DTOS ? DtosKey : DTToolKitKey;
+            string value = repository == PreferredGitHubRepository.DTOS ? DTOSKey : DTToolKitKey;
             RegistryHelper.SetValue(RegistryPath, ValueName, value, Microsoft.Win32.RegistryValueKind.String);
         }
 
         public static PreferredGitHubRepository Parse(string? key)
         {
             if (!string.IsNullOrWhiteSpace(key) &&
-                key.Trim().Equals(DtosKey, StringComparison.OrdinalIgnoreCase))
+                key.Trim().Equals(DTOSKey, StringComparison.OrdinalIgnoreCase))
             {
                 return PreferredGitHubRepository.DTOS;
             }
@@ -125,6 +125,6 @@ namespace DTToolKit.Utils
         }
 
         public static string ToStorageKey(PreferredGitHubRepository repository) =>
-            repository == PreferredGitHubRepository.DTOS ? DtosKey : DTToolKitKey;
+            repository == PreferredGitHubRepository.DTOS ? DTOSKey : DTToolKitKey;
     }
 }

@@ -39,7 +39,7 @@ function Get-SquarePngBytes {
         [int]$Size
     )
 
-    $tempPath = Join-Path ([System.IO.Path]::GetTempPath()) ("dttoolkit-icon-{0}-{1}.png" -f $Size, [System.Guid]::NewGuid().ToString('N'))
+    $tempPath = Join-Path ([System.IO.Path]::GetTempPath()) ("DTToolKit-icon-{0}-{1}.png" -f $Size, [System.Guid]::NewGuid().ToString('N'))
     try {
         Export-SquareImage $Source $Size $tempPath
         return ,([System.IO.File]::ReadAllBytes($tempPath))
@@ -156,7 +156,7 @@ finally {
 
 Copy-Item -LiteralPath $iconPath -Destination (Join-Path $installerAssets 'DTToolKit.ico') -Force
 
-$blankPngPath = Join-Path ([System.IO.Path]::GetTempPath()) 'dttoolkit-blank-icon.png'
+$blankPngPath = Join-Path ([System.IO.Path]::GetTempPath()) 'DTToolKit-blank-icon.png'
 $blankBitmap = [System.Drawing.Bitmap]::new(32, 32, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 try {
     $blankBitmap.Save($blankPngPath, [System.Drawing.Imaging.ImageFormat]::Png)

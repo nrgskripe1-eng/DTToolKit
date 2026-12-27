@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -12,6 +13,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -53,15 +55,17 @@ namespace DTToolKit.Services
                     definition.GitHubRepo,
                     cancellationToken);
 
-                // Find the matching asset
-                GitHubAsset? asset = release.Assets?.FirstOrDefault(a =>
-                    a.Name?.Equals(definition.AssetName, StringComparison.OrdinalIgnoreCase) == true);
+                // Find the matching asset (exact name, or a versioned filename pattern).
+                GitHubAsset? asset = FindReleaseAsset(release, definition);
 
-                if (asset == null || string.IsNullOrWhiteSpace(asset.BrowserDownloadUrl))
+                if (asset == null || string.IsNullOrWhiteSpace(asset.BrowserDownloadUrl) || string.IsNullOrWhiteSpace(asset.Name))
                 {
+                    string expectedAsset = string.IsNullOrWhiteSpace(definition.AssetNamePattern)
+                        ? definition.AssetName
+                        : definition.AssetNamePattern;
                     return new PortableAppInstallResult(
                         false,
-                        $"Release asset '{definition.AssetName}' not found in the latest release.");
+                        $"Release asset '{expectedAsset}' not found in the latest release.");
                 }
 
                 // Prepare install directory
@@ -69,7 +73,7 @@ namespace DTToolKit.Services
                 Directory.CreateDirectory(appDirectory);
 
                 string targetPath = Path.Combine(appDirectory, definition.ExecutableName);
-                string tempPath = targetPath + ".download";
+                string tempPath = Path.Combine(appDirectory, asset.Name + ".download");
 
                 try
                 {
@@ -107,12 +111,28 @@ namespace DTToolKit.Services
 
                     progress?.Report(0.9);
 
-                    // Move to final location (overwrite if exists)
-                    if (File.Exists(targetPath))
+                    if (IsArchiveAsset(asset.Name))
                     {
-                        File.Delete(targetPath);
+                        PortableAppInstallResult? extractResult = await ExtractArchiveToAppDirectoryAsync(
+                            tempPath,
+                            asset.Name,
+                            appDirectory,
+                            definition.ExecutableName,
+                            cancellationToken);
+                        if (extractResult != null)
+                        {
+                            return extractResult;
+                        }
                     }
-                    File.Move(tempPath, targetPath);
+                    else
+                    {
+                        // Move to final location (overwrite if exists)
+                        if (File.Exists(targetPath))
+                        {
+                            File.Delete(targetPath);
+                        }
+                        File.Move(tempPath, targetPath);
+                    }
 
                     // Read existing metadata to check if user deleted shortcuts
                     PortableAppMetadata? existingMetadata = await ReadInstallMetadataAsync(definition.AppName, cancellationToken);
@@ -234,6 +254,186 @@ namespace DTToolKit.Services
         }
 
         /// <summary>
+        /// Downloads a machine-wide setup from GitHub releases, verifies SHA256SUMS.txt,
+        /// and runs the installer silently with elevation when required.
+        /// </summary>
+        public async Task<PortableAppInstallResult> InstallGitHubSetupAsync(
+            GitHubSetupDefinition definition,
+            IProgress<double>? progress = null,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(definition);
+
+            string? platformBlockReason = GetGitHubSetupUnavailableReason(definition);
+            if (!string.IsNullOrWhiteSpace(platformBlockReason))
+            {
+                return new PortableAppInstallResult(false, platformBlockReason);
+            }
+
+            string tempDirectory = Path.Combine(Path.GetTempPath(), "DTToolKit", "GitHubSetup", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDirectory);
+
+            try
+            {
+                progress?.Report(0.05);
+                GitHubRelease release = await GetLatestReleaseAsync(
+                    definition.GitHubOwner,
+                    definition.GitHubRepo,
+                    cancellationToken);
+
+                GitHubAsset? setupAsset = release.Assets?.FirstOrDefault(asset =>
+                    !string.IsNullOrWhiteSpace(asset.Name) &&
+                    Regex.IsMatch(asset.Name, definition.AssetNamePattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
+
+                if (setupAsset == null || string.IsNullOrWhiteSpace(setupAsset.BrowserDownloadUrl) || string.IsNullOrWhiteSpace(setupAsset.Name))
+                {
+                    return new PortableAppInstallResult(
+                        false,
+                        $"No release asset matching '{definition.AssetNamePattern}' was found.");
+                }
+
+                GitHubAsset? sumsAsset = release.Assets?.FirstOrDefault(asset =>
+                    asset.Name?.Equals(definition.Sha256SumsAssetName, StringComparison.OrdinalIgnoreCase) == true);
+
+                if (sumsAsset == null || string.IsNullOrWhiteSpace(sumsAsset.BrowserDownloadUrl))
+                {
+                    return new PortableAppInstallResult(
+                        false,
+                        $"Release asset '{definition.Sha256SumsAssetName}' was missing, so the installer was not run.");
+                }
+
+                string setupPath = Path.Combine(tempDirectory, setupAsset.Name);
+                string sumsPath = Path.Combine(tempDirectory, definition.Sha256SumsAssetName);
+
+                progress?.Report(0.1);
+                await DownloadFileAsync(setupAsset.BrowserDownloadUrl, setupPath, progress, cancellationToken);
+
+                long downloadedSize = new FileInfo(setupPath).Length;
+                if (setupAsset.Size > 0 && downloadedSize != setupAsset.Size)
+                {
+                    TryDeleteFile(setupPath);
+                    return new PortableAppInstallResult(
+                        false,
+                        $"Download incomplete: expected {setupAsset.Size} bytes, got {downloadedSize}.");
+                }
+
+                progress?.Report(0.82);
+                await DownloadFileAsync(sumsAsset.BrowserDownloadUrl, sumsPath, progress: null, cancellationToken);
+
+                string? expectedSha256 = await TryReadSha256FromSumsFileAsync(sumsPath, setupAsset.Name, cancellationToken);
+                if (string.IsNullOrWhiteSpace(expectedSha256))
+                {
+                    TryDeleteFile(setupPath);
+                    return new PortableAppInstallResult(
+                        false,
+                        $"No SHA-256 entry for '{setupAsset.Name}' was found in {definition.Sha256SumsAssetName}.");
+                }
+
+                string actualSha256 = await ComputeSha256Async(setupPath, cancellationToken);
+                if (!actualSha256.Equals(expectedSha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    TryDeleteFile(setupPath);
+                    return new PortableAppInstallResult(
+                        false,
+                        $"SHA-256 verification failed. Expected: {expectedSha256}, Got: {actualSha256}");
+                }
+
+                progress?.Report(0.9);
+                int exitCode = await RunElevatedSetupAsync(
+                    setupPath,
+                    definition.SilentArguments,
+                    cancellationToken);
+
+                if (exitCode != 0)
+                {
+                    // 1223 = ERROR_CANCELLED (UAC prompt declined).
+                    string message = unchecked((uint)exitCode) == 1223
+                        ? "Installation was cancelled at the elevation prompt."
+                        : $"Installer exited with code {exitCode}.";
+                    return new PortableAppInstallResult(false, message);
+                }
+
+                progress?.Report(1.0);
+                return new PortableAppInstallResult(
+                    true,
+                    $"Installed {definition.AppName} {release.TagName}",
+                    release.TagName);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (HttpRequestException exception)
+            {
+                App.logger.Error(exception, "[GitHubSetup] Network error installing {AppName}", definition.AppName);
+                string message = exception.StatusCode == System.Net.HttpStatusCode.Forbidden
+                    ? "GitHub rate limit or access was denied. Try again later."
+                    : $"Network error: {exception.Message}";
+                return new PortableAppInstallResult(false, message);
+            }
+            catch (Exception exception)
+            {
+                App.logger.Error(exception, "[GitHubSetup] Failed to install {AppName}", definition.AppName);
+                return new PortableAppInstallResult(false, exception.Message);
+            }
+            finally
+            {
+                try
+                {
+                    if (Directory.Exists(tempDirectory))
+                    {
+                        Directory.Delete(tempDirectory, recursive: true);
+                    }
+                }
+                catch
+                {
+                    // Temp leftovers are fine; avoid failing a successful install over cleanup.
+                }
+            }
+        }
+
+        /// <summary>
+        /// Returns a platform block reason, or null when the GitHub setup app can install here.
+        /// </summary>
+        public static string? GetGitHubSetupUnavailableReason(GitHubSetupDefinition definition)
+        {
+            ArgumentNullException.ThrowIfNull(definition);
+
+            if (definition.RequireX64 &&
+                (!Environment.Is64BitOperatingSystem || !Environment.Is64BitProcess))
+            {
+                return "Requires 64-bit Windows (x64).";
+            }
+
+            if (WindowsVersionService.Build < definition.MinimumWindowsBuild)
+            {
+                return $"Requires Windows 10 build {definition.MinimumWindowsBuild} or newer.";
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Reads the latest GitHub release tag for update comparisons.
+        /// </summary>
+        public async Task<string?> GetLatestReleaseTagAsync(
+            string owner,
+            string repo,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                GitHubRelease release = await GetLatestReleaseAsync(owner, repo, cancellationToken);
+                return release.TagName;
+            }
+            catch (Exception exception)
+            {
+                App.logger.Debug(exception, "[GitHubSetup] Unable to read latest release for {Owner}/{Repo}.", owner, repo);
+                return null;
+            }
+        }
+
+        /// <summary>
         /// Checks if a portable app is installed.
         /// </summary>
         public Task<PortableAppStatus> GetStatusAsync(
@@ -243,7 +443,7 @@ namespace DTToolKit.Services
             ArgumentNullException.ThrowIfNull(definition);
 
             string appDirectory = GetAppDirectory(definition.AppName);
-            string executablePath = Path.Combine(appDirectory, definition.ExecutableName);
+            string executablePath = GetExecutablePath(definition);
 
             if (!File.Exists(executablePath))
             {
@@ -484,7 +684,7 @@ namespace DTToolKit.Services
             ArgumentNullException.ThrowIfNull(definition);
 
             string appDirectory = GetAppDirectory(definition.AppName);
-            string executablePath = Path.Combine(appDirectory, definition.ExecutableName);
+            string executablePath = GetExecutablePath(definition);
 
             if (!File.Exists(executablePath))
             {
@@ -523,15 +723,188 @@ namespace DTToolKit.Services
             return Path.Combine(GetAppDirectory(definition.AppName), definition.ExecutableName);
         }
 
-        private static string GetAppDirectory(string appName)
+        private static GitHubAsset? FindReleaseAsset(GitHubRelease release, PortableAppDefinition definition)
         {
-            string current = Path.Combine(PortableAppsRoot, appName);
-            if (Directory.Exists(current)) return current;
-            // Keep existing portable installations and their shortcuts in place.
-            string existing = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "SynToolkit", "Apps", appName);
-            return Directory.Exists(existing) ? existing : current;
+            if (release.Assets is null)
+            {
+                return null;
+            }
+
+            if (!string.IsNullOrWhiteSpace(definition.AssetNamePattern))
+            {
+                return release.Assets.FirstOrDefault(asset =>
+                    !string.IsNullOrWhiteSpace(asset.Name) &&
+                    Regex.IsMatch(asset.Name, definition.AssetNamePattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
+            }
+
+            return release.Assets.FirstOrDefault(asset =>
+                asset.Name?.Equals(definition.AssetName, StringComparison.OrdinalIgnoreCase) == true);
         }
+
+        private static bool IsArchiveAsset(string assetName)
+        {
+            string extension = Path.GetExtension(assetName);
+            return extension.Equals(".zip", StringComparison.OrdinalIgnoreCase) ||
+                   extension.Equals(".7z", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static async Task<PortableAppInstallResult?> ExtractArchiveToAppDirectoryAsync(
+            string archivePath,
+            string assetName,
+            string appDirectory,
+            string executableName,
+            CancellationToken cancellationToken)
+        {
+            string extractDirectory = Path.Combine(Path.GetTempPath(), "DTToolKit", "PortableExtract", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(extractDirectory);
+
+            try
+            {
+                string extension = Path.GetExtension(assetName);
+                if (extension.Equals(".zip", StringComparison.OrdinalIgnoreCase))
+                {
+                    ZipFile.ExtractToDirectory(archivePath, extractDirectory, overwriteFiles: true);
+                }
+                else
+                {
+                    string? sevenZipPath = FindSevenZipExecutable();
+                    if (sevenZipPath is null)
+                    {
+                        return new PortableAppInstallResult(
+                            false,
+                            "7-Zip is required to extract this download. Install 7-Zip from the catalog and try again.");
+                    }
+
+                    int exitCode = await RunProcessAsync(
+                        sevenZipPath,
+                        $"x -y -o\"{extractDirectory}\" \"{archivePath}\"",
+                        cancellationToken);
+                    if (exitCode != 0)
+                    {
+                        return new PortableAppInstallResult(false, $"7-Zip extraction failed with exit code {exitCode}.");
+                    }
+                }
+
+                string? extractedExecutable = FindExtractedExecutable(extractDirectory, executableName);
+                if (extractedExecutable is null)
+                {
+                    return new PortableAppInstallResult(
+                        false,
+                        $"The archive did not contain {executableName}.");
+                }
+
+                // Keep configs and companion files next to the executable.
+                string sourceRoot = Path.GetDirectoryName(extractedExecutable) == extractDirectory
+                    ? extractDirectory
+                    : FindArchiveContentRoot(extractDirectory, extractedExecutable);
+
+                CopyDirectory(sourceRoot, appDirectory);
+                return null;
+            }
+            finally
+            {
+                TryDeleteDirectory(extractDirectory);
+            }
+        }
+
+        private static string FindArchiveContentRoot(string extractDirectory, string executablePath)
+        {
+            string? current = Path.GetDirectoryName(executablePath);
+            while (!string.IsNullOrWhiteSpace(current) &&
+                   !current.Equals(extractDirectory, StringComparison.OrdinalIgnoreCase))
+            {
+                string? parent = Path.GetDirectoryName(current);
+                if (parent is null || parent.Equals(extractDirectory, StringComparison.OrdinalIgnoreCase))
+                {
+                    return current;
+                }
+
+                current = parent;
+            }
+
+            return extractDirectory;
+        }
+
+        private static string? FindExtractedExecutable(string extractDirectory, string executableName)
+        {
+            string directPath = Path.Combine(extractDirectory, executableName);
+            if (File.Exists(directPath))
+            {
+                return directPath;
+            }
+
+            return Directory.EnumerateFiles(extractDirectory, executableName, SearchOption.AllDirectories)
+                .FirstOrDefault();
+        }
+
+        private static string? FindSevenZipExecutable()
+        {
+            string[] candidates =
+            [
+                Path.Combine(AppContext.BaseDirectory, "assets", "7-Zip", "7z.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "7-Zip", "7z.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "7-Zip", "7z.exe")
+            ];
+
+            return candidates.FirstOrDefault(File.Exists);
+        }
+
+        private static async Task<int> RunProcessAsync(
+            string fileName,
+            string arguments,
+            CancellationToken cancellationToken)
+        {
+            ProcessStartInfo startInfo = new()
+            {
+                FileName = fileName,
+                Arguments = arguments,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+
+            using Process process = Process.Start(startInfo)
+                ?? throw new InvalidOperationException($"{Path.GetFileName(fileName)} could not be started.");
+            await process.WaitForExitAsync(cancellationToken);
+            return process.ExitCode;
+        }
+
+        private static void CopyDirectory(string sourceDirectory, string destinationDirectory)
+        {
+            Directory.CreateDirectory(destinationDirectory);
+            foreach (string directory in Directory.EnumerateDirectories(sourceDirectory, "*", SearchOption.AllDirectories))
+            {
+                string relative = Path.GetRelativePath(sourceDirectory, directory);
+                Directory.CreateDirectory(Path.Combine(destinationDirectory, relative));
+            }
+
+            foreach (string file in Directory.EnumerateFiles(sourceDirectory, "*", SearchOption.AllDirectories))
+            {
+                string relative = Path.GetRelativePath(sourceDirectory, file);
+                string destination = Path.Combine(destinationDirectory, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                File.Copy(file, destination, overwrite: true);
+            }
+        }
+
+        private static void TryDeleteDirectory(string path)
+        {
+            try
+            {
+                if (Directory.Exists(path))
+                {
+                    Directory.Delete(path, recursive: true);
+                }
+            }
+            catch
+            {
+                // Best-effort cleanup of the extraction scratch folder.
+            }
+        }
+
+        private static string GetAppDirectory(string appName) =>
+            Path.Combine(PortableAppsRoot, appName);
 
         private static string GetStartMenuShortcutPath(string appName) =>
             Path.Combine(
@@ -779,6 +1152,83 @@ namespace DTToolKit.Services
             return Convert.ToHexString(hash).ToLowerInvariant();
         }
 
+        private static async Task<string?> TryReadSha256FromSumsFileAsync(
+            string sumsPath,
+            string assetName,
+            CancellationToken cancellationToken)
+        {
+            string[] lines = await File.ReadAllLinesAsync(sumsPath, cancellationToken);
+            foreach (string line in lines)
+            {
+                if (string.IsNullOrWhiteSpace(line) || line.TrimStart().StartsWith('#'))
+                {
+                    continue;
+                }
+
+                // Formats: "<hash>  <file>" or "<hash> *<file>"
+                Match match = Regex.Match(
+                    line.Trim(),
+                    @"^(?<hash>[A-Fa-f0-9]{64})\s+\*?(?<name>.+)$",
+                    RegexOptions.CultureInvariant);
+                if (!match.Success)
+                {
+                    continue;
+                }
+
+                string name = match.Groups["name"].Value.Trim().Trim('"');
+                if (name.Equals(assetName, StringComparison.OrdinalIgnoreCase) ||
+                    Path.GetFileName(name).Equals(assetName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return match.Groups["hash"].Value.ToLowerInvariant();
+                }
+            }
+
+            return null;
+        }
+
+        private static async Task<int> RunElevatedSetupAsync(
+            string setupPath,
+            string silentArguments,
+            CancellationToken cancellationToken)
+        {
+            ProcessStartInfo startInfo = new()
+            {
+                FileName = setupPath,
+                Arguments = silentArguments,
+                UseShellExecute = true,
+                Verb = "runas",
+                WindowStyle = ProcessWindowStyle.Hidden
+            };
+
+            try
+            {
+                using Process process = Process.Start(startInfo)
+                    ?? throw new InvalidOperationException("The installer process could not be started.");
+                await process.WaitForExitAsync(cancellationToken);
+                return process.ExitCode;
+            }
+            catch (System.ComponentModel.Win32Exception exception) when (exception.NativeErrorCode == 1223)
+            {
+                // User cancelled the UAC prompt.
+                return 1223;
+            }
+        }
+
+        private static void TryDeleteFile(string path)
+        {
+            try
+            {
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+            catch
+            {
+                // Best-effort cleanup after a failed verification.
+            }
+        }
+
         private static async Task SaveInstallMetadataAsync(
             string appName,
             string version,
@@ -810,7 +1260,7 @@ namespace DTToolKit.Services
         private static HttpClient CreateGitHubClient()
         {
             HttpClient client = new();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("DTToolKit/1.8");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("DTToolKit/1.9");
             client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
             return client;
         }
@@ -866,7 +1316,21 @@ namespace DTToolKit.Services
         string ExecutableName,
         string? ExpectedSha256 = null,
         bool RequiresElevation = false,
-        bool CreateDesktopShortcut = true);
+        bool CreateDesktopShortcut = true,
+        string? AssetNamePattern = null);
+
+    /// <summary>
+    /// Definition for a machine-wide setup downloaded from GitHub releases.
+    /// </summary>
+    public sealed record GitHubSetupDefinition(
+        string AppName,
+        string GitHubOwner,
+        string GitHubRepo,
+        string AssetNamePattern,
+        string SilentArguments = "/S",
+        string Sha256SumsAssetName = "SHA256SUMS.txt",
+        int MinimumWindowsBuild = 19045,
+        bool RequireX64 = true);
 
     /// <summary>
     /// Result of a portable app install/uninstall operation.

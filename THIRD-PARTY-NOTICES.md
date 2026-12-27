@@ -2,7 +2,7 @@
 
 ## Roomy
 
-SynToolkit's Drives Cleaner feature includes portions adapted from Roomy:
+DTToolKit's Drives Cleaner feature includes portions adapted from Roomy:
 
 - Project: https://github.com/krezio/roomy
 - Copyright (c) 2026 krezio

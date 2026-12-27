@@ -7,7 +7,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     /// <summary>
     /// DTOS sets bcdedit disabledynamictick yes.
-    /// Toggle on = dynamic tick enabled (Windows default); off = disabled (DTOS).
+    /// Toggle on = dynamic tick enabled (Windows default); off = disabled (SOS).
     /// </summary>
     internal class DynamicTickConfigurationService : IConfigurationService
     {

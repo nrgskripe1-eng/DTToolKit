@@ -9,8 +9,8 @@ using System.Text.Json;
 namespace DTToolKit.Services
 {
     /// <summary>
-    /// Pure validation rules for importing profiles from the legacy Kwanteks
-    /// Syntoolkit 1.5.0 installation. This class never reads the registry,
+    /// Pure validation rules for importing profiles from the legacy Dynamic Tweaks
+    /// DTToolKit 1.5.0 installation. This class never reads the registry,
     /// touches the file system, or applies a profile.
     /// </summary>
     public static class LegacyProfileMigrationPolicy
@@ -39,8 +39,8 @@ namespace DTToolKit.Services
             string? publisher,
             string? displayVersion)
         {
-            return string.Equals(displayName?.Trim(), "Syntoolkit", StringComparison.OrdinalIgnoreCase)
-                && string.Equals(publisher?.Trim(), "Kwanteks", StringComparison.OrdinalIgnoreCase)
+            return string.Equals(displayName?.Trim(), "DTToolKit", StringComparison.OrdinalIgnoreCase)
+                && string.Equals(publisher?.Trim(), "Dynamic Tweaks", StringComparison.OrdinalIgnoreCase)
                 && string.Equals(displayVersion?.Trim(), "1.5.0", StringComparison.OrdinalIgnoreCase);
         }
 

@@ -1,12 +1,12 @@
 #nullable enable
 
-using DTToolKit.Services.DtosUpdate;
+using DTToolKit.Services.DTOSUpdate;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 
-internal static class DtosUpdateTests
+internal static class DTOSUpdateTests
 {
     public static void RunAll()
     {
@@ -25,7 +25,7 @@ internal static class DtosUpdateTests
         RunStep(nameof(TestThrottleAndManualBypass), () => TestThrottleAndManualBypass().GetAwaiter().GetResult());
         RunStep(nameof(TestManualCheckAfterSkipAndToggleOff), () => TestManualCheckAfterSkipAndToggleOff().GetAwaiter().GetResult());
         RunStep(nameof(TestRequiredHeaders), () => TestRequiredHeaders().GetAwaiter().GetResult());
-        Console.WriteLine("DtosUpdateTests: all passed.");
+        Console.WriteLine("DTOSUpdateTests: all passed.");
     }
 
     private static void RunStep(string name, Action action)
@@ -42,141 +42,141 @@ internal static class DtosUpdateTests
 
     private static void TestVersionComparison()
     {
-        AssertEqual(0, DtosSemVer.CompareVersions("v1.4.0", "1.4.0"));
-        AssertTrue(DtosSemVer.CompareVersions("1.10.0", "1.9.0") > 0);
-        AssertTrue(DtosSemVer.CompareVersions("v1.10", "v1.9") > 0);
-        AssertEqual(0, DtosSemVer.CompareVersions("1.4", "1.4.0"));
-        AssertEqual(0, DtosSemVer.CompareVersions("1.7.0.0", "v1.7.0"));
-        AssertTrue(DtosSemVer.CompareVersions("1.4.0-beta.1", "1.4.0") < 0);
-        AssertTrue(DtosSemVer.CompareVersions("1.5.0", "1.4.9") > 0);
-        AssertNull(DtosSemVer.CompareVersions("not-a-version", "1.0.0"));
-        AssertNull(DtosSemVer.CompareVersions("1.0.0", "??"));
-        AssertFalse(DtosSemVer.IsNewer("1.4.0", "1.4.0"));
-        AssertTrue(DtosSemVer.IsNewer("1.5.0", "1.4.0"));
+        AssertEqual(0, DTOSSemVer.CompareVersions("v1.4.0", "1.4.0"));
+        AssertTrue(DTOSSemVer.CompareVersions("1.10.0", "1.9.0") > 0);
+        AssertTrue(DTOSSemVer.CompareVersions("v1.10", "v1.9") > 0);
+        AssertEqual(0, DTOSSemVer.CompareVersions("1.4", "1.4.0"));
+        AssertEqual(0, DTOSSemVer.CompareVersions("1.7.0.0", "v1.7.0"));
+        AssertTrue(DTOSSemVer.CompareVersions("1.4.0-beta.1", "1.4.0") < 0);
+        AssertTrue(DTOSSemVer.CompareVersions("1.5.0", "1.4.9") > 0);
+        AssertNull(DTOSSemVer.CompareVersions("not-a-version", "1.0.0"));
+        AssertNull(DTOSSemVer.CompareVersions("1.0.0", "??"));
+        AssertFalse(DTOSSemVer.IsNewer("1.4.0", "1.4.0"));
+        AssertTrue(DTOSSemVer.IsNewer("1.5.0", "1.4.0"));
     }
 
     private static void TestGetUpdateStatus()
     {
         AssertEqual(
-            DtosUpdateAvailability.UpdateAvailable,
-            DtosUpdateDecision.GetUpdateStatus("1.5.0", Release("1.6.0")));
+            DTOSUpdateAvailability.UpdateAvailable,
+            DTOSUpdateDecision.GetUpdateStatus("1.5.0", Release("1.6.0")));
         AssertEqual(
-            DtosUpdateAvailability.UpToDate,
-            DtosUpdateDecision.GetUpdateStatus("1.6.0", Release("1.6.0")));
+            DTOSUpdateAvailability.UpToDate,
+            DTOSUpdateDecision.GetUpdateStatus("1.6.0", Release("1.6.0")));
         AssertEqual(
-            DtosUpdateAvailability.UpToDate,
-            DtosUpdateDecision.GetUpdateStatus("1.7.0", Release("1.6.0")));
+            DTOSUpdateAvailability.UpToDate,
+            DTOSUpdateDecision.GetUpdateStatus("1.7.0", Release("1.6.0")));
         AssertEqual(
-            DtosUpdateAvailability.Unknown,
-            DtosUpdateDecision.GetUpdateStatus(null, Release("1.6.0")));
+            DTOSUpdateAvailability.Unknown,
+            DTOSUpdateDecision.GetUpdateStatus(null, Release("1.6.0")));
         AssertEqual(
-            DtosUpdateAvailability.Unknown,
-            DtosUpdateDecision.GetUpdateStatus("1.5.0", null));
+            DTOSUpdateAvailability.Unknown,
+            DTOSUpdateDecision.GetUpdateStatus("1.5.0", null));
         AssertEqual(
-            DtosUpdateAvailability.Unknown,
-            DtosUpdateDecision.GetUpdateStatus("1.5.0", Release("not-a-version")));
+            DTOSUpdateAvailability.Unknown,
+            DTOSUpdateDecision.GetUpdateStatus("1.5.0", Release("not-a-version")));
     }
 
     private static void TestNotifyDecision()
     {
         DateTimeOffset now = DateTimeOffset.Parse("2026-10-10T12:00:00Z");
-        DtosCachedRelease latest = Release("1.7.0");
-        DtosUpdateSettingsDocument settings = new();
+        DTOSCachedRelease latest = Release("1.7.0");
+        DTOSUpdateSettingsDocument settings = new();
 
         AssertEqual(
-            DtosUpdateNotifyReason.Notify,
-            DtosUpdateDecision.ShouldNotify("1.6.0", latest, settings, now, true));
+            DTOSUpdateNotifyReason.Notify,
+            DTOSUpdateDecision.ShouldNotify("1.6.0", latest, settings, now, true));
         AssertEqual(
-            DtosUpdateNotifyReason.NotNewer,
-            DtosUpdateDecision.ShouldNotify("1.7.0", latest, settings, now, true));
+            DTOSUpdateNotifyReason.NotNewer,
+            DTOSUpdateDecision.ShouldNotify("1.7.0", latest, settings, now, true));
         AssertEqual(
-            DtosUpdateNotifyReason.NotNewer,
-            DtosUpdateDecision.ShouldNotify("1.8.0", latest, settings, now, true));
+            DTOSUpdateNotifyReason.NotNewer,
+            DTOSUpdateDecision.ShouldNotify("1.8.0", latest, settings, now, true));
         AssertEqual(
-            DtosUpdateNotifyReason.InstalledUnknown,
-            DtosUpdateDecision.ShouldNotify(null, latest, settings, now, true));
+            DTOSUpdateNotifyReason.InstalledUnknown,
+            DTOSUpdateDecision.ShouldNotify(null, latest, settings, now, true));
         // Draft/prerelease are filtered before decision; null latest => LatestUnknown.
         AssertEqual(
-            DtosUpdateNotifyReason.LatestUnknown,
-            DtosUpdateDecision.ShouldNotify("1.6.0", null, settings, now, true));
+            DTOSUpdateNotifyReason.LatestUnknown,
+            DTOSUpdateDecision.ShouldNotify("1.6.0", null, settings, now, true));
 
         settings.SkippedVersion = "1.7.0";
         AssertEqual(
-            DtosUpdateNotifyReason.SkippedVersion,
-            DtosUpdateDecision.ShouldNotify("1.6.0", latest, settings, now, true));
+            DTOSUpdateNotifyReason.SkippedVersion,
+            DTOSUpdateDecision.ShouldNotify("1.6.0", latest, settings, now, true));
 
         settings.SkippedVersion = "1.7.0";
-        DtosCachedRelease newer = Release("1.8.0");
+        DTOSCachedRelease newer = Release("1.8.0");
         AssertEqual(
-            DtosUpdateNotifyReason.Notify,
-            DtosUpdateDecision.ShouldNotify("1.6.0", newer, settings, now, true));
+            DTOSUpdateNotifyReason.Notify,
+            DTOSUpdateDecision.ShouldNotify("1.6.0", newer, settings, now, true));
 
-        settings = new DtosUpdateSettingsDocument
+        settings = new DTOSUpdateSettingsDocument
         {
             SnoozedVersion = "1.7.0",
             SnoozeUntilUtc = now.AddDays(1)
         };
         AssertEqual(
-            DtosUpdateNotifyReason.Snoozed,
-            DtosUpdateDecision.ShouldNotify("1.6.0", latest, settings, now, true));
+            DTOSUpdateNotifyReason.Snoozed,
+            DTOSUpdateDecision.ShouldNotify("1.6.0", latest, settings, now, true));
 
         settings.SnoozeUntilUtc = now.AddMinutes(-1);
         AssertEqual(
-            DtosUpdateNotifyReason.Notify,
-            DtosUpdateDecision.ShouldNotify("1.6.0", latest, settings, now, true));
+            DTOSUpdateNotifyReason.Notify,
+            DTOSUpdateDecision.ShouldNotify("1.6.0", latest, settings, now, true));
 
         AssertEqual(
-            DtosUpdateNotifyReason.Disabled,
-            DtosUpdateDecision.ShouldNotify("1.6.0", latest, settings, now, false));
+            DTOSUpdateNotifyReason.Disabled,
+            DTOSUpdateDecision.ShouldNotify("1.6.0", latest, settings, now, false));
 
-        AssertTrue(DtosUpdateDecision.IsWithinCheckInterval(now.AddHours(-1), now));
-        AssertFalse(DtosUpdateDecision.IsWithinCheckInterval(now.AddHours(-25), now));
+        AssertTrue(DTOSUpdateDecision.IsWithinCheckInterval(now.AddHours(-1), now));
+        AssertFalse(DTOSUpdateDecision.IsWithinCheckInterval(now.AddHours(-25), now));
     }
 
     private static void TestDismissDoesNotChangeAvailability()
     {
         DateTimeOffset now = DateTimeOffset.Parse("2026-10-10T12:00:00Z");
-        DtosCachedRelease latest = Release("1.6.0");
-        DtosUpdateSettingsDocument settings = new();
+        DTOSCachedRelease latest = Release("1.6.0");
+        DTOSUpdateSettingsDocument settings = new();
 
         AssertEqual(
-            DtosUpdateAvailability.UpdateAvailable,
-            DtosUpdateDecision.GetUpdateStatus("1.5.0", latest));
+            DTOSUpdateAvailability.UpdateAvailable,
+            DTOSUpdateDecision.GetUpdateStatus("1.5.0", latest));
 
         // Session dismissed (X)
-        AssertFalse(DtosUpdateDecision.ShouldShowNotice("1.5.0", latest, settings, now, true, notifiedThisSession: true));
+        AssertFalse(DTOSUpdateDecision.ShouldShowNotice("1.5.0", latest, settings, now, true, notifiedThisSession: true));
         AssertEqual(
-            DtosUpdateAvailability.UpdateAvailable,
-            DtosUpdateDecision.GetUpdateStatus("1.5.0", latest));
+            DTOSUpdateAvailability.UpdateAvailable,
+            DTOSUpdateDecision.GetUpdateStatus("1.5.0", latest));
 
         // Remind me later
-        settings = new DtosUpdateSettingsDocument
+        settings = new DTOSUpdateSettingsDocument
         {
             SnoozedVersion = "1.6.0",
             SnoozeUntilUtc = now.AddDays(3)
         };
-        AssertFalse(DtosUpdateDecision.ShouldShowNotice("1.5.0", latest, settings, now, true, false));
+        AssertFalse(DTOSUpdateDecision.ShouldShowNotice("1.5.0", latest, settings, now, true, false));
         AssertEqual(
-            DtosUpdateAvailability.UpdateAvailable,
-            DtosUpdateDecision.GetUpdateStatus("1.5.0", latest));
+            DTOSUpdateAvailability.UpdateAvailable,
+            DTOSUpdateDecision.GetUpdateStatus("1.5.0", latest));
 
         // Skip this version
-        settings = new DtosUpdateSettingsDocument { SkippedVersion = "1.6.0" };
-        AssertFalse(DtosUpdateDecision.ShouldShowNotice("1.5.0", latest, settings, now, true, false));
+        settings = new DTOSUpdateSettingsDocument { SkippedVersion = "1.6.0" };
+        AssertFalse(DTOSUpdateDecision.ShouldShowNotice("1.5.0", latest, settings, now, true, false));
         AssertEqual(
-            DtosUpdateAvailability.UpdateAvailable,
-            DtosUpdateDecision.GetUpdateStatus("1.5.0", latest));
+            DTOSUpdateAvailability.UpdateAvailable,
+            DTOSUpdateDecision.GetUpdateStatus("1.5.0", latest));
 
-        string row = DtosUpdateDecision.FormatSettingsStatusText(
-            DtosUpdateAvailability.UpdateAvailable,
+        string row = DTOSUpdateDecision.FormatSettingsStatusText(
+            DTOSUpdateAvailability.UpdateAvailable,
             "1.5.0",
             latest,
             isSkipped: true,
             key => key switch
             {
-                "DtosUpdate_AvailableStatus" => "DTOS {0} is available. You're on {1}.",
-                "DtosUpdate_SkippedMarker" => "(skipped)",
-                "DtosUpdate_UpToDate" => "You're up to date",
+                "DTOSUpdate_AvailableStatus" => "DTOS {0} is available. You're on {1}.",
+                "DTOSUpdate_SkippedMarker" => "(skipped)",
+                "DTOSUpdate_UpToDate" => "You're up to date",
                 _ => key
             });
         AssertTrue(row.Contains("1.6.0", StringComparison.Ordinal));
@@ -189,29 +189,29 @@ internal static class DtosUpdateTests
     {
         string Get(string key) => key switch
         {
-            "DtosUpdate_AvailableStatus" => "DTOS {0} is available. You're on {1}.",
-            "DtosUpdate_SkippedMarker" => "(skipped)",
-            "DtosUpdate_UpToDate" => "You're up to date",
-            "DtosUpdate_CouldNotCheck" => "Couldn't check right now",
-            "DtosUpdate_VersionUnknown" => "Couldn't determine your DTOS version",
+            "DTOSUpdate_AvailableStatus" => "DTOS {0} is available. You're on {1}.",
+            "DTOSUpdate_SkippedMarker" => "(skipped)",
+            "DTOSUpdate_UpToDate" => "You're up to date",
+            "DTOSUpdate_CouldNotCheck" => "Couldn't check right now",
+            "DTOSUpdate_VersionUnknown" => "Couldn't determine your DTOS version",
             _ => key
         };
 
         AssertEqual(
             "You're up to date",
-            DtosUpdateDecision.FormatSettingsStatusText(
-                DtosUpdateAvailability.UpToDate, "1.6.0", Release("1.6.0"), false, Get));
+            DTOSUpdateDecision.FormatSettingsStatusText(
+                DTOSUpdateAvailability.UpToDate, "1.6.0", Release("1.6.0"), false, Get));
         AssertEqual(
             "Couldn't check right now",
-            DtosUpdateDecision.FormatSettingsStatusText(
-                DtosUpdateAvailability.CheckFailed, "1.5.0", null, false, Get));
+            DTOSUpdateDecision.FormatSettingsStatusText(
+                DTOSUpdateAvailability.CheckFailed, "1.5.0", null, false, Get));
         AssertEqual(
             "Couldn't determine your DTOS version",
-            DtosUpdateDecision.FormatSettingsStatusText(
-                DtosUpdateAvailability.Unknown, null, null, false, Get));
+            DTOSUpdateDecision.FormatSettingsStatusText(
+                DTOSUpdateAvailability.Unknown, null, null, false, Get));
 
-        string available = DtosUpdateDecision.FormatSettingsStatusText(
-            DtosUpdateAvailability.UpdateAvailable, "1.5.0", Release("1.6.0"), false, Get);
+        string available = DTOSUpdateDecision.FormatSettingsStatusText(
+            DTOSUpdateAvailability.UpdateAvailable, "1.5.0", Release("1.6.0"), false, Get);
         AssertTrue(available.StartsWith("DTOS 1.6.0 is available", StringComparison.Ordinal));
         AssertFalse(available.Contains("You're up to date", StringComparison.Ordinal));
     }
@@ -220,19 +220,19 @@ internal static class DtosUpdateTests
     {
         string path = Path.Combine(Path.GetTempPath(), "DTToolKit-tests", Guid.NewGuid().ToString("N") + ".json");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        DtosUpdateSettingsStore store = new(path);
-        DtosCachedRelease release = Release("1.6.0");
+        DTOSUpdateSettingsStore store = new(path);
+        DTOSCachedRelease release = Release("1.6.0");
         store.MarkSuccessfulCheck(DateTimeOffset.UtcNow, "\"etag\"", release);
         store.IsEnabled = true;
 
         store.SnoozeVersion("1.6.0", DateTimeOffset.UtcNow.AddDays(3));
-        DtosUpdateSettingsDocument afterSnooze = store.Snapshot();
+        DTOSUpdateSettingsDocument afterSnooze = store.Snapshot();
         AssertTrue(afterSnooze.Enabled);
         AssertEqual("1.6.0", afterSnooze.CachedRelease?.Version);
         AssertEqual("\"etag\"", afterSnooze.ETag);
 
         store.SkipVersion("1.6.0");
-        DtosUpdateSettingsDocument afterSkip = store.Snapshot();
+        DTOSUpdateSettingsDocument afterSkip = store.Snapshot();
         AssertTrue(afterSkip.Enabled);
         AssertEqual("1.6.0", afterSkip.CachedRelease?.Version);
         AssertEqual("\"etag\"", afterSkip.ETag);
@@ -243,15 +243,15 @@ internal static class DtosUpdateTests
     {
         Dictionary<string, string> strings = new(StringComparer.Ordinal)
         {
-            ["DtosUpdate_Title"] = "DTOS update available",
-            ["DtosUpdate_Body"] = "DTOS {0} is out. You're on {1}.",
-            ["DtosUpdate_Published"] = "Published {0}",
-            ["DtosUpdate_ViewRelease"] = "View release",
-            ["DtosUpdate_RemindLater"] = "Remind me later",
-            ["DtosUpdate_SkipVersion"] = "Skip this version"
+            ["DTOSUpdate_Title"] = "DTOS update available",
+            ["DTOSUpdate_Body"] = "DTOS {0} is out. You're on {1}.",
+            ["DTOSUpdate_Published"] = "Published {0}",
+            ["DTOSUpdate_ViewRelease"] = "View release",
+            ["DTOSUpdate_RemindLater"] = "Remind me later",
+            ["DTOSUpdate_SkipVersion"] = "Skip this version"
         };
 
-        DtosUpdateNoticeModel notice = DtosUpdateNotice.Create(
+        DTOSUpdateNoticeModel notice = DTOSUpdateNotice.Create(
             "1.6",
             "1.5",
             DateTimeOffset.Parse("2026-09-01T00:54:56Z"),
@@ -267,7 +267,7 @@ internal static class DtosUpdateTests
         AssertEqual("Remind me later", notice.RemindLaterLabel);
         AssertEqual("Skip this version", notice.SkipVersionLabel);
 
-        DtosUpdateNoticeModel noDate = DtosUpdateNotice.Create(
+        DTOSUpdateNoticeModel noDate = DTOSUpdateNotice.Create(
             "1.6",
             "1.5",
             publishedAtUtc: null,
@@ -276,10 +276,10 @@ internal static class DtosUpdateTests
         AssertFalse(noDate.HasPublishedLine);
 
         // Long markdown body must not appear in the notice model at all.
-        DtosCachedRelease? parsed = DtosUpdateChecker.TryParseRelease(
+        DTOSCachedRelease? parsed = DTOSUpdateChecker.TryParseRelease(
             SampleReleaseJson("1.6", name: "DTOS v0.6", body: "# Notes\n\n" + new string('x', 500)));
         AssertTrue(parsed is not null);
-        DtosUpdateNoticeModel fromParsed = DtosUpdateNotice.Create(
+        DTOSUpdateNoticeModel fromParsed = DTOSUpdateNotice.Create(
             parsed!.Version,
             "1.5",
             parsed.PublishedAtUtc,
@@ -293,11 +293,11 @@ internal static class DtosUpdateTests
 
     private static void TestParseUsesTagNotName()
     {
-        DtosCachedRelease? release = DtosUpdateChecker.TryParseRelease(
+        DTOSCachedRelease? release = DTOSUpdateChecker.TryParseRelease(
             SampleReleaseJson("1.6", name: "DTOS v0.6"));
         AssertTrue(release is not null);
         AssertEqual("1.6", release!.Version);
-        AssertEqual(DtosUpdateConstants.ReleasesPageUrl, release.HtmlUrl);
+        AssertEqual(DTOSUpdateConstants.ReleasesPageUrl, release.HtmlUrl);
         AssertFalse(release.HtmlUrl.Contains("/tag/", StringComparison.OrdinalIgnoreCase));
     }
 
@@ -312,7 +312,7 @@ internal static class DtosUpdateTests
               "Enabled": true,
               "CachedRelease": {
                 "Version": "1.6",
-                "HtmlUrl": "https://github.com/Unconfigured/DTOS/releases/tag/1.6",
+                "HtmlUrl": "https://github.com/DTToolKit-Tweaks/DTOS/releases/tag/1.6",
                 "PublishedAtUtc": "2026-09-02T00:54:56Z",
                 "NotesExcerpt": "should not appear",
                 "Title": "DTOS v0.6"
@@ -320,8 +320,8 @@ internal static class DtosUpdateTests
             }
             """);
 
-        DtosUpdateSettingsStore store = new(path);
-        DtosCachedRelease? cached = store.Snapshot().CachedRelease;
+        DTOSUpdateSettingsStore store = new(path);
+        DTOSCachedRelease? cached = store.Snapshot().CachedRelease;
         AssertTrue(cached is not null);
         AssertEqual("1.6", cached!.Version);
 
@@ -335,23 +335,23 @@ internal static class DtosUpdateTests
 
     private static void TestReleaseUrlValidation()
     {
-        string fixedUrl = DtosUpdateConstants.ReleasesPageUrl;
+        string fixedUrl = DTOSUpdateConstants.ReleasesPageUrl;
         AssertFalse(fixedUrl.Contains("/tag/", StringComparison.OrdinalIgnoreCase));
         AssertFalse(fixedUrl.Contains("/latest", StringComparison.OrdinalIgnoreCase));
 
         // Always returns the fixed list page — never a tag-pinned API url.
-        AssertEqual(fixedUrl, DtosReleaseUrl.ResolveSafeOpenUrl(
-            "https://github.com/Unconfigured/DTOS/releases/tag/1.7.0"));
-        AssertEqual(fixedUrl, DtosReleaseUrl.ResolveSafeOpenUrl(
-            "http://github.com/Unconfigured/DTOS/releases/tag/1"));
-        AssertEqual(fixedUrl, DtosReleaseUrl.ResolveSafeOpenUrl(
-            "https://evil.com/Unconfigured/DTOS/releases/tag/1"));
-        AssertEqual(fixedUrl, DtosReleaseUrl.ResolveSafeOpenUrl(
+        AssertEqual(fixedUrl, DTOSReleaseUrl.ResolveSafeOpenUrl(
+            "https://github.com/DTToolKit-Tweaks/DTOS/releases/tag/1.7.0"));
+        AssertEqual(fixedUrl, DTOSReleaseUrl.ResolveSafeOpenUrl(
+            "http://github.com/DTToolKit-Tweaks/DTOS/releases/tag/1"));
+        AssertEqual(fixedUrl, DTOSReleaseUrl.ResolveSafeOpenUrl(
+            "https://evil.com/DTToolKit-Tweaks/DTOS/releases/tag/1"));
+        AssertEqual(fixedUrl, DTOSReleaseUrl.ResolveSafeOpenUrl(
             "https://github.com/other/repo/releases/tag/1"));
-        AssertEqual(fixedUrl, DtosReleaseUrl.ResolveSafeOpenUrl("not a url"));
-        AssertEqual(fixedUrl, DtosReleaseUrl.ResolveSafeOpenUrl(null));
+        AssertEqual(fixedUrl, DTOSReleaseUrl.ResolveSafeOpenUrl("not a url"));
+        AssertEqual(fixedUrl, DTOSReleaseUrl.ResolveSafeOpenUrl(null));
 
-        AssertTrue(DtosReleaseUrl.TryValidateReleaseUrl(fixedUrl, out string? valid));
+        AssertTrue(DTOSReleaseUrl.TryValidateReleaseUrl(fixedUrl, out string? valid));
         AssertEqual(fixedUrl, valid);
     }
 
@@ -360,7 +360,7 @@ internal static class DtosUpdateTests
         string path = Path.Combine(Path.GetTempPath(), "DTToolKit-tests", Guid.NewGuid().ToString("N") + ".json");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, "{ not json");
-        DtosUpdateSettingsStore store = new(path);
+        DTOSUpdateSettingsStore store = new(path);
         AssertTrue(store.IsEnabled);
         AssertNull(store.Snapshot().CachedRelease);
         File.Delete(path);
@@ -374,9 +374,9 @@ internal static class DtosUpdateTests
         // 200 OK
         {
             RecordingHandler handler = new(_ => JsonResponse(200, SampleReleaseJson("1.7.0"), "etag-1"));
-            DtosUpdateChecker checker = CreateChecker(settings.Store, handler, now, () => "1.6.0");
-            DtosUpdateCheckResult result = await checker.CheckAsync(forceRefresh: true);
-            AssertEqual(DtosUpdateCheckOutcome.UpdateAvailable, result.Outcome);
+            DTOSUpdateChecker checker = CreateChecker(settings.Store, handler, now, () => "1.6.0");
+            DTOSUpdateCheckResult result = await checker.CheckAsync(forceRefresh: true);
+            AssertEqual(DTOSUpdateCheckOutcome.UpdateAvailable, result.Outcome);
             AssertTrue(result.ShouldNotify);
             AssertEqual("1.7.0", result.Latest?.Version);
             AssertTrue(settings.Store.Snapshot().ETag?.Contains("etag-1", StringComparison.Ordinal) == true);
@@ -390,9 +390,9 @@ internal static class DtosUpdateTests
                 AssertTrue(values is not null && values.First().Contains("etag-1", StringComparison.Ordinal));
                 return new HttpResponseMessage(HttpStatusCode.NotModified);
             });
-            DtosUpdateChecker checker = CreateChecker(settings.Store, handler, now.AddHours(25), () => "1.6.0");
-            DtosUpdateCheckResult result = await checker.CheckAsync(forceRefresh: true);
-            AssertEqual(DtosUpdateCheckOutcome.UpdateAvailable, result.Outcome);
+            DTOSUpdateChecker checker = CreateChecker(settings.Store, handler, now.AddHours(25), () => "1.6.0");
+            DTOSUpdateCheckResult result = await checker.CheckAsync(forceRefresh: true);
+            AssertEqual(DTOSUpdateCheckOutcome.UpdateAvailable, result.Outcome);
             AssertEqual("1.7.0", result.Latest?.Version);
         }
 
@@ -400,9 +400,9 @@ internal static class DtosUpdateTests
         {
             await using TempSettings empty = new();
             RecordingHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
-            DtosUpdateChecker checker = CreateChecker(empty.Store, handler, now, () => "1.6.0");
-            DtosUpdateCheckResult result = await checker.CheckAsync(forceRefresh: true);
-            AssertEqual(DtosUpdateCheckOutcome.NoReleases, result.Outcome);
+            DTOSUpdateChecker checker = CreateChecker(empty.Store, handler, now, () => "1.6.0");
+            DTOSUpdateCheckResult result = await checker.CheckAsync(forceRefresh: true);
+            AssertEqual(DTOSUpdateCheckOutcome.NoReleases, result.Outcome);
             AssertFalse(result.ShouldNotify);
         }
 
@@ -415,22 +415,22 @@ internal static class DtosUpdateTests
                 response.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromHours(2));
                 return response;
             });
-            DtosUpdateChecker checker = CreateChecker(limited.Store, handler, now, () => "1.6.0");
-            DtosUpdateCheckResult result = await checker.CheckAsync(forceRefresh: true);
-            AssertEqual(DtosUpdateCheckOutcome.Failed, result.Outcome);
+            DTOSUpdateChecker checker = CreateChecker(limited.Store, handler, now, () => "1.6.0");
+            DTOSUpdateCheckResult result = await checker.CheckAsync(forceRefresh: true);
+            AssertEqual(DTOSUpdateCheckOutcome.Failed, result.Outcome);
             AssertTrue(limited.Store.Snapshot().RateLimitRetryAfterUtc > now);
 
-            DtosUpdateCheckResult blocked = await checker.CheckAsync(forceRefresh: true);
-            AssertEqual(DtosUpdateCheckOutcome.SkippedRateLimited, blocked.Outcome);
+            DTOSUpdateCheckResult blocked = await checker.CheckAsync(forceRefresh: true);
+            AssertEqual(DTOSUpdateCheckOutcome.SkippedRateLimited, blocked.Outcome);
         }
 
         // malformed JSON
         {
             await using TempSettings bad = new();
             RecordingHandler handler = new(_ => JsonResponse(200, "{bad", null));
-            DtosUpdateChecker checker = CreateChecker(bad.Store, handler, now, () => "1.6.0");
-            DtosUpdateCheckResult result = await checker.CheckAsync(forceRefresh: true);
-            AssertEqual(DtosUpdateCheckOutcome.Failed, result.Outcome);
+            DTOSUpdateChecker checker = CreateChecker(bad.Store, handler, now, () => "1.6.0");
+            DTOSUpdateCheckResult result = await checker.CheckAsync(forceRefresh: true);
+            AssertEqual(DTOSUpdateCheckOutcome.Failed, result.Outcome);
             AssertFalse(result.ShouldNotify);
         }
 
@@ -438,9 +438,9 @@ internal static class DtosUpdateTests
         {
             await using TempSettings draft = new();
             RecordingHandler handler = new(_ => JsonResponse(200, SampleReleaseJson("1.9.0", draft: true), null));
-            DtosUpdateChecker checker = CreateChecker(draft.Store, handler, now, () => "1.6.0");
-            DtosUpdateCheckResult result = await checker.CheckAsync(forceRefresh: true);
-            AssertEqual(DtosUpdateCheckOutcome.Failed, result.Outcome);
+            DTOSUpdateChecker checker = CreateChecker(draft.Store, handler, now, () => "1.6.0");
+            DTOSUpdateCheckResult result = await checker.CheckAsync(forceRefresh: true);
+            AssertEqual(DTOSUpdateCheckOutcome.Failed, result.Outcome);
             AssertFalse(result.ShouldNotify);
         }
 
@@ -454,9 +454,9 @@ internal static class DtosUpdateTests
                 calls++;
                 return JsonResponse(200, SampleReleaseJson("1.7.0"), null);
             });
-            DtosUpdateChecker checker = CreateChecker(disabled.Store, handler, now, () => "1.6.0");
-            DtosUpdateCheckResult result = await checker.CheckAsync(forceRefresh: false);
-            AssertEqual(DtosUpdateCheckOutcome.SkippedDisabled, result.Outcome);
+            DTOSUpdateChecker checker = CreateChecker(disabled.Store, handler, now, () => "1.6.0");
+            DTOSUpdateCheckResult result = await checker.CheckAsync(forceRefresh: false);
+            AssertEqual(DTOSUpdateCheckOutcome.SkippedDisabled, result.Outcome);
             AssertEqual(0, calls);
         }
     }
@@ -472,17 +472,17 @@ internal static class DtosUpdateTests
             return JsonResponse(200, SampleReleaseJson("1.7.0"), "etag-x");
         });
 
-        DtosUpdateChecker checker = CreateChecker(settings.Store, handler, now, () => "1.6.0");
+        DTOSUpdateChecker checker = CreateChecker(settings.Store, handler, now, () => "1.6.0");
         await checker.CheckAsync(forceRefresh: true);
         AssertEqual(1, calls);
 
-        DtosUpdateCheckResult throttled = await checker.CheckAsync(forceRefresh: false);
-        AssertEqual(DtosUpdateCheckOutcome.UpdateAvailable, throttled.Outcome);
+        DTOSUpdateCheckResult throttled = await checker.CheckAsync(forceRefresh: false);
+        AssertEqual(DTOSUpdateCheckOutcome.UpdateAvailable, throttled.Outcome);
         AssertEqual(1, calls);
 
-        DtosUpdateCheckResult manual = await checker.CheckAsync(forceRefresh: true);
+        DTOSUpdateCheckResult manual = await checker.CheckAsync(forceRefresh: true);
         AssertEqual(2, calls);
-        AssertEqual(DtosUpdateCheckOutcome.UpdateAvailable, manual.Outcome);
+        AssertEqual(DTOSUpdateCheckOutcome.UpdateAvailable, manual.Outcome);
     }
 
     private static async Task TestManualCheckAfterSkipAndToggleOff()
@@ -490,33 +490,33 @@ internal static class DtosUpdateTests
         await using TempSettings settings = new();
         DateTimeOffset now = DateTimeOffset.Parse("2026-10-10T12:00:00Z");
         RecordingHandler handler = new(_ => JsonResponse(200, SampleReleaseJson("1.6.0"), "etag-s"));
-        DtosUpdateChecker checker = CreateChecker(settings.Store, handler, now, () => "1.5.0");
+        DTOSUpdateChecker checker = CreateChecker(settings.Store, handler, now, () => "1.5.0");
 
-        DtosUpdateCheckResult first = await checker.CheckAsync(forceRefresh: true);
-        AssertEqual(DtosUpdateCheckOutcome.UpdateAvailable, first.Outcome);
+        DTOSUpdateCheckResult first = await checker.CheckAsync(forceRefresh: true);
+        AssertEqual(DTOSUpdateCheckOutcome.UpdateAvailable, first.Outcome);
         AssertTrue(first.ShouldNotify);
 
         settings.Store.SkipVersion("1.6.0");
         settings.Store.IsEnabled = false;
         checker.MarkNotifiedThisSession();
 
-        DtosUpdateCheckResult manual = await checker.CheckAsync(forceRefresh: true, ignoreSessionGate: true);
-        AssertEqual(DtosUpdateCheckOutcome.UpdateAvailable, manual.Outcome);
+        DTOSUpdateCheckResult manual = await checker.CheckAsync(forceRefresh: true, ignoreSessionGate: true);
+        AssertEqual(DTOSUpdateCheckOutcome.UpdateAvailable, manual.Outcome);
         AssertFalse(manual.ShouldNotify);
-        AssertEqual(DtosUpdateNotifyReason.SkippedVersion, manual.NotifyReason);
+        AssertEqual(DTOSUpdateNotifyReason.SkippedVersion, manual.NotifyReason);
 
         // 304 with cache
         RecordingHandler notModified = new(_ => new HttpResponseMessage(HttpStatusCode.NotModified));
-        DtosUpdateChecker checker304 = CreateChecker(settings.Store, notModified, now.AddHours(25), () => "1.5.0");
-        DtosUpdateCheckResult reused = await checker304.CheckAsync(forceRefresh: true);
-        AssertEqual(DtosUpdateCheckOutcome.UpdateAvailable, reused.Outcome);
+        DTOSUpdateChecker checker304 = CreateChecker(settings.Store, notModified, now.AddHours(25), () => "1.5.0");
+        DTOSUpdateCheckResult reused = await checker304.CheckAsync(forceRefresh: true);
+        AssertEqual(DTOSUpdateCheckOutcome.UpdateAvailable, reused.Outcome);
 
         // 304 with no cache → check-failed
         await using TempSettings empty = new();
         RecordingHandler empty304 = new(_ => new HttpResponseMessage(HttpStatusCode.NotModified));
-        DtosUpdateChecker noCache = CreateChecker(empty.Store, empty304, now, () => "1.5.0");
-        DtosUpdateCheckResult failed304 = await noCache.CheckAsync(forceRefresh: true);
-        AssertEqual(DtosUpdateCheckOutcome.Failed, failed304.Outcome);
+        DTOSUpdateChecker noCache = CreateChecker(empty.Store, empty304, now, () => "1.5.0");
+        DTOSUpdateCheckResult failed304 = await noCache.CheckAsync(forceRefresh: true);
+        AssertEqual(DTOSUpdateCheckOutcome.Failed, failed304.Outcome);
     }
 
     private static async Task TestRequiredHeaders()
@@ -529,47 +529,47 @@ internal static class DtosUpdateTests
             AssertTrue(request.Headers.Accept.ToString().Contains("application/vnd.github+json", StringComparison.Ordinal));
             AssertTrue(request.Headers.TryGetValues("X-GitHub-Api-Version", out var versions));
             AssertTrue(versions is not null);
-            AssertEqual(DtosUpdateConstants.ApiVersionHeader, versions!.First());
+            AssertEqual(DTOSUpdateConstants.ApiVersionHeader, versions!.First());
             return JsonResponse(200, SampleReleaseJson("1.7.0"), null);
         });
 
         HttpClient client = new(handler)
         {
-            Timeout = TimeSpan.FromSeconds(DtosUpdateConstants.RequestTimeoutSeconds)
+            Timeout = TimeSpan.FromSeconds(DTOSUpdateConstants.RequestTimeoutSeconds)
         };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd(DtosUpdateConstants.UserAgent);
-        client.DefaultRequestHeaders.Accept.ParseAdd(DtosUpdateConstants.AcceptHeader);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(DTOSUpdateConstants.UserAgent);
+        client.DefaultRequestHeaders.Accept.ParseAdd(DTOSUpdateConstants.AcceptHeader);
         client.DefaultRequestHeaders.TryAddWithoutValidation(
             "X-GitHub-Api-Version",
-            DtosUpdateConstants.ApiVersionHeader);
+            DTOSUpdateConstants.ApiVersionHeader);
 
-        DtosUpdateChecker checker = new(settings.Store, client, () => now, () => "1.6.0");
+        DTOSUpdateChecker checker = new(settings.Store, client, () => now, () => "1.6.0");
         await checker.CheckAsync(forceRefresh: true);
     }
 
-    private static DtosUpdateChecker CreateChecker(
-        DtosUpdateSettingsStore store,
+    private static DTOSUpdateChecker CreateChecker(
+        DTOSUpdateSettingsStore store,
         HttpMessageHandler handler,
         DateTimeOffset now,
         Func<string?> installed)
     {
         HttpClient client = new(handler)
         {
-            Timeout = TimeSpan.FromSeconds(DtosUpdateConstants.RequestTimeoutSeconds)
+            Timeout = TimeSpan.FromSeconds(DTOSUpdateConstants.RequestTimeoutSeconds)
         };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd(DtosUpdateConstants.UserAgent);
-        client.DefaultRequestHeaders.Accept.ParseAdd(DtosUpdateConstants.AcceptHeader);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(DTOSUpdateConstants.UserAgent);
+        client.DefaultRequestHeaders.Accept.ParseAdd(DTOSUpdateConstants.AcceptHeader);
         client.DefaultRequestHeaders.TryAddWithoutValidation(
             "X-GitHub-Api-Version",
-            DtosUpdateConstants.ApiVersionHeader);
-        return new DtosUpdateChecker(store, client, () => now, installed);
+            DTOSUpdateConstants.ApiVersionHeader);
+        return new DTOSUpdateChecker(store, client, () => now, installed);
     }
 
-    private static DtosCachedRelease Release(string version) =>
+    private static DTOSCachedRelease Release(string version) =>
         new()
         {
             Version = version,
-            HtmlUrl = DtosUpdateConstants.ReleasesPageUrl,
+            HtmlUrl = DTOSUpdateConstants.ReleasesPageUrl,
             PublishedAtUtc = DateTimeOffset.Parse("2026-09-01T00:00:00Z")
         };
 
@@ -592,7 +592,7 @@ internal static class DtosUpdateTests
         {
           "tag_name": "{{tag}}",
           "name": "{{escapedName}}",
-          "html_url": "https://github.com/Unconfigured/DTOS/releases/tag/{{tag}}",
+          "html_url": "https://github.com/DTToolKit-Tweaks/DTOS/releases/tag/{{tag}}",
           "published_at": "2026-09-02T00:54:56Z",
           "body": "{{escapedBody}}",
           "draft": {{(draft ? "true" : "false")}},
@@ -662,14 +662,14 @@ internal static class DtosUpdateTests
 
     private sealed class TempSettings : IAsyncDisposable
     {
-        public DtosUpdateSettingsStore Store { get; }
+        public DTOSUpdateSettingsStore Store { get; }
         private readonly string _path;
 
         public TempSettings()
         {
             _path = Path.Combine(Path.GetTempPath(), "DTToolKit-tests", Guid.NewGuid().ToString("N") + ".json");
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            Store = new DtosUpdateSettingsStore(_path);
+            Store = new DTOSUpdateSettingsStore(_path);
         }
 
         public ValueTask DisposeAsync()

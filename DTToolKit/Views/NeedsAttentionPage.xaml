@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Page
-    Background="{StaticResource DtAppBgBrush}"
     x:Class="DTToolKit.Views.NeedsAttentionPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -10,159 +9,170 @@
 
     <Page.Resources>
         <local:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <DataTemplate x:Key="AttentionItemTemplate">
+            <controls:SettingsCard
+                Margin="0,0,0,10"
+                Description="{Binding Description}"
+                Header="{Binding Title}"
+                Style="{StaticResource ConfigurationSettingsCardTemplate}">
+                <controls:SettingsCard.HeaderIcon>
+                    <FontIcon Foreground="#FFF4B400" Glyph="&#xE7BA;" />
+                </controls:SettingsCard.HeaderIcon>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button
+                        Click="AttentionActionButton_Click"
+                        Content="{Binding ActionText}"
+                        Tag="{Binding}" />
+                    <Button
+                        Click="IgnoreAttentionItemButton_Click"
+                        Content="Ignore"
+                        Tag="{Binding}"
+                        Visibility="{Binding CanIgnore, Converter={StaticResource BoolToVisibilityConverter}}"
+                        local:LocalizedText.ContentKey="NeedsAttention_Ignore" />
+                </StackPanel>
+            </controls:SettingsCard>
+        </DataTemplate>
     </Page.Resources>
 
-    <Grid>
-        <Grid.Resources>
-            <SolidColorBrush x:Key="ButtonBackground" Color="#26272E" />
-            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#33353D" />
-            <SolidColorBrush x:Key="ButtonBorderBrush" Color="#32343A" />
-            <SolidColorBrush x:Key="TextControlBackground" Color="#141519" />
-            <SolidColorBrush x:Key="ComboBoxBackground" Color="#24252C" />
-            <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#392D27" />
-            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#49372D" />
-            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#1D1E24" />
-            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#2B2C33" />
-            <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
-        </Grid.Resources>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <ScrollViewer
-            HorizontalContentAlignment="Stretch"
-            HorizontalScrollBarVisibility="Disabled"
-            HorizontalScrollMode="Disabled">
+    <ScrollViewer
+        HorizontalContentAlignment="Stretch"
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled">
+        <StackPanel
+            Margin="36,24,36,56"
+            HorizontalAlignment="Stretch"
+            Spacing="18">
+            <Grid ColumnSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon
+                    x:Name="AttentionHeaderIcon"
+                    Width="44"
+                    Height="44"
+                    VerticalAlignment="Center"
+                    FontSize="32"
+                    Foreground="#FFF4B400"
+                    Glyph="&#xE7BA;" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                    <TextBlock
+                        Style="{StaticResource PageTitleTextStyle}"
+                        Text="Needs attention"
+                        local:LocalizedText.TextKey="NeedsAttention" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="Checks for out-of-date/missing drivers and apps, old DTToolKit version, no restore point, and out-of-sync Windows time."
+                        TextWrapping="Wrap"
+                        local:LocalizedText.TextKey="NeedsAttention_Subtitle" />
+                    <TextBlock
+                        x:Name="IgnoredChecksText"
+                        FontSize="12"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Opacity="0.85"
+                        Visibility="Collapsed" />
+                </StackPanel>
+                <StackPanel
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <Button
+                        x:Name="IgnoreOrRestoreButton"
+                        Opacity="0.72"
+                        Click="IgnoreOrRestoreButton_Click"
+                        Content="Ignore All"
+                        local:LocalizedText.ContentKey="NeedsAttention_IgnoreAll" />
+                    <Button
+                        x:Name="RefreshButton"
+                        Click="RefreshButton_Click"
+                        Content="Refresh"
+                        local:LocalizedText.ContentKey="NeedsAttention_Refresh" />
+                </StackPanel>
+            </Grid>
+
+            <ProgressRing
+                x:Name="LoadingRing"
+                Width="28"
+                Height="28"
+                HorizontalAlignment="Center"
+                IsActive="True" />
+
+            <InfoBar
+                x:Name="ActionInfoBar"
+                IsClosable="True"
+                IsOpen="False"
+                Severity="Informational" />
+
             <StackPanel
-                Margin="28,20,28,32"
-                HorizontalAlignment="Stretch"
-                Spacing="18">
+                x:Name="AllClearPanel"
+                Margin="0,72,0,48"
+                HorizontalAlignment="Center"
+                MaxWidth="320"
+                Spacing="12"
+                Visibility="Collapsed">
+                <Image
+                    Width="48"
+                    Height="48"
+                    HorizontalAlignment="Center"
+                    Source="ms-appx:///assets/Icons/AttentionCheckmark.png"
+                    Stretch="Uniform"
+                    AutomationProperties.AccessibilityView="Raw" />
+                <TextBlock
+                    FontSize="24"
+                    FontWeight="SemiBold"
+                    Text="All clear"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap"
+                    AutomationProperties.HeadingLevel="Level2"
+                    local:LocalizedText.TextKey="NeedsAttention_AllClear" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="Check back later."
+                    TextAlignment="Center"
+                    TextWrapping="Wrap"
+                    local:LocalizedText.TextKey="NeedsAttention_AllClearDescription" />
+            </StackPanel>
+
+            <ItemsControl
+                x:Name="AttentionItemsControl"
+                ItemTemplate="{StaticResource AttentionItemTemplate}" />
+
+            <StackPanel
+                x:Name="DriversSection"
+                Spacing="10"
+                Visibility="Collapsed">
                 <Grid ColumnSpacing="14">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <FontIcon
-                        x:Name="AttentionHeaderIcon"
-                        Width="44"
-                        Height="44"
-                        VerticalAlignment="Center"
-                        FontSize="22"
-                        Foreground="#FFF4B400"
-                        Glyph="&#xE7BA;" />
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
                         <TextBlock
-                            Style="{StaticResource DtInteriorTitle}"
+                            AutomationProperties.HeadingLevel="Level2"
+                            FontSize="16"
                             FontWeight="SemiBold"
-                            Text="Needs attention"
-                            local:LocalizedText.TextKey="NeedsAttention" />
+                            Text="Drivers"
+                            local:LocalizedText.TextKey="Drivers_Title" />
                         <TextBlock
-                            Foreground="{StaticResource DtTextSecondaryBrush}"
-                            Text="Checks for out-of-date/missing drivers and apps, old DTToolKit version, no restore point, and out-of-sync Windows time."
-                            TextWrapping="Wrap"
-                            local:LocalizedText.TextKey="NeedsAttention_Subtitle" />
-                        <TextBlock
-                            x:Name="IgnoredChecksText"
+                            x:Name="DriversSummaryText"
                             FontSize="12"
-                            Foreground="{StaticResource DtTextSecondaryBrush}"
-                            Opacity="0.85"
-                            Visibility="Collapsed" />
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextWrapping="Wrap" />
                     </StackPanel>
-                    <StackPanel
-                        Grid.Column="2"
+                    <Button
+                        x:Name="CheckDriversButton"
+                        Grid.Column="1"
                         VerticalAlignment="Center"
-                        Orientation="Horizontal"
-                        Spacing="8">
-                        <Button
-                            x:Name="IgnoreOrRestoreButton"
-                            Opacity="0.72"
-                            Click="IgnoreOrRestoreButton_Click"
-                            Content="Ignore All"
-                            local:LocalizedText.ContentKey="NeedsAttention_IgnoreAll" />
-                        <Button
-                            x:Name="RefreshButton"
-                            Click="RefreshButton_Click"
-                            Content="Refresh"
-                            local:LocalizedText.ContentKey="NeedsAttention_Refresh" />
-                    </StackPanel>
+                        Click="CheckDriversButton_Click"
+                        Content="Check again"
+                        local:LocalizedText.ContentKey="Drivers_CheckAgain" />
                 </Grid>
-
-                <ProgressRing
-                    x:Name="LoadingRing"
-                    Width="28"
-                    Height="28"
-                    HorizontalAlignment="Center"
-                    IsActive="True" />
-
-                <InfoBar
-                    x:Name="ActionInfoBar"
-                    IsClosable="True"
-                    IsOpen="False"
-                    Severity="Informational" />
-
-                <StackPanel
-                    x:Name="AllClearPanel"
-                    Margin="0,32,0,32" BorderThickness="1" BorderBrush="{StaticResource DtBorderBrush}" Padding="36" Background="{StaticResource DtSurfaceBrush}" CornerRadius="8"
-                    HorizontalAlignment="Center"
-                    MaxWidth="320"
-                    Spacing="12"
-                    Visibility="Collapsed">
-                    <Image
-                        Width="48"
-                        Height="48"
-                        HorizontalAlignment="Center"
-                        Source="ms-appx:///assets/Icons/AttentionCheckmark.png"
-                        Stretch="Uniform"
-                        AutomationProperties.AccessibilityView="Raw" />
-                    <TextBlock
-                        FontSize="18"
-                        FontWeight="SemiBold"
-                        Text="All clear"
-                        TextAlignment="Center"
-                        TextWrapping="Wrap"
-                        AutomationProperties.HeadingLevel="Level2"
-                        local:LocalizedText.TextKey="NeedsAttention_AllClear" />
-                    <TextBlock
-                        Foreground="{StaticResource DtTextSecondaryBrush}"
-                        Text="Check back later."
-                        TextAlignment="Center"
-                        TextWrapping="Wrap"
-                        local:LocalizedText.TextKey="NeedsAttention_AllClearDescription" />
-                </StackPanel>
-
-                <ItemsControl x:Name="AttentionItemsControl">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <controls:SettingsCard
-                                Margin="0,0,0,10"
-                                Description="{Binding Description}"
-                                Header="{Binding Title}"
-                                Style="{StaticResource ConfigurationSettingsCardTemplate}">
-                                <controls:SettingsCard.HeaderIcon>
-                                    <FontIcon Foreground="#FFF4B400" Glyph="&#xE7BA;" />
-                                </controls:SettingsCard.HeaderIcon>
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button
-                                        Click="AttentionActionButton_Click"
-                                        Content="{Binding ActionText}"
-                                        Tag="{Binding}" />
-                                    <Button
-                                        Click="IgnoreAttentionItemButton_Click"
-                                        Content="Ignore"
-                                        Tag="{Binding}"
-                                        Visibility="{Binding CanIgnore, Converter={StaticResource BoolToVisibilityConverter}}"
-                                        local:LocalizedText.ContentKey="NeedsAttention_Ignore" />
-                                </StackPanel>
-                            </controls:SettingsCard>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <ItemsControl
+                    x:Name="DriverItemsControl"
+                    ItemTemplate="{StaticResource AttentionItemTemplate}" />
             </StackPanel>
-        </ScrollViewer>
-        <Grid Grid.Row="1" Margin="28,4,28,0" Padding="0,10,0,12" BorderBrush="{StaticResource DtBorderBrush}" BorderThickness="0,1,0,0">
-            <TextBlock FontSize="11" Foreground="{StaticResource DtTextSecondaryBrush}"><Run Text="Dynamic Tweaks" FontWeight="SemiBold" /><Run Text="  /  Mika" /></TextBlock>
-            <TextBlock FontSize="11" HorizontalAlignment="Right" Foreground="{StaticResource DtTextSecondaryBrush}" Text="DTToolKit" />
-        </Grid>
-    </Grid>
+        </StackPanel>
+    </ScrollViewer>
 </Page>

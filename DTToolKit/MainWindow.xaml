@@ -22,6 +22,12 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
+        <controls:WinterBackdrop
+            x:Name="WinterBackdropLayer"
+            Grid.RowSpan="2"
+            Grid.ColumnSpan="2"
+            IsHitTestVisible="False"
+            Visibility="Collapsed" />
         <TitleBar
             x:Name="AppTitleBar"
             Grid.Row="0"
@@ -39,6 +45,7 @@
                     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <TextBlock Text="DT" FontSize="15" FontWeight="Bold" FontStyle="Italic" Foreground="{StaticResource DtCopperBrush}" VerticalAlignment="Center" />
                         <TextBlock x:Name="AppTitle" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource DtTextPrimaryBrush}" VerticalAlignment="Center" Text="DTToolKit" />
+                        <TextBlock x:Name="WinterTitleBadge" Margin="6,-1,0,0" VerticalAlignment="Center" Foreground="#FF9AD8F7" Text="&#x2744;" ToolTipService.ToolTip="Seasonal theme" Visibility="Collapsed" />
                     </StackPanel>
 
                     <StackPanel x:Name="SectionButtons" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
@@ -82,7 +89,7 @@
                                 </MenuFlyout>
                             </Button.Flyout>
                         </Button>
-                        <Button Background="Transparent" BorderThickness="0" Padding="10,6" Tag="NewProfilePage" Click="TopNav_Click" Foreground="{StaticResource DtTextSecondaryBrush}" Content="Profiles" />
+                        <Button Background="Transparent" BorderThickness="0" Padding="10,6" Tag="ProfilesPage" Click="TopNav_Click" Foreground="{StaticResource DtTextSecondaryBrush}" Content="Profiles" />
                         <Button Background="Transparent" BorderThickness="0" Padding="10,6" Tag="SettingsPage" Click="TopNav_Click" Foreground="{StaticResource DtTextSecondaryBrush}" Content="Settings" />
                     </StackPanel>
                 </StackPanel>
@@ -128,37 +135,18 @@
                     <!-- In-flow update banners: stacked so both can show without overlap. -->
                     <StackPanel Grid.Row="0" Spacing="0">
                         <InfoBar
-                            x:Name="DtosUpdateInfoBar"
+                            x:Name="DTOSUpdateInfoBar"
                             Margin="0,8,12,4"
                             HorizontalAlignment="Stretch"
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1"
-                            IsClosable="True"
+                            IsClosable="False"
                             IsOpen="False"
                             Severity="Informational">
-                            <StackPanel Spacing="12">
-                                <TextBlock
-                                    x:Name="DtosUpdatePublished"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    TextWrapping="WrapWholeWords"
-                                    Visibility="Collapsed" />
-                                <toolkit:WrapPanel
-                                    HorizontalSpacing="8"
-                                    Orientation="Horizontal"
-                                    VerticalSpacing="8">
-                                    <Button
-                                        x:Name="DtosViewReleaseButton"
-                                        Click="DtosViewReleaseButton_Click"
-                                        Style="{StaticResource AccentButtonStyle}" />
-                                    <Button
-                                        x:Name="DtosRemindLaterButton"
-                                        Click="DtosRemindLaterButton_Click" />
-                                    <Button
-                                        x:Name="DtosSkipVersionButton"
-                                        Click="DtosSkipVersionButton_Click" />
-                                </toolkit:WrapPanel>
-                            </StackPanel>
+                            <toolkit:WrapPanel HorizontalSpacing="8" Orientation="Horizontal" VerticalSpacing="8">
+                                <TextBlock x:Name="DTOSUpdatePublished" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="WrapWholeWords" Visibility="Collapsed" />
+                                <Button x:Name="DTOSViewReleaseButton" Click="DTOSViewReleaseButton_Click" Style="{StaticResource AccentButtonStyle}" />
+                                <Button x:Name="DTOSRemindLaterButton" Click="DTOSRemindLaterButton_Click" />
+                                <Button x:Name="DTOSSkipVersionButton" Click="DTOSSkipVersionButton_Click" />
+                            </toolkit:WrapPanel>
                         </InfoBar>
                         <InfoBar
                             x:Name="DTToolKitUpdateInfoBar"
@@ -185,6 +173,8 @@
                                         Content="Update now"
                                         Click="DTToolKitViewReleaseButton_Click"
                                         Style="{StaticResource AccentButtonStyle}" />
+                                    <Button x:Name="DTToolKitRemindLaterButton" Click="DTToolKitRemindLaterButton_Click" />
+                                    <Button x:Name="DTToolKitSkipVersionButton" Click="DTToolKitSkipVersionButton_Click" />
                                 </toolkit:WrapPanel>
                             </StackPanel>
                         </InfoBar>
@@ -230,6 +220,10 @@
             </NavigationView.PaneHeader>
 
             <NavigationView.MenuItems>
+                <NavigationViewItemHeader x:Name="GeneralGroupHeader" Visibility="Collapsed" />
+                <NavigationViewItemHeader x:Name="DevicesGroupHeader" Visibility="Collapsed" />
+                <NavigationViewItemHeader x:Name="AppsGroupHeader" Visibility="Collapsed" />
+                <NavigationViewItemHeader x:Name="WindowsGroupHeader" Visibility="Collapsed" />
                 <NavigationViewItem x:Name="Home" Tag="DTToolKit.Views.HomePage">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///assets/Icons/Home.png" />

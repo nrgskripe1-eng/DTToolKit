@@ -33,7 +33,7 @@ internal static class WindowsWallpaperService
 
     private static string WallpaperDirectory => BundledWallpaperDirectory.Value;
 
-    private const string DefaultWallpaperFileName = "DTOS-Heavenly.png";
+    private const string DefaultWallpaperFileName = "DTOS Wallpaper v3.8 silver main.png";
     private const long MaxCustomWallpaperBytes = 25L * 1024 * 1024;
 
     private const uint SpiSetDesktopWallpaper = 0x0014;

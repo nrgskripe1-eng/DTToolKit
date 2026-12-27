@@ -1,5 +1,8 @@
+#nullable enable
+
 using DTToolKit.Models;
 using DTToolKit.Services.ConfigurationServices;
+using DTToolKit.Services.TweakJournal;
 using DTToolKit.Stores;
 using DTToolKit.Utils;
 using DTToolKit.ViewModels;
@@ -29,7 +32,7 @@ namespace DTToolKit.Commands
         /// </summary>
         /// <param name="parameter"></param>
         /// <returns></returns>
-        protected override async Task ExecuteAsync(object parameter)
+        protected override async Task ExecuteAsync(object? parameter)
         {
             bool currentSetting = _configurationStore.CurrentSetting;
 
@@ -39,9 +42,12 @@ namespace DTToolKit.Commands
 
             try
             {
-                await Task.Run(currentSetting
-                    ? _configurationService.Enable
-                    : _configurationService.Disable);
+                await Task.Run(() => TweakJournalRuntime.Run(
+                    _configurationItemViewModel.Key,
+                    currentSetting ? "Enable" : "Disable",
+                    currentSetting
+                        ? _configurationService.Enable
+                        : _configurationService.Disable));
 
                 await _configurationItemViewModel.RefreshCurrentSettingAsync();
             }

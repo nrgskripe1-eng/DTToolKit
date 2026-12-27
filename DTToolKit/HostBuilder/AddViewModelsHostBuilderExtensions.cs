@@ -45,6 +45,7 @@ namespace DTToolKit.HostBuilder
                 services.AddTransient<DrivesCleanerViewModel>();
                 services.AddSingleton<DrivesCleanerService>();
                 services.AddTransient<RestorationPanelViewModel>();
+                services.AddTransient<TweakHistoryViewModel>();
                 services.AddTransient<UninstallerPageViewModel>();
             });
 
@@ -351,7 +352,6 @@ namespace DTToolKit.HostBuilder
                 ["VerboseStatusMessage"] = new(App.GetValueFromItemList("VerboseStatusMessage"), "VerboseStatusMessage", ConfigurationType.Interface),
                 ["UAC"] = new(App.GetValueFromItemList("UAC"), "UAC", ConfigurationType.Security, "ms-appx:///assets/Icons/UserAccount.png"),
                 ["UsernameRequirement"] = new(App.GetValueFromItemList("UsernameRequirement"), "UsernameRequirement", ConfigurationType.Security, "ms-appx:///assets/Icons/UserAccount.png"),
-                ["WindowsUpdateBlocker"] = new("Windows Updates", "Enable or disable Windows Update services (wuauserv, UsoSvc, WaaSMedicSvc) with Registry ACL protection.", ConfigurationType.Security, "ms-appx:///assets/Icons/Update.png"),
                 ["HideAppBrowserControl"] = new(App.GetValueFromItemList("HideAppBrowserControl"), "HideAppBrowserControl", ConfigurationType.DefenderSubMenu),
                 ["SecurityHealthTray"] = new(App.GetValueFromItemList("SecurityHealthTray"), "SecurityHealthTray", ConfigurationType.DefenderSubMenu),
                 ["DefenderRealtimeProtection"] = new(App.GetValueFromItemList("DefenderRealtimeProtection"), "DefenderRealtimeProtection", ConfigurationType.DefenderSubMenu),
@@ -385,6 +385,7 @@ namespace DTToolKit.HostBuilder
                 ["TaskViewButton"] = new(App.GetValueFromItemList("TaskViewButton"), "TaskViewButton", ConfigurationType.TweaksInterfaceSubMenu),
                 ["SearchBoxTaskbar"] = new(App.GetValueFromItemList("SearchBoxTaskbar"), "SearchBoxTaskbar", ConfigurationType.TweaksInterfaceSubMenu),
                 ["StartRecommended"] = new(App.GetValueFromItemList("StartRecommended"), "StartRecommended", ConfigurationType.TweaksInterfaceSubMenu),
+                ["StartMenuAllPrograms"] = new(App.GetValueFromItemList("StartMenuAllPrograms"), "StartMenuAllPrograms", ConfigurationType.TweaksInterfaceSubMenu, "ms-appx:///assets/Icons/Theme.png"),
                 ["ShowFileExtensions"] = new(App.GetValueFromItemList("ShowFileExtensions"), "ShowFileExtensions", ConfigurationType.TweaksInterfaceSubMenu),
                 ["AeroShake"] = new(App.GetValueFromItemList("AeroShake"), "AeroShake", ConfigurationType.TweaksInterfaceSubMenu),
                 ["AmdDriverTelemetry"] = new(App.GetValueFromItemList("AmdDriverTelemetry"), "AmdDriverTelemetry", ConfigurationType.AmdGpuTweaksSubMenu, "ms-appx:///assets/Icons/Gpu.png"),

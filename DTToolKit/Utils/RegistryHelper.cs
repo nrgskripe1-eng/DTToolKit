@@ -1,4 +1,7 @@
+#nullable enable
+
 using Microsoft.Win32;
+using DTToolKit.Services.TweakJournal;
 using System;
 using System.Globalization;
 using System.IO;
@@ -8,13 +11,13 @@ namespace DTToolKit.Utils
 {
     public class RegistryHelper
     {
-        public static object GetValue(string keyPath, string valueName)
+        public static object? GetValue(string keyPath, string? valueName)
         {
-            TryReadValue(keyPath, valueName, out object value);
+            TryReadValue(keyPath, valueName, out object? value);
             return value;
         }
 
-        public static bool TryReadValue(string keyPath, string valueName, out object value)
+        public static bool TryReadValue(string keyPath, string? valueName, out object? value)
         {
             return TryReadValueWithKind(keyPath, valueName, out value, out _);
         }
@@ -25,21 +28,21 @@ namespace DTToolKit.Utils
         /// </summary>
         public static bool TryReadValueWithKind(
             string keyPath,
-            string valueName,
-            out object value,
+            string? valueName,
+            out object? value,
             out RegistryValueKind? valueKind)
         {
             value = null;
             valueKind = null;
             try
             {
-                using RegistryKey key = OpenKey(keyPath);
+                using RegistryKey? key = OpenKey(keyPath);
                 if (key is null)
                 {
                     return true;
                 }
 
-                object raw = key.GetValue(valueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+                object? raw = key.GetValue(valueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
                 if (raw is null)
                 {
                     // Distinguish missing value from empty default: GetValueKind throws if absent.
@@ -77,9 +80,10 @@ namespace DTToolKit.Utils
             }
         }
 
-        public static void SetValue(string keyPath, string valueName, object value)
+        public static void SetValue(string keyPath, string? valueName, object value)
         {
-            using RegistryKey key = OpenKey(keyPath, true, true);
+            TweakJournalCapture.CaptureSetValue(keyPath, valueName);
+            using RegistryKey? key = OpenKey(keyPath, true, true);
             if (key is null)
             {
                 throw new InvalidOperationException($"Unable to open or create writable registry key: {keyPath}");
@@ -89,9 +93,10 @@ namespace DTToolKit.Utils
             App.logger.Info($"[REGHELPER] Set registry value: {keyPath}\\{valueName} to {value}");
         }
 
-        public static void SetValue(string keyPath, string valueName, object value, RegistryValueKind valueKind)
+        public static void SetValue(string keyPath, string? valueName, object value, RegistryValueKind valueKind)
         {
-            using RegistryKey key = OpenKey(keyPath, true, true);
+            TweakJournalCapture.CaptureSetValue(keyPath, valueName);
+            using RegistryKey? key = OpenKey(keyPath, true, true);
             if (key is null)
             {
                 throw new InvalidOperationException($"Unable to open or create writable registry key: {keyPath}");
@@ -110,12 +115,13 @@ namespace DTToolKit.Utils
 
         public static void DeleteValue(string keyPath, string valueName)
         {
-            using RegistryKey key = OpenKey(keyPath, true);
+            TweakJournalCapture.CaptureValueBeforeWrite(keyPath, valueName);
+            using RegistryKey? key = OpenKey(keyPath, true);
             key?.DeleteValue(valueName, false);
             App.logger.Info($"[REGHELPER] Deleted registry value: {keyPath}\\{valueName}");
         }
 
-        public static bool IsMatch(string keyPath, string valueName, object data)
+        public static bool IsMatch(string keyPath, string? valueName, object? data)
         {
             if (keyPath is null)
             {
@@ -129,7 +135,7 @@ namespace DTToolKit.Utils
                 _ => data
             };
 
-            if (!TryReadValue(keyPath, valueName, out object registryData))
+            if (!TryReadValue(keyPath, valueName, out object? registryData))
             {
                 // Access denied/corrupt registry state is unknown, never the
                 // same as a deliberately absent value.
@@ -150,7 +156,7 @@ namespace DTToolKit.Utils
             return registryData?.Equals(data) ?? data is null;
         }
 
-        private static RegistryKey OpenKey(string keyPath, bool writable = false, bool createIfMissing = false)
+        private static RegistryKey? OpenKey(string keyPath, bool writable = false, bool createIfMissing = false)
         {
             string[] split = keyPath.Split('\\');
 
@@ -175,20 +181,54 @@ namespace DTToolKit.Utils
 
         public static void DeleteKey(string keyPath)
         {
+            TweakJournalCapture.CaptureKeyDeletion(keyPath);
             string[] split = keyPath.Split('\\');
 
             string parentKeyPath = string.Join('\\', split[..^1]);
             string targetKeyName = split[^1];
 
-            using RegistryKey key = OpenKey(parentKeyPath, true);
+            using RegistryKey? key = OpenKey(parentKeyPath, true);
             key?.DeleteSubKeyTree(targetKeyName, false);
             App.logger.Info($"[REGHELPER] Deleted registry key: {keyPath}");
         }
+
+        public static void CreateKey(string keyPath)
+        {
+            TweakJournalCapture.CaptureKeyCreation(keyPath);
+            using RegistryKey? key = OpenKey(keyPath, true, true);
+            if (key is null)
+            {
+                throw new InvalidOperationException($"Unable to open or create writable registry key: {keyPath}");
+            }
+
+            App.logger.Info($"[REGHELPER] Created registry key: {keyPath}");
+        }
+
+        public static void DeleteKeyIfEmpty(string keyPath)
+        {
+            using (RegistryKey? key = OpenKey(keyPath))
+            {
+                if (key is null || key.ValueCount > 0 || key.SubKeyCount > 0)
+                {
+                    return;
+                }
+            }
+
+            DeleteKey(keyPath);
+        }
+
+        public static void GetNames(string keyPath, out string[] valueNames, out string[] subKeyNames)
+        {
+            using RegistryKey? key = OpenKey(keyPath);
+            valueNames = key?.GetValueNames() ?? [];
+            subKeyNames = key?.GetSubKeyNames() ?? [];
+        }
+
         public static bool KeyExists(string keyPath)
         {
             try
             {
-                using RegistryKey key = OpenKey(keyPath);
+                using RegistryKey? key = OpenKey(keyPath);
                 return key is not null;
             }
             catch (Exception exception)
@@ -198,7 +238,7 @@ namespace DTToolKit.Utils
             }
         }
 
-        private static bool TryConvertInteger(object value, out decimal number)
+        private static bool TryConvertInteger(object? value, out decimal number)
         {
             switch (value)
             {
@@ -242,6 +282,7 @@ namespace DTToolKit.Utils
                 throw new System.IO.FileNotFoundException("The registry payload is missing.", regFilePath);
             }
 
+            TweakChangeScope.MarkUnjournaled($"reg import: {regFilePath}");
             CommandResult result = CommandPromptHelper.RunProcessResult(
                 "reg.exe",
                 ["import", regFilePath],

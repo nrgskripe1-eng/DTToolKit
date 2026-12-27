@@ -1,8 +1,11 @@
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Win32;
 using DTToolKit.Stores;
 using DTToolKit.Utils;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,10 +15,11 @@ namespace DTToolKit.Services.ConfigurationServices
     public class OldContextMenuConfigurationService : IConfigurationService
     {
         
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\OldContextMenu";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\OldContextMenu";
         private const string STATE_VALUE_NAME = "state";
 
         private const string INCROP_SERVER_32 = @"HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32";
+        private const string INCROP_SERVER_32_SECONDARY = @"HKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}\InprocServer32";
 
 
         private readonly ConfigurationStore _oldContextMenuConfigurationService;
@@ -30,7 +34,19 @@ namespace DTToolKit.Services.ConfigurationServices
         {
             RegistryHelper.DeleteKey(INCROP_SERVER_32);
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            if (RegistryHelper.KeyExists(INCROP_SERVER_32_SECONDARY))
+            {
+                if (CanDeleteSecondaryKey())
+                {
+                    RegistryHelper.DeleteKey(INCROP_SERVER_32_SECONDARY);
+                }
+                else
+                {
+                    App.logger.Warn($"Skipped deleting {INCROP_SERVER_32_SECONDARY}: it contains values other than an empty default.");
+                }
+            }
+
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _oldContextMenuConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -38,8 +54,9 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Enable()
         {
             RegistryHelper.SetValue(INCROP_SERVER_32, "", "");
+            RegistryHelper.SetValue(INCROP_SERVER_32_SECONDARY, "", "");
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _oldContextMenuConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -54,13 +71,32 @@ namespace DTToolKit.Services.ConfigurationServices
                     return true;
                 }
 
-                return RegistryHelper.IsMatch(INCROP_SERVER_32, string.Empty, string.Empty);
+                return RegistryHelper.IsMatch(INCROP_SERVER_32, string.Empty, string.Empty)
+                    && RegistryHelper.IsMatch(INCROP_SERVER_32_SECONDARY, string.Empty, string.Empty);
             }
             catch (Exception exception)
             {
                 App.logger.Warn($"Unable to detect legacy context-menu state: {exception.Message}");
                 return false;
             }
+        }
+
+        private static bool CanDeleteSecondaryKey()
+        {
+            string subKeyPath = INCROP_SERVER_32_SECONDARY.Substring("HKCU\\".Length);
+            RegistryView view = Environment.Is64BitOperatingSystem ? RegistryView.Registry64 : RegistryView.Registry32;
+            using RegistryKey baseKey = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, view);
+            using RegistryKey? key = baseKey.OpenSubKey(subKeyPath);
+            if (key is null)
+            {
+                return false;
+            }
+
+            object? defaultValue = key.GetValue(string.Empty, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+            return defaultValue is string text
+                && text.Length == 0
+                && key.ValueCount == 1
+                && key.SubKeyCount == 0;
         }
     }
 }

@@ -1,6 +1,6 @@
 using DTToolKit.Enums;
 using DTToolKit.Services;
-using DTToolKit.Services.DtosUpdate;
+using DTToolKit.Services.DTOSUpdate;
 using DTToolKit.Services.DTToolKitUpdate;
 using DTToolKit.Utils;
 using DTToolKit.ViewModels;
@@ -13,6 +13,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -45,15 +46,16 @@ namespace DTToolKit
         private const int PersistableMinimumWidth = 800;
         private const int PersistableMinimumHeight = 600;
 
-        private DtosCachedRelease _pendingDtosRelease;
-        private int _dtosUpdateCheckRunning;
+        private DTOSCachedRelease _pendingDTOSRelease;
+        private int _DTOSUpdateCheckRunning;
         private DTToolKitCachedRelease _pendingDTToolKitRelease;
-        private int _toolkitUpdateCheckRunning;
+        private int _DTToolKitUpdateCheckRunning;
         private int _badgeUpdatePending;
 
         public MainWindow()
         {
             this.InitializeComponent();
+            App.LogStartupMark("MainWindow InitializeComponent");
             BackdropHelper.ApplySafeMicaFallback(this, RootGrid);
 
             // Configure the existing presenter. Replacing it with OverlappedPresenter.Create()
@@ -69,9 +71,12 @@ namespace DTToolKit
             AppWindow.TitleBar.PreferredTheme = TitleBarTheme.UseDefaultAppMode;
             ExtendsContentIntoTitleBar = true;
             ApplyWindowIcon();
+            ApplyWinterTheme(WinterThemeHelper.IsEnabled);
 
             LoadText();
             LoadExperiments();
+            RegisterSearchShortcut();
+            App.LogStartupMark("MainWindow text/experiments");
 
             // Setup root list
             RootList = new List<IConfigurationItem>();
@@ -101,19 +106,21 @@ namespace DTToolKit
                 RootList.Add(item);
             }
             App.RootList = this.RootList;
+            App.LogStartupMark("MainWindow RootList");
             App.CurrentCategory = "DTToolKit.Views.HomePage";
             SynchronizeNavigationSelection(Home);
             Navigate(
                 typeof(Views.HomePage),
                 new Microsoft.UI.Xaml.Media.Animation.EntranceNavigationTransitionInfo());
+            App.LogStartupMark("MainWindow HomePage navigate");
             SetTitleBar(AppTitleBar);
             SetWindowPosSize();
             InitializeAccountHeader();
             InitializeGpuTabIcon();
             _ = RefreshNeedsAttentionBadgeAsync();
             Activated += OnMainWindowActivated;
-
-
+            Activated += OnMainWindowActivatedForDTOSUpdate;
+            Activated += OnMainWindowActivatedForDTToolKitUpdate;
             this.Closed += AppBehaviorHelper.HandleMainWindowClosed;
 
             SubscribeToConfigurationChanges();
@@ -125,6 +132,7 @@ namespace DTToolKit
 
         private void OnMainWindowActivated(object sender, WindowActivatedEventArgs e)
         {
+            App.LogStartupMark("MainWindow Activated event");
             if (e.WindowActivationState == WindowActivationState.Deactivated)
             {
                 return;
@@ -134,14 +142,14 @@ namespace DTToolKit
             ApplyWindowPlacement();
         }
 
-        private void OnMainWindowActivatedForDtosUpdate(object sender, WindowActivatedEventArgs e)
+        private void OnMainWindowActivatedForDTOSUpdate(object sender, WindowActivatedEventArgs e)
         {
             if (e.WindowActivationState == WindowActivationState.Deactivated)
             {
                 return;
             }
 
-            _ = RunDtosUpdateCheckAsync(forceRefresh: false, ignoreSessionGate: false);
+            _ = RunDTOSUpdateCheckAsync(forceRefresh: false, ignoreSessionGate: false);
         }
 
         private void OnMainWindowActivatedForDTToolKitUpdate(object sender, WindowActivatedEventArgs e)
@@ -159,9 +167,9 @@ namespace DTToolKit
             SetWindowPosSize();
         }
 
-        internal void StartDtosUpdateChecks()
+        internal void StartDTOSUpdateChecks()
         {
-            _ = RunDtosUpdateCheckAsync(forceRefresh: false, ignoreSessionGate: false);
+            _ = RunDTOSUpdateCheckAsync(forceRefresh: false, ignoreSessionGate: false);
         }
 
         internal void StartDTToolKitUpdateChecks()
@@ -172,9 +180,9 @@ namespace DTToolKit
         /// <summary>
         /// Manual Settings check: always refreshes availability status and never re-opens the notice.
         /// </summary>
-        internal Task<DtosUpdateCheckResult> CheckDtosUpdatesFromSettingsAsync(
+        internal Task<DTOSUpdateCheckResult> CheckDTOSUpdatesFromSettingsAsync(
             CancellationToken cancellationToken = default) =>
-            DtosUpdateChecker.Default.CheckAsync(
+            DTOSUpdateChecker.Default.CheckAsync(
                 forceRefresh: true,
                 ignoreSessionGate: true,
                 cancellationToken);
@@ -189,38 +197,38 @@ namespace DTToolKit
                 ignoreSessionGate: true,
                 cancellationToken);
 
-        private async Task<DtosUpdateCheckResult> RunDtosUpdateCheckAsync(
+        private async Task<DTOSUpdateCheckResult> RunDTOSUpdateCheckAsync(
             bool forceRefresh,
             bool ignoreSessionGate,
             CancellationToken cancellationToken = default)
         {
-            if (Interlocked.CompareExchange(ref _dtosUpdateCheckRunning, 1, 0) != 0)
+            if (Interlocked.CompareExchange(ref _DTOSUpdateCheckRunning, 1, 0) != 0)
             {
-                return new DtosUpdateCheckResult(
-                    DtosUpdateCheckOutcome.SkippedThrottled,
+                return new DTOSUpdateCheckResult(
+                    DTOSUpdateCheckOutcome.SkippedThrottled,
                     null,
                     null,
-                    DtosUpdateNotifyReason.NotNewer,
+                    DTOSUpdateNotifyReason.NotNewer,
                     ShouldNotify: false,
                     null);
             }
 
             try
             {
-                DtosUpdateCheckResult result = await DtosUpdateChecker.Default
+                DTOSUpdateCheckResult result = await DTOSUpdateChecker.Default
                     .CheckAsync(forceRefresh, ignoreSessionGate, cancellationToken)
                     .ConfigureAwait(false);
 
                 bool showBanner = result.Latest is not null &&
                     (result.ShouldNotify ||
-                     (ignoreSessionGate && result.Outcome == DtosUpdateCheckOutcome.UpdateAvailable));
+                     (ignoreSessionGate && result.Outcome == DTOSUpdateCheckOutcome.UpdateAvailable));
 
                 if (showBanner)
                 {
                     DispatcherQueue.TryEnqueue(() =>
                     {
-                        ShowDtosUpdateInfoBar(result);
-                        DtosUpdateChecker.Default.MarkNotifiedThisSession();
+                        ShowDTOSUpdateInfoBar(result);
+                        DTOSUpdateChecker.Default.MarkNotifiedThisSession();
                     });
                 }
 
@@ -233,80 +241,80 @@ namespace DTToolKit
             catch (Exception exception)
             {
                 App.logger.Debug(exception, "DTOS update UI check failed.");
-                return new DtosUpdateCheckResult(
-                    DtosUpdateCheckOutcome.Failed,
+                return new DTOSUpdateCheckResult(
+                    DTOSUpdateCheckOutcome.Failed,
                     null,
                     null,
-                    DtosUpdateNotifyReason.LatestUnknown,
+                    DTOSUpdateNotifyReason.LatestUnknown,
                     ShouldNotify: false,
-                    "DtosUpdate_CouldNotCheck");
+                    "DTOSUpdate_CouldNotCheck");
             }
             finally
             {
-                Interlocked.Exchange(ref _dtosUpdateCheckRunning, 0);
+                Interlocked.Exchange(ref _DTOSUpdateCheckRunning, 0);
             }
         }
 
-        private void ShowDtosUpdateInfoBar(DtosUpdateCheckResult result)
+        private void ShowDTOSUpdateInfoBar(DTOSUpdateCheckResult result)
         {
             if (result.Latest is null || result.InstalledVersion is null)
             {
                 return;
             }
 
-            _pendingDtosRelease = result.Latest;
+            _pendingDTOSRelease = result.Latest;
 
-            DtosUpdateNoticeModel notice = DtosUpdateNotice.Create(
+            DTOSUpdateNoticeModel notice = DTOSUpdateNotice.Create(
                 result.Latest.Version,
                 result.InstalledVersion,
                 result.Latest.PublishedAtUtc,
                 key => App.GetValueFromItemList(key),
                 CultureInfo.CurrentCulture);
 
-            DtosUpdateInfoBar.Title = notice.Title;
-            DtosUpdateInfoBar.Message = notice.BodyLine;
+            DTOSUpdateInfoBar.Title = notice.Title;
+            DTOSUpdateInfoBar.Message = notice.BodyLine;
             if (notice.HasPublishedLine)
             {
-                DtosUpdatePublished.Text = notice.PublishedLine;
-                DtosUpdatePublished.Visibility = Visibility.Visible;
+                DTOSUpdatePublished.Text = notice.PublishedLine;
+                DTOSUpdatePublished.Visibility = Visibility.Visible;
             }
             else
             {
-                DtosUpdatePublished.Text = string.Empty;
-                DtosUpdatePublished.Visibility = Visibility.Collapsed;
+                DTOSUpdatePublished.Text = string.Empty;
+                DTOSUpdatePublished.Visibility = Visibility.Collapsed;
             }
 
-            DtosViewReleaseButton.Content = notice.ViewReleaseLabel;
-            DtosRemindLaterButton.Content = notice.RemindLaterLabel;
-            DtosSkipVersionButton.Content = notice.SkipVersionLabel;
-            DtosUpdateInfoBar.IsOpen = true;
+            DTOSViewReleaseButton.Content = notice.ViewReleaseLabel;
+            DTOSRemindLaterButton.Content = notice.RemindLaterLabel;
+            DTOSSkipVersionButton.Content = notice.SkipVersionLabel;
+            DTOSUpdateInfoBar.IsOpen = true;
         }
 
-        private async void DtosViewReleaseButton_Click(object sender, RoutedEventArgs e)
+        private async void DTOSViewReleaseButton_Click(object sender, RoutedEventArgs e)
         {
-            await CommunityLinks.LaunchUriAsync(DtosReleaseUrl.ResolveSafeOpenUrl());
+            await CommunityLinks.LaunchUriAsync(DTOSReleaseUrl.ResolveSafeOpenUrl());
         }
 
-        private void DtosRemindLaterButton_Click(object sender, RoutedEventArgs e)
+        private void DTOSRemindLaterButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_pendingDtosRelease is not null)
+            if (_pendingDTOSRelease is not null)
             {
-                DtosUpdateChecker.Default.RemindLater(_pendingDtosRelease);
+                DTOSUpdateChecker.Default.RemindLater(_pendingDTOSRelease);
             }
 
-            DtosUpdateInfoBar.IsOpen = false;
-            _pendingDtosRelease = null;
+            DTOSUpdateInfoBar.IsOpen = false;
+            _pendingDTOSRelease = null;
         }
 
-        private void DtosSkipVersionButton_Click(object sender, RoutedEventArgs e)
+        private void DTOSSkipVersionButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_pendingDtosRelease is not null)
+            if (_pendingDTOSRelease is not null)
             {
-                DtosUpdateChecker.Default.SkipVersion(_pendingDtosRelease);
+                DTOSUpdateChecker.Default.SkipVersion(_pendingDTOSRelease);
             }
 
-            DtosUpdateInfoBar.IsOpen = false;
-            _pendingDtosRelease = null;
+            DTOSUpdateInfoBar.IsOpen = false;
+            _pendingDTOSRelease = null;
         }
 
         private async Task<DTToolKitUpdateCheckResult> RunDTToolKitUpdateCheckAsync(
@@ -314,7 +322,7 @@ namespace DTToolKit
             bool ignoreSessionGate,
             CancellationToken cancellationToken = default)
         {
-            if (Interlocked.CompareExchange(ref _toolkitUpdateCheckRunning, 1, 0) != 0)
+            if (Interlocked.CompareExchange(ref _DTToolKitUpdateCheckRunning, 1, 0) != 0)
             {
                 return new DTToolKitUpdateCheckResult(
                     DTToolKitUpdateCheckOutcome.SkippedThrottled,
@@ -363,7 +371,7 @@ namespace DTToolKit
             }
             finally
             {
-                Interlocked.Exchange(ref _toolkitUpdateCheckRunning, 0);
+                Interlocked.Exchange(ref _DTToolKitUpdateCheckRunning, 0);
             }
         }
 
@@ -397,66 +405,14 @@ namespace DTToolKit
             }
 
             DTToolKitViewReleaseButton.Content = notice.ViewReleaseLabel;
-            DTToolKitViewReleaseButton.Content = "Update now";
+            DTToolKitRemindLaterButton.Content = notice.RemindLaterLabel;
+            DTToolKitSkipVersionButton.Content = notice.SkipVersionLabel;
             DTToolKitUpdateInfoBar.IsOpen = true;
         }
 
         private async void DTToolKitViewReleaseButton_Click(object sender, RoutedEventArgs e)
         {
-            DTToolKitViewReleaseButton.IsEnabled = false;
-            DTToolKitViewReleaseButton.Content = "Downloading update...";
-            try
-            {
-                using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(5) };
-                http.DefaultRequestHeaders.UserAgent.ParseAdd(DTToolKitUpdateConstants.UserAgent);
-                http.DefaultRequestHeaders.Accept.ParseAdd(DTToolKitUpdateConstants.AcceptHeader);
-
-                string json = await http.GetStringAsync(DTToolKitUpdateConstants.ReleasesApiUrl);
-                var doc = System.Text.Json.JsonDocument.Parse(json);
-                string downloadUrl = null;
-                if (doc.RootElement.TryGetProperty("assets", out var assets))
-                {
-                    foreach (var asset in assets.EnumerateArray())
-                    {
-                        string name = asset.GetProperty("name").GetString() ?? "";
-                        if (name.StartsWith("DTToolKit-Setup-", StringComparison.OrdinalIgnoreCase) &&
-                            name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-                        {
-                            downloadUrl = asset.GetProperty("browser_download_url").GetString();
-                            break;
-                        }
-                    }
-                }
-
-                if (string.IsNullOrWhiteSpace(downloadUrl))
-                {
-                    DTToolKitViewReleaseButton.Content = "Update not found";
-                    DTToolKitViewReleaseButton.IsEnabled = true;
-                    return;
-                }
-
-                string tempExe = Path.Combine(Path.GetTempPath(), "DTToolKit-Setup-latest.exe");
-                using (var fs = new FileStream(tempExe, FileMode.Create, FileAccess.Write, FileShare.None))
-                {
-                    using var stream = await http.GetStreamAsync(downloadUrl);
-                    await stream.CopyToAsync(fs);
-                }
-
-                DTToolKitViewReleaseButton.Content = "Installing...";
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                {
-                    FileName = tempExe,
-                    Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /SP-",
-                    UseShellExecute = true
-                });
-                Application.Current.Exit();
-            }
-            catch (Exception ex)
-            {
-                App.logger.Error($"In-app update failed: {ex.Message}");
-                DTToolKitViewReleaseButton.Content = "Update failed";
-                DTToolKitViewReleaseButton.IsEnabled = true;
-            }
+            await CommunityLinks.LaunchUriAsync(DTToolKitReleaseUrl.ResolveSafeOpenUrl());
         }
 
         private void DTToolKitRemindLaterButton_Click(object sender, RoutedEventArgs e)
@@ -628,6 +584,10 @@ namespace DTToolKit
 
             // Navigation Items
             Home.Content = App.GetValueFromItemList("Home");
+            GeneralGroupHeader.Content = App.GetValueFromItemList("Nav_GroupGeneral");
+            DevicesGroupHeader.Content = App.GetValueFromItemList("Nav_GroupDevices");
+            AppsGroupHeader.Content = App.GetValueFromItemList("Nav_GroupApps");
+            WindowsGroupHeader.Content = App.GetValueFromItemList("Nav_GroupWindows");
             NeedsAttentionText.Text = App.GetValueFromItemList("NeedsAttention");
             AudioMixer.Content = App.GetValueFromItemList("AudioMixer");
             InstallerText.Text = App.GetValueFromItemList("Installer");
@@ -1035,33 +995,42 @@ namespace DTToolKit
 
         private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
         {
-            var page = e.SourcePageType;
-            int selectedSection = page == typeof(HomePage) ? 0 :
-                page == typeof(NewProfilePage) ? 3 : page == typeof(SettingsPage) ? 4 :
-                page == typeof(ConfigPage) || page == typeof(SubSection) || page == typeof(AdjustmentsPage) ? 2 : 1;
-            bool overview = selectedSection == 0;
-            AppTitleBar.Height = 44;
-            AppTitle.FontSize = overview ? 14 : 18;
-            SearchBox.Width = overview ? 320 : 230;
-            SectionButtons.Spacing = overview ? 4 : 12;
-            for (int i = 0; i < SectionButtons.Children.Count; i++)
-            {
-                if (SectionButtons.Children[i] is not Button tab) continue;
-                bool active = i == selectedSection;
-                tab.Height = 44;
-                tab.BorderThickness = new Thickness(0, 0, 0, active ? 2 : 0);
-                tab.BorderBrush = (Brush)Application.Current.Resources["DtCopperBrush"];
-                tab.Foreground = (Brush)Application.Current.Resources[active ? "DtCopperBrush" :
-                    overview ? "DtTextSecondaryBrush" : "DtTextPrimaryBrush"];
-            }
-
             if (e.Parameter is string category && !string.IsNullOrWhiteSpace(category))
             {
                 App.CurrentCategory = category;
             }
 
+            App.UpdateDiscordPresence(GetDiscordPresenceState(App.CurrentCategory));
             MarkCurrentTabNewBadgeSeenIfNeeded();
             NavigateTo();
+        }
+
+        private static string GetDiscordPresenceState(string category)
+        {
+            return category switch
+            {
+                "DTToolKit.Views.HomePage" => "Home",
+                "DTToolKit.Views.NeedsAttentionPage" => "Needs Attention",
+                "DTToolKit.Views.AudioMixerPage" => "Audio Mixer",
+                "DTToolKit.Views.AppFetchPage" => "Installer",
+                "DTToolKit.Views.UninstallerPage" => "Uninstaller",
+                "DTToolKit.Views.PowerPlansPage" => "Power Plans",
+                "DTToolKit.Views.GamesPage" => "Games",
+                "DTToolKit.Views.AdjustmentsPage" => "Adjustments",
+                "DTToolKit.Views.GpuPage" => "GPU",
+                "DTToolKit.Views.DisplayPage" => "Display",
+                "DTToolKit.Views.SpecsPage" => "Specs",
+                "DTToolKit.Views.DrivesCleanerPage" => "Drives Cleaner",
+                "Tweaks" => "Tweaks",
+                "General" => "General Configuration",
+                "Interface" => "Interface Tweaks",
+                "Windows" => "Windows Settings",
+                "Advanced" => "Advanced Configuration",
+                "Security" => "Security",
+                "Troubleshooting" => "Restoration",
+                "SettingsPage" => "Settings",
+                _ => "Configuring Windows"
+            };
         }
 
         private void ContentFrame_NavigationFailed(object sender, NavigationFailedEventArgs e)
@@ -1131,13 +1100,86 @@ namespace DTToolKit
             NavigationViewControl.IsPaneOpen = !NavigationViewControl.IsPaneOpen;
         }
 
+        private void TopNav_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not FrameworkElement element || element.Tag is not string requestedTag)
+            {
+                return;
+            }
+
+            if (requestedTag == "SettingsPage")
+            {
+                NavigateToPage(typeof(SettingsPage), "SettingsPage");
+                return;
+            }
+
+            if (requestedTag == "ProfilesPage")
+            {
+                NavigateToPage(typeof(ProfilesPage), "ProfilesPage");
+                return;
+            }
+
+            string tag = requestedTag.StartsWith("Config:", StringComparison.Ordinal)
+                ? requestedTag["Config:".Length..]
+                : requestedTag switch
+                {
+                    "HomePage" => "DTToolKit.Views.HomePage",
+                    "DisplayPage" => "DTToolKit.Views.DisplayPage",
+                    "AudioMixerPage" => "DTToolKit.Views.AudioMixerPage",
+                    "NeedsAttentionPage" => "DTToolKit.Views.NeedsAttentionPage",
+                    "AppFetchPage" => "DTToolKit.Views.AppFetchPage",
+                    "UninstallerPage" => "DTToolKit.Views.UninstallerPage",
+                    "PowerPlansPage" => "DTToolKit.Views.PowerPlansPage",
+                    "GamesPage" => "DTToolKit.Views.GamesPage",
+                    "GpuPage" => "DTToolKit.Views.GpuPage",
+                    "SpecsPage" => "DTToolKit.Views.SpecsPage",
+                    "DrivesCleanerPage" => "DTToolKit.Views.DrivesCleanerPage",
+                    "AdjustmentsPage" => "DTToolKit.Views.AdjustmentsPage",
+                    _ => requestedTag
+                };
+
+            NavigationViewItem? item = NavigationViewControl.MenuItems
+                .OfType<NavigationViewItem>()
+                .FirstOrDefault(candidate => string.Equals(candidate.Tag?.ToString(), tag, StringComparison.Ordinal));
+            if (item is not null)
+            {
+                NavigationViewControl.SelectedItem = item;
+                return;
+            }
+
+            if (tag is "Tweaks" or "General" or "Interface" or "Windows" or "Advanced" or "Security" or "Troubleshooting")
+            {
+                item = NavigationViewControl.MenuItems
+                    .OfType<NavigationViewItem>()
+                    .FirstOrDefault(candidate => string.Equals(candidate.Tag?.ToString(), tag, StringComparison.Ordinal));
+                if (item is not null)
+                {
+                    NavigationViewControl.SelectedItem = item;
+                }
+            }
+        }
+
+        private void DisplayMenuItem_Click(object sender, RoutedEventArgs e) => TopNav_Click(sender, e);
+
 
         /// <summary>
         /// Creates a ContentDialog with the required type
         /// </summary>
         /// <param name="type">type of content dialog</param>
         /// <exception cref="Exception"></exception>
-        public async void ContentDialogContoller(string type)
+        public async Task ContentDialogContoller(string type)
+        {
+            try
+            {
+                await ContentDialogCoreAsync(type);
+            }
+            catch (Exception exception)
+            {
+                App.logger.Error(exception, "[UI] A content dialog could not be shown.");
+            }
+        }
+
+        private async Task ContentDialogCoreAsync(string type)
         {
             string title = "", desc = "", primBtnTxt = "";
             ICommand command = null;
@@ -1220,6 +1262,59 @@ namespace DTToolKit
             {
                 AppWindow.SetIcon(iconPath);
             }
+        }
+
+        /// <summary>
+        /// Ctrl+F jumps to the title-bar search from anywhere in the app.
+        /// </summary>
+        private void RegisterSearchShortcut()
+        {
+            KeyboardAccelerator accelerator = new()
+            {
+                Key = global::Windows.System.VirtualKey.F,
+                Modifiers = global::Windows.System.VirtualKeyModifiers.Control,
+            };
+            accelerator.Invoked += (_, args) =>
+            {
+                FocusSearchBox();
+                args.Handled = true;
+            };
+            RootGrid.KeyboardAccelerators.Add(accelerator);
+
+            // Accelerators registered on the window root are not always reached, so the
+            // bubbling key event is the backstop that makes Ctrl+F dependable.
+            RootGrid.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnRootKeyDown), true);
+        }
+
+        private void OnRootKeyDown(object sender, KeyRoutedEventArgs e)
+        {
+            if (e.Key != global::Windows.System.VirtualKey.F)
+            {
+                return;
+            }
+
+            var control = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.Control);
+            if (!control.HasFlag(global::Windows.UI.Core.CoreVirtualKeyStates.Down))
+            {
+                return;
+            }
+
+            FocusSearchBox();
+            e.Handled = true;
+        }
+
+        private void FocusSearchBox()
+        {
+            SearchBox.Focus(FocusState.Keyboard);
+        }
+
+        /// <summary>
+        /// Switches the seasonal winter decoration on or off without a restart.
+        /// </summary>
+        public void ApplyWinterTheme(bool enabled)
+        {
+            WinterBackdropLayer.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+            WinterTitleBadge.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void SetWindowPosSize()
@@ -1319,9 +1414,40 @@ namespace DTToolKit
         }
 
         #region Search experiment
+        /// <summary>
+        /// Placeholder row shown when nothing matches; it must never navigate.
+        /// </summary>
+        private static readonly string NoSearchResultsPlaceholder = App.GetValueFromItemList("Search_NoResults");
+
         private void AutoSuggestBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
         {
-            var configItem = RootList.Where(item => item.Name == args.SelectedItem.ToString()).FirstOrDefault();
+            ActivateSearchResult(args.SelectedItem?.ToString());
+        }
+
+        private void SearchBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+        {
+            if (args.ChosenSuggestion is string chosen)
+            {
+                ActivateSearchResult(chosen);
+                return;
+            }
+
+            // Enter without picking a row: open the first match so typing a
+            // setting name and pressing Enter is enough.
+            if (sender.ItemsSource is System.Collections.IEnumerable suggestions)
+            {
+                ActivateSearchResult(suggestions.Cast<object>().FirstOrDefault() as string);
+            }
+        }
+
+        private void ActivateSearchResult(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name) || name == NoSearchResultsPlaceholder)
+            {
+                return;
+            }
+
+            var configItem = RootList.Where(item => item.Name == name).FirstOrDefault();
             if (configItem is null) return;
             
             string type = configItem.Type.ToString();
@@ -1382,7 +1508,7 @@ namespace DTToolKit
             }
             
             // Clear the search box after selection
-            sender.Text = string.Empty;
+            SearchBox.Text = string.Empty;
         }
 
         private void AutoSuggestBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
@@ -1406,61 +1532,11 @@ namespace DTToolKit
                 }
                 if (suitableItems.Count == 0)
                 {
-                    suitableItems.Add("No results found");
+                    suitableItems.Add(NoSearchResultsPlaceholder);
                 }
                 sender.ItemsSource = suitableItems;
             }
         }
         #endregion Search experiment
-
-        private void TopNav_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is FrameworkElement fe && fe.Tag is string tag && ContentFrame != null)
-            {
-                if (tag.StartsWith("Config:", StringComparison.Ordinal))
-                {
-                    App.CurrentCategory = tag.Substring("Config:".Length);
-                    ContentFrame.Navigate(typeof(ConfigPage));
-                    return;
-                }
-
-                Type pageType = tag switch
-                {
-                    "HomePage" => typeof(HomePage),
-                    "DisplayPage" => typeof(DisplayPage),
-                    "AudioMixerPage" => typeof(AudioMixerPage),
-                    "NeedsAttentionPage" => typeof(NeedsAttentionPage),
-                    "AppFetchPage" => typeof(AppFetchPage),
-                    "UninstallerPage" => typeof(UninstallerPage),
-                    "PowerPlansPage" => typeof(PowerPlansPage),
-                    "GamesPage" => typeof(GamesPage),
-                    "GpuPage" => typeof(GpuPage),
-                    "SpecsPage" => typeof(SpecsPage),
-                    "DrivesCleanerPage" => typeof(DrivesCleanerPage),
-                    "NewProfilePage" => typeof(NewProfilePage),
-                    "SettingsPage" => typeof(SettingsPage),
-                    "AdjustmentsPage" => typeof(AdjustmentsPage),
-                    _ => null
-                };
-                if (pageType != null)
-                {
-                    string category = tag == "AdjustmentsPage"
-                        ? "DTToolKit.Views.AdjustmentsPage"
-                        : $"DTToolKit.Views.{tag}";
-                    NavigateToPage(pageType, category);
-                }
-            }
-        }
-
-        private void DisplayMenuItem_Click(object sender, RoutedEventArgs e)
-        {
-            if (ContentFrame is null) return;
-            App.CurrentCategory = "DTToolKit.Views.DisplayPage";
-            ContentFrame.Navigate(typeof(DisplayPage), App.CurrentCategory,
-                new Microsoft.UI.Xaml.Media.Animation.EntranceNavigationTransitionInfo());
-            NavigateTo();
-        }
-
     }
 }
-

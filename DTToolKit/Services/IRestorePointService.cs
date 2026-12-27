@@ -36,7 +36,9 @@ namespace DTToolKit.Services
 
     public sealed record RestorePointCreateResult(
         RestorePointOperationStatus Status,
-        uint? SequenceNumber);
+        uint? SequenceNumber,
+        DateTime? LastRestorePointLocal = null,
+        int? FrequencyMinutes = null);
 
     public interface IRestorePointService
     {

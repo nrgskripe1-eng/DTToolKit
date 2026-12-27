@@ -12,7 +12,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class RecentItemsConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\RecentItems";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\RecentItems";
         private const string STATE_VALUE_NAME = "state";
 
         private const string EXPLORER_POLICIES_HKCU_KEY_NAME = @"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer";
@@ -53,7 +53,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.SetValue(ADVANCED_EXPLORER_KEY_NAME, START_TRACK_PROGS_VALUE_NAME, 0, Microsoft.Win32.RegistryValueKind.DWord);
             RegistryHelper.SetValue(ADVANCED_EXPLORER_KEY_NAME, START_TRACK_DOCS_VALUE_NAME, 0, Microsoft.Win32.RegistryValueKind.DWord);
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             CommandPromptHelper.RestartExplorer();
 
@@ -75,7 +75,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.SetValue(ADVANCED_EXPLORER_KEY_NAME, START_TRACK_PROGS_VALUE_NAME, 1, Microsoft.Win32.RegistryValueKind.DWord);
             RegistryHelper.SetValue(ADVANCED_EXPLORER_KEY_NAME, START_TRACK_DOCS_VALUE_NAME, 1, Microsoft.Win32.RegistryValueKind.DWord);
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             CommandPromptHelper.RestartExplorer();
             _recentItemsConfigurationService.CurrentSetting = IsEnabled();

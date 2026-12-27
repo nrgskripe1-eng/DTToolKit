@@ -2,7 +2,7 @@
 
 using System;
 using System.Reflection;
-using DTToolKit.Services.DtosUpdate;
+using DTToolKit.Services.DTOSUpdate;
 
 namespace DTToolKit.Services.DTToolKitUpdate
 {
@@ -16,7 +16,7 @@ namespace DTToolKit.Services.DTToolKitUpdate
             try
             {
                 Version? version = Assembly.GetExecutingAssembly().GetName().Version;
-                return version is null ? null : DtosSemVer.NormalizeDisplay(version.ToString());
+                return version is null ? null : DTOSSemVer.NormalizeDisplay(version.ToString());
             }
             catch (Exception exception)
             {

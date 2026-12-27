@@ -1,5 +1,8 @@
+#nullable enable
+
 using DiscordRPC;
 using NLog;
+using DTToolKit.Utils;
 using System;
 
 namespace DTToolKit.Services
@@ -11,18 +14,10 @@ namespace DTToolKit.Services
     public sealed class DiscordPresenceService : IDisposable
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-        private DiscordRpcClient _client;
-        internal static RichPresence CreatePresence(string largeImageKey) => new RichPresence
-        {
-            Details = "Tweaking System Performance",
-            State = "Configuring Windows Settings",
-            Timestamps = Timestamps.Now,
-            Assets = string.IsNullOrWhiteSpace(largeImageKey) ? null : new Assets
-            {
-                LargeImageKey = largeImageKey,
-                LargeImageText = "Dynamic Tweaks"
-            }
-        };
+        private DiscordRpcClient? _client;
+        private RichPresence? _presence;
+        private bool _isPlayingGame;
+        private string _lastNavigationState = "Configuring Windows";
 
         public bool TryStart(string applicationId, string largeImageKey)
         {
@@ -48,8 +43,32 @@ namespace DTToolKit.Services
                     return false;
                 }
 
-                // Publish once per session. Navigation and game launches stay private.
-                _client.SetPresence(CreatePresence(largeImageKey));
+                Assets? assets = null;
+                if (!string.IsNullOrWhiteSpace(largeImageKey))
+                {
+                    assets = new Assets
+                    {
+                        LargeImageKey = largeImageKey,
+                        LargeImageText = "DTToolKit"
+                    };
+                }
+
+                _presence = new RichPresence
+                {
+                    Details = "Using the best Toolkit",
+                    State = "Configuring Windows",
+                    Timestamps = Timestamps.Now,
+                    Assets = assets,
+                    Buttons = new[]
+                    {
+                        new Button
+                        {
+                            Label = "DTToolKit",
+                            Url = CommunityLinks.DTOSRepoUrl
+                        }
+                    }
+                };
+                _client.SetPresence(_presence);
 
                 Logger.Info("Discord Rich Presence initialized.");
                 return true;
@@ -59,6 +78,83 @@ namespace DTToolKit.Services
                 Logger.Debug(exception, "Discord Rich Presence is unavailable.");
                 Dispose();
                 return false;
+            }
+        }
+
+        public void UpdateState(string state)
+        {
+            if (_client is null || _presence is null || string.IsNullOrWhiteSpace(state))
+            {
+                return;
+            }
+            try
+            {
+                if (!_isPlayingGame)
+                {
+                    _presence.Details = "Using the best Toolkit";
+                    _presence.State = state;
+                    _client.SetPresence(_presence);
+                }
+                else
+                {
+                    _lastNavigationState = state;
+                }
+            }
+            catch (Exception exception)
+            {
+                Logger.Debug(exception, "Discord Rich Presence state update failed.");
+            }
+        }
+
+        /// <summary>
+        /// Shows that the user launched a game through DTToolKit. Fails silently if Discord is unavailable.
+        /// </summary>
+        public void SetPlayingGame(string gameName)
+        {
+            if (_client is null || _presence is null || string.IsNullOrWhiteSpace(gameName))
+            {
+                return;
+            }
+
+            try
+            {
+                if (!_isPlayingGame)
+                {
+                    _lastNavigationState = _presence.State;
+                }
+
+                _isPlayingGame = true;
+                _presence.Details = $"Playing {gameName}";
+                _presence.State = "via DTToolKit";
+                _presence.Timestamps = Timestamps.Now;
+                _client.SetPresence(_presence);
+            }
+            catch (Exception exception)
+            {
+                Logger.Debug(exception, "Discord Rich Presence playing update failed.");
+            }
+        }
+
+        public void ClearPlayingGame()
+        {
+            if (_client is null || _presence is null || !_isPlayingGame)
+            {
+                return;
+            }
+
+            try
+            {
+                _isPlayingGame = false;
+                _presence.Details = "Using the best Toolkit";
+                _presence.State = string.IsNullOrWhiteSpace(_lastNavigationState)
+                    ? "Configuring Windows"
+                    : _lastNavigationState;
+                _presence.Timestamps = Timestamps.Now;
+                _client.SetPresence(_presence);
+            }
+            catch (Exception exception)
+            {
+                Logger.Debug(exception, "Discord Rich Presence clear-playing update failed.");
             }
         }
 
@@ -75,6 +171,8 @@ namespace DTToolKit.Services
             finally
             {
                 _client = null;
+                _presence = null;
+                _isPlayingGame = false;
             }
         }
     }

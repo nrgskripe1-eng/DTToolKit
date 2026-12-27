@@ -1,6 +1,8 @@
+#nullable enable
+
 using DTToolKit.Models;
 using DTToolKit.Services;
-using DTToolKit.Services.DtosUpdate;
+using DTToolKit.Services.DTOSUpdate;
 using DTToolKit.Services.DTToolKitUpdate;
 using DTToolKit.Utils;
 using DTToolKit.ViewModels;
@@ -69,6 +71,9 @@ namespace DTToolKit.Views
             BackgroundToggle.IsOn = KeepBackground_State;
             BackgroundToggle.Toggled += KeepBackground_Toggled;
 
+            WinterThemeToggle.IsOn = WinterThemeHelper.IsEnabled;
+            WinterThemeToggle.Toggled += WinterThemeToggle_Toggled;
+
             DiscordRpcToggle.IsOn = DiscordRpc_State;
             DiscordRpcToggle.Toggled += DiscordRpc_Toggled;
 
@@ -76,9 +81,9 @@ namespace DTToolKit.Views
             // Toggled handler itself, so it must not be attached again here.
             RefreshContextMenuState();
 
-            DtosUpdateNotifyToggle.IsOn = DtosUpdateChecker.Default.Settings.IsEnabled;
-            DtosUpdateNotifyToggle.Toggled += DtosUpdateNotifyToggle_Toggled;
-            RefreshDtosUpdateStatusText();
+            DTOSUpdateNotifyToggle.IsOn = DTOSUpdateChecker.Default.Settings.IsEnabled;
+            DTOSUpdateNotifyToggle.Toggled += DTOSUpdateNotifyToggle_Toggled;
+            RefreshDTOSUpdateStatusText();
 
             DTToolKitUpdateNotifyToggle.IsOn = DTToolKitUpdateChecker.Default.Settings.IsEnabled;
             DTToolKitUpdateNotifyToggle.Toggled += DTToolKitUpdateNotifyToggle_Toggled;
@@ -108,7 +113,7 @@ namespace DTToolKit.Views
             ApplyPreferredGitHubRepositoryUi();
             LoadSystemInformation();
 
-            DtosGitHubLink.NavigateUri = new Uri(CommunityLinks.DtosRepoUrl);
+            DTOSGitHubLink.NavigateUri = new Uri(CommunityLinks.DTOSRepoUrl);
             DiscordCommunityLink.NavigateUri = new Uri(CommunityLinks.DiscordInviteUrl);
 
             Loaded += SettingsPage_Loaded;
@@ -143,6 +148,8 @@ namespace DTToolKit.Views
                 TitleTxt.Text = App.GetValueFromItemList("Settings");
                 BehaviorHeader.Text = App.GetValueFromItemList("Behavior");
                 BackgroundDescription.Header = App.GetValueFromItemList("Settings_BackgroundDesc");
+                WinterThemeCard.Header = App.GetValueFromItemList("Settings_WinterTheme");
+                WinterThemeCard.Description = App.GetValueFromItemList("Settings_WinterThemeDesc");
                 DiscordRpcCard.Header = App.GetValueFromItemList("Settings_DiscordRpc");
                 DiscordRpcCard.Description = App.GetValueFromItemList("Settings_DiscordRpcDesc");
                 ContextMenuCard.Header = App.GetValueFromItemList("Settings_ContextMenu");
@@ -153,19 +160,19 @@ namespace DTToolKit.Views
                 DefaultGitHubRepoCard.Header = App.GetValueFromItemList("Settings_DefaultGitHubRepo");
                 DefaultGitHubRepoCard.Description = App.GetValueFromItemList("Settings_DefaultGitHubRepoDesc");
                 DefaultGitHubRepoDTToolKitItem.Content = App.GetValueFromItemList("Settings_DefaultGitHubRepo_DTToolKit");
-                DefaultGitHubRepoDtosItem.Content = App.GetValueFromItemList("Settings_DefaultGitHubRepo_Dtos");
+                DefaultGitHubRepoDTOSItem.Content = App.GetValueFromItemList("Settings_DefaultGitHubRepo_DTOS");
                 AboutHeader.Text = App.GetValueFromItemList("About");
                 toCloneRepoCard.Header = App.GetValueFromItemList("CloneRepoCard");
                 bugRequestCard.Header = App.GetValueFromItemList("BugReportCard");
                 WarningHeader.Header = App.GetValueFromItemList("WarningHeader");
                 LanguageHeader.Header = App.GetValueFromItemList("Language");
-                DtosUpdateNotifyCard.Header = App.GetValueFromItemList("DtosUpdate_NotifyToggle");
-                DtosUpdateNotifyCard.Description = App.GetValueFromItemList("DtosUpdate_NotifyToggleDesc");
-                DtosUpdateCheckCard.Header = App.GetValueFromItemList("DtosUpdate_CheckNow");
-                DtosUpdateCheckCard.Description = App.GetValueFromItemList("DtosUpdate_CheckNowDesc");
-                DtosCheckUpdateButton.Content = App.GetValueFromItemList("DtosUpdate_CheckNowBtn");
-                DtosViewReleaseButton.Content = App.GetValueFromItemList("DtosUpdate_ViewRelease");
-                RefreshDtosUpdateStatusText();
+                DTOSUpdateNotifyCard.Header = App.GetValueFromItemList("DTOSUpdate_NotifyToggle");
+                DTOSUpdateNotifyCard.Description = App.GetValueFromItemList("DTOSUpdate_NotifyToggleDesc");
+                DTOSUpdateCheckCard.Header = App.GetValueFromItemList("DTOSUpdate_CheckNow");
+                DTOSUpdateCheckCard.Description = App.GetValueFromItemList("DTOSUpdate_CheckNowDesc");
+                DTOSCheckUpdateButton.Content = App.GetValueFromItemList("DTOSUpdate_CheckNowBtn");
+                DTOSViewReleaseButton.Content = App.GetValueFromItemList("DTOSUpdate_ViewRelease");
+                RefreshDTOSUpdateStatusText();
                 DTToolKitUpdateNotifyCard.Header = App.GetValueFromItemList("DTToolKitUpdate_NotifyToggle");
                 DTToolKitUpdateNotifyCard.Description = App.GetValueFromItemList("DTToolKitUpdate_NotifyToggleDesc");
                 DTToolKitUpdateCheckCard.Header = App.GetValueFromItemList("DTToolKitUpdate_CheckNow");
@@ -195,7 +202,7 @@ namespace DTToolKit.Views
                 SystemInformationSnapshot snapshot = detector.Detect();
 
                 WindowsIdentityText.Text = WindowsVersionService.FormatDetected(WindowsVersionService.Current)
-                    + $" • {snapshot.Architecture}";
+                    + $" â€¢ {snapshot.Architecture}";
 
                 if (snapshot.CustomWindowsBuild is not null)
                 {
@@ -233,6 +240,21 @@ namespace DTToolKit.Views
         private void KeepBackground_Toggled(object sender, RoutedEventArgs e)
         {
             SettingsBehaviorHelper.KeepBackground_Toggled(sender, e);
+        }
+
+        private void WinterThemeToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (sender is not ToggleSwitch toggle) return;
+
+            try
+            {
+                WinterThemeHelper.SetEnabled(toggle.IsOn);
+                (App.m_window as MainWindow)?.ApplyWinterTheme(toggle.IsOn);
+            }
+            catch (Exception ex)
+            {
+                App.logger.Error($"Failed to save winter theme state: {ex.Message}");
+            }
         }
 
         private void DiscordRpc_Toggled(object sender, RoutedEventArgs e)
@@ -377,7 +399,7 @@ namespace DTToolKit.Views
             PreferredGitHubRepository preferred = PreferredGitHubRepositorySettings.Get();
             DefaultGitHubRepoCombo.SelectionChanged -= DefaultGitHubRepoCombo_SelectionChanged;
             DefaultGitHubRepoCombo.SelectedItem = preferred == PreferredGitHubRepository.DTOS
-                ? DefaultGitHubRepoDtosItem
+                ? DefaultGitHubRepoDTOSItem
                 : DefaultGitHubRepoDTToolKitItem;
             DefaultGitHubRepoCombo.SelectionChanged += DefaultGitHubRepoCombo_SelectionChanged;
         }
@@ -419,7 +441,7 @@ namespace DTToolKit.Views
             await CommunityLinks.LaunchPreferredNewIssueAsync();
         }
 
-        private void DtosUpdateNotifyToggle_Toggled(object sender, RoutedEventArgs e)
+        private void DTOSUpdateNotifyToggle_Toggled(object sender, RoutedEventArgs e)
         {
             if (sender is not ToggleSwitch toggle)
             {
@@ -428,7 +450,7 @@ namespace DTToolKit.Views
 
             try
             {
-                DtosUpdateChecker.Default.Settings.IsEnabled = toggle.IsOn;
+                DTOSUpdateChecker.Default.Settings.IsEnabled = toggle.IsOn;
             }
             catch (Exception exception)
             {
@@ -436,24 +458,24 @@ namespace DTToolKit.Views
             }
         }
 
-        private async void DtosCheckUpdateButton_Click(object sender, RoutedEventArgs e)
+        private async void DTOSCheckUpdateButton_Click(object sender, RoutedEventArgs e)
         {
-            DtosUpdateStatusText.Text = string.Empty;
-            DtosViewReleaseButton.Visibility = Visibility.Collapsed;
-            DtosUpdateProgressRing.Visibility = Visibility.Visible;
-            DtosCheckUpdateButton.IsEnabled = false;
+            DTOSUpdateStatusText.Text = string.Empty;
+            DTOSViewReleaseButton.Visibility = Visibility.Collapsed;
+            DTOSUpdateProgressRing.Visibility = Visibility.Visible;
+            DTOSCheckUpdateButton.IsEnabled = false;
             CancellationToken cancellationToken = _lifetimeCancellation.Token;
 
             try
             {
-                DtosUpdateCheckResult result;
+                DTOSUpdateCheckResult result;
                 if (App.m_window is MainWindow mainWindow)
                 {
-                    result = await mainWindow.CheckDtosUpdatesFromSettingsAsync(cancellationToken);
+                    result = await mainWindow.CheckDTOSUpdatesFromSettingsAsync(cancellationToken);
                 }
                 else
                 {
-                    result = await DtosUpdateChecker.Default.CheckAsync(
+                    result = await DTOSUpdateChecker.Default.CheckAsync(
                         forceRefresh: true,
                         ignoreSessionGate: true,
                         cancellationToken);
@@ -465,98 +487,96 @@ namespace DTToolKit.Views
                     return;
                 }
 
-                ApplyDtosStatusFromCheckResult(result);
+                ApplyDTOSStatusFromCheckResult(result);
             }
-            catch (OperationCanceledException)
-            {
-            }
+            catch (OperationCanceledException) { /* DTOS update check cancelled when the page closed */ }
             catch (Exception exception)
             {
                 App.logger.Debug(exception, "Manual DTOS update check failed.");
                 if (_isPageLoaded)
                 {
-                    DtosUpdateStatusText.Text = App.GetValueFromItemList("DtosUpdate_CouldNotCheck");
-                    DtosViewReleaseButton.Visibility = Visibility.Collapsed;
+                    DTOSUpdateStatusText.Text = App.GetValueFromItemList("DTOSUpdate_CouldNotCheck");
+                    DTOSViewReleaseButton.Visibility = Visibility.Collapsed;
                 }
             }
             finally
             {
                 if (_isPageLoaded && !cancellationToken.IsCancellationRequested)
                 {
-                    DtosUpdateProgressRing.Visibility = Visibility.Collapsed;
-                    DtosCheckUpdateButton.IsEnabled = true;
+                    DTOSUpdateProgressRing.Visibility = Visibility.Collapsed;
+                    DTOSCheckUpdateButton.IsEnabled = true;
                 }
             }
         }
 
-        private async void DtosViewReleaseButton_Click(object sender, RoutedEventArgs e)
+        private async void DTOSViewReleaseButton_Click(object sender, RoutedEventArgs e)
         {
-            await CommunityLinks.LaunchUriAsync(DtosReleaseUrl.ResolveSafeOpenUrl());
+            await CommunityLinks.LaunchUriAsync(DTOSReleaseUrl.ResolveSafeOpenUrl());
         }
 
-        private void RefreshDtosUpdateStatusText()
+        private void RefreshDTOSUpdateStatusText()
         {
-            DtosUpdateSettingsDocument snapshot = DtosUpdateChecker.Default.Settings.Snapshot();
-            string installed = DtosUpdateChecker.InstalledVersionProvider();
+            DTOSUpdateSettingsDocument snapshot = DTOSUpdateChecker.Default.Settings.Snapshot();
+            string? installed = DTOSUpdateChecker.InstalledVersionProvider();
 
             if (snapshot.CachedRelease is null && snapshot.LastSuccessfulCheckUtc is null)
             {
-                DtosUpdateStatusText.Text = App.GetValueFromItemList("DtosUpdate_NeverChecked");
-                DtosViewReleaseButton.Visibility = Visibility.Collapsed;
+                DTOSUpdateStatusText.Text = App.GetValueFromItemList("DTOSUpdate_NeverChecked");
+                DTOSViewReleaseButton.Visibility = Visibility.Collapsed;
                 return;
             }
 
-            DtosUpdateAvailability status = DtosUpdateDecision.GetUpdateStatus(
+            DTOSUpdateAvailability status = DTOSUpdateDecision.GetUpdateStatus(
                 installed,
                 snapshot.CachedRelease);
-            bool skipped = DtosUpdateDecision.IsVersionSkipped(snapshot.CachedRelease, snapshot);
-            DtosUpdateStatusText.Text = DtosUpdateDecision.FormatSettingsStatusText(
+            bool skipped = DTOSUpdateDecision.IsVersionSkipped(snapshot.CachedRelease, snapshot);
+            DTOSUpdateStatusText.Text = DTOSUpdateDecision.FormatSettingsStatusText(
                 status,
                 installed,
                 snapshot.CachedRelease,
                 skipped,
                 key => App.GetValueFromItemList(key));
-            DtosViewReleaseButton.Visibility =
-                status == DtosUpdateAvailability.UpdateAvailable
+            DTOSViewReleaseButton.Visibility =
+                status == DTOSUpdateAvailability.UpdateAvailable
                     ? Visibility.Visible
                     : Visibility.Collapsed;
         }
 
-        private void ApplyDtosStatusFromCheckResult(DtosUpdateCheckResult result)
+        private void ApplyDTOSStatusFromCheckResult(DTOSUpdateCheckResult result)
         {
-            DtosUpdateSettingsDocument snapshot = DtosUpdateChecker.Default.Settings.Snapshot();
+            DTOSUpdateSettingsDocument snapshot = DTOSUpdateChecker.Default.Settings.Snapshot();
 
-            if (result.Outcome is DtosUpdateCheckOutcome.Failed
-                or DtosUpdateCheckOutcome.SkippedRateLimited)
+            if (result.Outcome is DTOSUpdateCheckOutcome.Failed
+                or DTOSUpdateCheckOutcome.SkippedRateLimited)
             {
-                DtosUpdateStatusText.Text = App.GetValueFromItemList("DtosUpdate_CouldNotCheck");
-                DtosViewReleaseButton.Visibility = Visibility.Collapsed;
+                DTOSUpdateStatusText.Text = App.GetValueFromItemList("DTOSUpdate_CouldNotCheck");
+                DTOSViewReleaseButton.Visibility = Visibility.Collapsed;
                 return;
             }
 
-            if (result.Outcome == DtosUpdateCheckOutcome.SkippedNotDtos)
+            if (result.Outcome == DTOSUpdateCheckOutcome.SkippedNotDTOS)
             {
-                DtosUpdateStatusText.Text = App.GetValueFromItemList("DtosUpdate_NotDetected");
-                DtosViewReleaseButton.Visibility = Visibility.Collapsed;
+                DTOSUpdateStatusText.Text = App.GetValueFromItemList("DTOSUpdate_NotDetected");
+                DTOSViewReleaseButton.Visibility = Visibility.Collapsed;
                 return;
             }
 
-            DtosCachedRelease latest = result.Latest ?? snapshot.CachedRelease;
-            DtosUpdateAvailability status = result.Outcome switch
+            DTOSCachedRelease? latest = result.Latest ?? snapshot.CachedRelease;
+            DTOSUpdateAvailability status = result.Outcome switch
             {
-                DtosUpdateCheckOutcome.NoReleases => DtosUpdateAvailability.Unknown,
-                _ => DtosUpdateDecision.GetUpdateStatus(result.InstalledVersion, latest),
+                DTOSUpdateCheckOutcome.NoReleases => DTOSUpdateAvailability.Unknown,
+                _ => DTOSUpdateDecision.GetUpdateStatus(result.InstalledVersion, latest),
             };
 
-            bool skipped = DtosUpdateDecision.IsVersionSkipped(latest, snapshot);
-            DtosUpdateStatusText.Text = DtosUpdateDecision.FormatSettingsStatusText(
+            bool skipped = DTOSUpdateDecision.IsVersionSkipped(latest, snapshot);
+            DTOSUpdateStatusText.Text = DTOSUpdateDecision.FormatSettingsStatusText(
                 status,
                 result.InstalledVersion,
                 latest,
                 skipped,
                 key => App.GetValueFromItemList(key));
-            DtosViewReleaseButton.Visibility =
-                status == DtosUpdateAvailability.UpdateAvailable
+            DTOSViewReleaseButton.Visibility =
+                status == DTOSUpdateAvailability.UpdateAvailable
                     ? Visibility.Visible
                     : Visibility.Collapsed;
         }
@@ -609,9 +629,7 @@ namespace DTToolKit.Views
 
                 ApplyDTToolKitStatusFromCheckResult(result);
             }
-            catch (OperationCanceledException)
-            {
-            }
+            catch (OperationCanceledException) { /* DTToolKit update check cancelled when the page closed */ }
             catch (Exception exception)
             {
                 App.logger.Debug(exception, "Manual DTToolKit update check failed.");
@@ -639,7 +657,7 @@ namespace DTToolKit.Views
         private void RefreshDTToolKitUpdateStatusText()
         {
             DTToolKitUpdateSettingsDocument snapshot = DTToolKitUpdateChecker.Default.Settings.Snapshot();
-            string installed = DTToolKitUpdateChecker.InstalledVersionProvider();
+            string? installed = DTToolKitUpdateChecker.InstalledVersionProvider();
 
             if (snapshot.CachedRelease is null && snapshot.LastSuccessfulCheckUtc is null)
             {
@@ -679,7 +697,7 @@ namespace DTToolKit.Views
                 return;
             }
 
-            DTToolKitCachedRelease latest = result.Latest ?? snapshot.CachedRelease;
+            DTToolKitCachedRelease? latest = result.Latest ?? snapshot.CachedRelease;
             DTToolKitUpdateAvailability status = result.Outcome switch
             {
                 DTToolKitUpdateCheckOutcome.NoReleases => DTToolKitUpdateAvailability.Unknown,
@@ -745,19 +763,6 @@ namespace DTToolKit.Views
         }
         #endregion experiments
 
-
-        private void Section_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
-        {
-            GeneralRows.Visibility = BehaviorHeader.Visibility = ReferenceEquals(sender, GeneralTab) ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
-            SteamGridDbCard.Visibility = ReferenceEquals(sender, IntegrationsTab) ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
-            AboutSection.Visibility = ReferenceEquals(sender, IntegrationsTab) ? Microsoft.UI.Xaml.Visibility.Collapsed : Microsoft.UI.Xaml.Visibility.Visible;
-            foreach (var tab in new[] { GeneralTab, IntegrationsTab, AboutTab })
-            {
-                tab.CornerRadius = new Microsoft.UI.Xaml.CornerRadius(0);
-                tab.BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["DtCopperBrush"];
-                tab.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources[ReferenceEquals(tab, sender) ? "DtCopperBrush" : "DtTextSecondaryBrush"];
-                tab.BorderThickness = new Microsoft.UI.Xaml.Thickness(0,0,0,ReferenceEquals(tab, sender) ? 3 : 0);
-            }
-        }
     }
 }
+

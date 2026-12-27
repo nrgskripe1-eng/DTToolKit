@@ -14,14 +14,17 @@ namespace DTToolKit.Services
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private const string ReleasesApiUrl = "";
-        private const string ReleasesPageUrl = DTToolKit.Utils.CommunityLinks.SupportUrl;
+        private const string ReleasesPageUrl = "https://dynamictweaks.netlify.app/";
         private static readonly HttpClient Client = CreateHttpClient();
 
         public static string ReleasesUrl => ReleasesPageUrl;
 
         public async Task<GitHubRelease?> GetLatestReleaseAsync(CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrEmpty(ReleasesApiUrl)) return null;
+            cancellationToken.ThrowIfCancellationRequested();
+            if (string.IsNullOrWhiteSpace(ReleasesApiUrl))
+                return null;
+
             try
             {
                 string json = await Client.GetStringAsync($"{ReleasesApiUrl}/latest", cancellationToken);
@@ -40,8 +43,11 @@ namespace DTToolKit.Services
 
         public async Task<List<GitHubRelease>> GetRecentReleasesAsync(int count = 3, CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrEmpty(ReleasesApiUrl)) return new();
             List<GitHubRelease> releases = new();
+            cancellationToken.ThrowIfCancellationRequested();
+            if (string.IsNullOrWhiteSpace(ReleasesApiUrl))
+                return releases;
+
             try
             {
                 string json = await Client.GetStringAsync($"{ReleasesApiUrl}?per_page={count}", cancellationToken);
@@ -154,13 +160,7 @@ namespace DTToolKit.Services
                     return "No release notes available.";
                 }
 
-                string trimmed = Body.Trim();
-                if (trimmed.Length <= 300)
-                {
-                    return trimmed;
-                }
-
-                return trimmed[..297] + "...";
+                return ReleaseNotesText.Summarize(Body, Name);
             }
         }
     }

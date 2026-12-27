@@ -1,3 +1,5 @@
+#nullable enable
+
 using Microsoft.Extensions.DependencyInjection;
 using DTToolKit.Stores;
 using DTToolKit.Utils;
@@ -7,7 +9,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     internal class AppStoreArchivingConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\AppStoreArchiving";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\AppStoreArchiving";
         private const string STATE_VALUE_NAME = "state";
 
         private const string APPX_KEY_NAME = @"HKLM\Software\Policies\Microsoft\Windows\Appx";
@@ -26,7 +28,7 @@ namespace DTToolKit.Services.ConfigurationServices
         {
             RegistryHelper.SetValue(APPX_KEY_NAME, ALLOW_AUTOMATIC_APP_ARCHIVING_VALUE_NAME, 0, Microsoft.Win32.RegistryValueKind.DWord);
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _appStoreArchivingConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -35,7 +37,7 @@ namespace DTToolKit.Services.ConfigurationServices
         {
             RegistryHelper.SetValue(APPX_KEY_NAME, ALLOW_AUTOMATIC_APP_ARCHIVING_VALUE_NAME, 1, Microsoft.Win32.RegistryValueKind.DWord);
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _appStoreArchivingConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -44,7 +46,7 @@ namespace DTToolKit.Services.ConfigurationServices
         {
             try
             {
-                object value = RegistryHelper.GetValue(APPX_KEY_NAME, ALLOW_AUTOMATIC_APP_ARCHIVING_VALUE_NAME);
+                object? value = RegistryHelper.GetValue(APPX_KEY_NAME, ALLOW_AUTOMATIC_APP_ARCHIVING_VALUE_NAME);
                 // Microsoft documents 0=deny, 1=enable and 65535/not present as
                 // the default user-controlled behavior.
                 return value is null

@@ -1,16 +1,16 @@
 #define MyAppName "DTToolKit"
 #ifndef MyAppVersion
-#define MyAppVersion "1.8.0"
+#define MyAppVersion "1.9.1"
 #endif
 #define MyAppPublisher "Dynamic Tweaks"
 #define MyAppURL "https://dynamictweaks.netlify.app/"
 #define MyAppExeName "DTToolKit.exe"
-#define AppChannel "Beta"
+#define AppChannel "Stable"
 
 [Setup]
 ; AppId is the stable GUID used by Inno Setup for upgrade detection.
 ; NEVER change this GUID between versions — only change AppVersion.
-AppId={{89F72047-4423-4FF7-98C1-9EA646ED8BE4}
+AppId={{FE4CD776-C158-49D7-8B5F-F73D3D342E8C}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
@@ -22,7 +22,7 @@ VersionInfoVersion={#MyAppVersion}
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription={#MyAppName} Setup
 VersionInfoProductName={#MyAppName}
-DefaultDirName={autopf}\Dynamic Tweaks\{#MyAppName}
+DefaultDirName={autopf}\DTToolKit\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableDirPage=no
 DisableProgramGroupPage=yes
@@ -32,7 +32,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 UninstallDisplayName={#MyAppName}
 UninstallDisplayIcon={app}\{#MyAppExeName}
-SetupIconFile=..\DTToolKit\Assets\Logo\DTToolKit.ico
+SetupIconFile=..\DTToolKit\assets\logo\DTToolKit.ico
 WizardImageFile=DTToolKit\Assets\WizardImage.bmp
 WizardSmallImageFile=DTToolKit\Assets\WizardSmallImage.bmp
 LicenseFile=..\LICENSE
@@ -63,8 +63,6 @@ Name: "{commonappdata}\DTToolKit\Profiles"; Permissions: users-modify; Flags: un
 [Files]
 ; Exclude PDBs — they can embed the build machine's absolute source paths.
 Source: "..\artifacts\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pdb"
-Source: "..\LICENSE-MIT.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "DTToolKit\*"; DestDir: "{commonappdata}\DTToolKit"; Flags: ignoreversion recursesubdirs createallsubdirs
 
@@ -73,7 +71,7 @@ Source: "DTToolKit\*"; DestDir: "{commonappdata}\DTToolKit"; Flags: ignoreversio
 ; still be needed for a later verified revert after reinstall.
 Root: HKLM; Subkey: "Software\DTToolKit"; ValueType: string; ValueName: "Channel"; ValueData: "{#AppChannel}"; Flags: uninsdeletevalue
 Root: HKLM; Subkey: "Software\DTToolKit"; ValueType: string; ValueName: "Version"; ValueData: "{#MyAppVersion}"; Flags: uninsdeletevalue
-; Language defaults to English in the app after data migration.
+Root: HKLM; Subkey: "Software\DTToolKit"; ValueType: string; ValueName: "lang"; ValueData: "en_us"; Flags: createvalueifdoesntexist
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"
@@ -83,12 +81,6 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDi
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent runascurrentuser
 
 [InstallDelete]
-Type: files; Name: "{app}\assets\PowerPlans\Kwanteks Desktop OLED.pow"; Check: IsUnmodifiedAsset('PowerPlans\Kwanteks Desktop OLED.pow', '28A928CB095ADE5BB633AB319DF89B627B315EC3ABE67390759767D97534B858')
-Type: files; Name: "{app}\assets\PowerPlans\Kwanteks Desktop.pow"; Check: IsUnmodifiedAsset('PowerPlans\Kwanteks Desktop.pow', 'CB7678DA414DB1B914A8D01CC1C4B0EF67D68275E5CA79261C510D9479BFE2E7')
-Type: files; Name: "{app}\assets\PowerPlans\Kwanteks Laptop OLED.pow"; Check: IsUnmodifiedAsset('PowerPlans\Kwanteks Laptop OLED.pow', 'A7377ABBE50D3DEFDC453E500C14173D9A937CC13B15FAFA5F1FE60F2663F86D')
-Type: files; Name: "{app}\assets\PowerPlans\Kwanteks Laptop.pow"; Check: IsUnmodifiedAsset('PowerPlans\Kwanteks Laptop.pow', 'A7806CF30E94B6CC5778A30079144B2D47FB2E5F36FED8E9BDDC97C1FCE8F366')
-Type: files; Name: "{app}\assets\NvidiaProfiles\Synergy.nip"; Check: IsUnmodifiedAsset('NvidiaProfiles\Synergy.nip', '84F9AF696C707B1112FAD9A04CA1EE9D750FCCAD9C8023D10CE0CD859ACD30B9')
-
 ; Retired files from earlier FE4 DTToolKit builds. These are exact
 ; installer-owned paths only; Profiles, snapshots, and unknown legacy folders
 ; are never removed.
@@ -136,22 +128,6 @@ const
   MODE_REPAIR = 2;
   MODE_DOWNGRADE = 3;
 
-function IsUnmodifiedAsset(RelativeName, ExpectedHash: String): Boolean;
-var
-  Asset: String;
-begin
-  Result := False;
-  Asset := ExpandConstant('{app}\assets\') + RelativeName;
-  if FileExists(Asset) then
-  begin
-    try
-      Result := CompareText(GetSHA256OfFile(Asset), ExpectedHash) = 0;
-    except
-      Log('Preserving unreadable asset: ' + Asset);
-    end;
-  end;
-end;
-
 function LegacyDTToolKitInstalled(): Boolean;
 var
   DisplayName: String;
@@ -174,8 +150,8 @@ begin
       'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{98A41650-0BAA-476E-A372-01B5FB0A76FA}_is1',
       'DisplayVersion',
       DisplayVersion) and
-    (CompareText(Trim(DisplayName), 'Syntoolkit') = 0) and
-    (CompareText(Trim(Publisher), 'Kwanteks') = 0) and
+    (CompareText(Trim(DisplayName), 'DTToolKit') = 0) and
+    (CompareText(Trim(Publisher), 'Dynamic Tweaks') = 0) and
     (CompareText(Trim(DisplayVersion), '1.5.0') = 0);
 end;
 
@@ -188,7 +164,7 @@ begin
     Result := Trim(Version)
   else if RegQueryStringValue(
       HKLM64,
-      'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{89F72047-4423-4FF7-98C1-9EA646ED8BE4}_is1',
+      'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{FE4CD776-C158-49D7-8B5F-F73D3D342E8C}_is1',
       'DisplayVersion',
       Version) then
     Result := Trim(Version);
@@ -247,6 +223,19 @@ begin
   end;
 end;
 
+function IsVersionSyncDowngrade(): Boolean;
+begin
+  // Pre-reset builds used 1.1 through 1.9. The synced series restarts at 1.0,
+  // so Setup must be allowed to install 1.0 over those versions, including
+  // silent in-app updates.
+  Result :=
+    (ParseVersionPart(InstalledVersion, 0) = 1) and
+    (ParseVersionPart(InstalledVersion, 1) >= 1) and
+    (ParseVersionPart(InstalledVersion, 1) <= 9) and
+    (ParseVersionPart(InstallerVersion, 0) = 1) and
+    (ParseVersionPart(InstallerVersion, 1) = 0);
+end;
+
 function DetermineUpgradeMode(): Integer;
 var
   Comparison: Integer;
@@ -276,31 +265,34 @@ begin
   Result := True;
   if not IsWin64 then
   begin
-    MsgBox('{#MyAppName} requires a 64-bit version of Windows.', mbError, MB_OK);
+    SuppressibleMsgBox('{#MyAppName} requires a 64-bit version of Windows.', mbError, MB_OK, IDOK);
     Result := False;
     exit;
   end;
 
   UpgradeMode := DetermineUpgradeMode();
 
+  // The DTOS playbook runs Setup with /VERYSILENT /SUPPRESSMSGBOXES. A plain
+  // MsgBox ignores those switches and leaves the playbook waiting behind its window,
+  // so every message here must be a SuppressibleMsgBox.
   case UpgradeMode of
     MODE_UPGRADE:
       begin
-        MsgBox(
+        SuppressibleMsgBox(
           'Updating {#MyAppName}' + #13#10 + #13#10 +
           'Installed version: ' + InstalledVersion + #13#10 +
           'New version: ' + InstallerVersion + #13#10 + #13#10 +
           'Your settings and profiles will be preserved.',
-          mbInformation, MB_OK);
+          mbInformation, MB_OK, IDOK);
       end;
 
     MODE_REPAIR:
       begin
-        Response := MsgBox(
+        Response := SuppressibleMsgBox(
           '{#MyAppName} ' + InstallerVersion + ' is already installed.' + #13#10 + #13#10 +
           'Would you like to repair the installation?' + #13#10 +
           '(This will reinstall application files without removing your settings or profiles.)',
-          mbConfirmation, MB_YESNO);
+          mbConfirmation, MB_YESNO, IDYES);
         if Response <> IDYES then
         begin
           Result := False;
@@ -310,13 +302,25 @@ begin
 
     MODE_DOWNGRADE:
       begin
-        Response := MsgBox(
-          'A newer version is already installed!' + #13#10 + #13#10 +
-          'Installed version: ' + InstalledVersion + #13#10 +
-          'This installer version: ' + InstallerVersion + #13#10 + #13#10 +
-          'Downgrading is not recommended and may cause issues.' + #13#10 +
-          'Are you sure you want to continue?',
-          mbError, MB_YESNO);
+        if IsVersionSyncDowngrade() then
+        begin
+          Response := SuppressibleMsgBox(
+            'Setup will install {#MyAppName} ' + InstallerVersion + ' over ' + InstalledVersion + '.' + #13#10 + #13#10 +
+            'This moves the app onto the synced 1.0 version series.' + #13#10 +
+            'Your settings and profiles will be preserved.' + #13#10 + #13#10 +
+            'Continue?',
+            mbConfirmation, MB_YESNO, IDYES);
+        end
+        else
+        begin
+          Response := SuppressibleMsgBox(
+            'A newer version is already installed!' + #13#10 + #13#10 +
+            'Installed version: ' + InstalledVersion + #13#10 +
+            'This installer version: ' + InstallerVersion + #13#10 + #13#10 +
+            'Downgrading is not recommended and may cause issues.' + #13#10 +
+            'Are you sure you want to continue?',
+            mbError, MB_YESNO, IDNO);
+        end;
         if Response <> IDYES then
         begin
           Result := False;
@@ -327,12 +331,13 @@ begin
 
   if LegacyDTToolKitInstalled() then
   begin
-    MsgBox(
-      'An older toolkit 1.5.0 registration was found.' + #13#10 + #13#10 +
+    SuppressibleMsgBox(
+      'An older Dynamic Tweaks DTToolKit 1.5.0 registration was found.' + #13#10 + #13#10 +
       'This Setup will install DTToolKit side by side in its isolated DTToolKit folder. It will not delete, overwrite, or run the older product or its support files.' + #13#10 + #13#10 +
       'Original legacy profiles remain untouched. On first launch, DTToolKit will copy valid profile JSON into its isolated DTToolKit profile folder without applying it. Review the older product separately before uninstalling it, especially on a customized Windows or Playbook installation.',
       mbInformation,
-      MB_OK);
+      MB_OK,
+      IDOK);
   end;
 end;
 
@@ -342,8 +347,8 @@ var
 begin
   for Attempt := 1 to Attempts do
   begin
-    if (not CheckForMutexes('Global\DTToolKit-89F72047-4423-4FF7-98C1-9EA646ED8BE4')) and
-       (not CheckForMutexes('DTToolKit-89F72047-4423-4FF7-98C1-9EA646ED8BE4')) then
+    if (not CheckForMutexes('Global\DTToolKit-FE4CD776-C158-49D7-8B5F-F73D3D342E8C')) and
+       (not CheckForMutexes('DTToolKit-FE4CD776-C158-49D7-8B5F-F73D3D342E8C')) then
     begin
       Result := True;
       exit;
@@ -352,8 +357,8 @@ begin
     Sleep(100);
   end;
 
-  Result := (not CheckForMutexes('Global\DTToolKit-89F72047-4423-4FF7-98C1-9EA646ED8BE4')) and
-            (not CheckForMutexes('DTToolKit-89F72047-4423-4FF7-98C1-9EA646ED8BE4'));
+  Result := (not CheckForMutexes('Global\DTToolKit-FE4CD776-C158-49D7-8B5F-F73D3D342E8C')) and
+            (not CheckForMutexes('DTToolKit-FE4CD776-C158-49D7-8B5F-F73D3D342E8C'));
 end;
 
 function ForceCloseInstalledDTToolKit(AppPath: String): Boolean;
@@ -421,7 +426,7 @@ begin
   // the uninstall registration, falling back to the new folder.
   if RegQueryStringValue(
       HKLM64,
-      'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{89F72047-4423-4FF7-98C1-9EA646ED8BE4}_is1',
+      'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{FE4CD776-C158-49D7-8B5F-F73D3D342E8C}_is1',
       'InstallLocation',
       Location) and (Location <> '') then
   begin
@@ -437,8 +442,8 @@ var
   ResultCode: Integer;
   AppPath: String;
 begin
-  if (not CheckForMutexes('Global\DTToolKit-89F72047-4423-4FF7-98C1-9EA646ED8BE4')) and
-     (not CheckForMutexes('DTToolKit-89F72047-4423-4FF7-98C1-9EA646ED8BE4')) then
+  if (not CheckForMutexes('Global\DTToolKit-FE4CD776-C158-49D7-8B5F-F73D3D342E8C')) and
+     (not CheckForMutexes('DTToolKit-FE4CD776-C158-49D7-8B5F-F73D3D342E8C')) then
   begin
     Result := True;
     exit;
@@ -488,13 +493,13 @@ end;
 procedure RunPostInstallPreparation();
 var
   AppRoot: String;
-  SupportRoot: String;
+  DTToolKitRoot: String;
   MissingFiles: String;
   StateText: String;
   LogText: String;
 begin
   AppRoot := ExpandConstant('{app}');
-  SupportRoot := ExpandConstant('{commonappdata}\DTToolKit');
+  DTToolKitRoot := ExpandConstant('{commonappdata}\DTToolKit');
   MissingFiles := '';
 
   RequireInstalledFile(AppRoot + '\{#MyAppExeName}', MissingFiles);
@@ -502,37 +507,37 @@ begin
   RequireInstalledFile(AppRoot + '\assets\Fonts\OFL-Archivo.txt', MissingFiles);
   RequireInstalledFile(AppRoot + '\inpoutx64.dll', MissingFiles);
   RequireInstalledFile(AppRoot + '\inpoutx64.sys', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Assets\DTToolKit.ico', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Assets\Blank.ico', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Assets\DTToolKit.ico', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Assets\Blank.ico', MissingFiles);
 
-  RequireInstalledFile(SupportRoot + '\ConfigurationServices\ContextMenuTerminals\ContextMenuTerminals_0.reg', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\ConfigurationServices\ContextMenuTerminals\ContextMenuTerminals_1.reg', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\ConfigurationServices\ContextMenuTerminals\ContextMenuTerminals_2.reg', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\ConfigurationServices\Mitigations\Mitigations_0.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\ConfigurationServices\Mitigations\Mitigations_1.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\ConfigurationServices\Mitigations\Mitigations_2.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\ConfigurationServices\SafeMode\SafeMode_0.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\ConfigurationServices\SafeMode\SafeMode_1.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\ConfigurationServices\SafeMode\SafeMode_2.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\ConfigurationServices\SafeMode\SafeMode_3.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\ConfigurationServices\ShortcutIcon\ShortcutIcon_1.reg', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\ConfigurationServices\ShortcutIcon\ShortcutIcon_2.reg', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\ConfigurationServices\ShortcutIcon\ShortcutIcon_3.reg', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\ConfigurationServices\ContextMenuTerminals\ContextMenuTerminals_0.reg', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\ConfigurationServices\ContextMenuTerminals\ContextMenuTerminals_1.reg', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\ConfigurationServices\ContextMenuTerminals\ContextMenuTerminals_2.reg', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\ConfigurationServices\Mitigations\Mitigations_0.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\ConfigurationServices\Mitigations\Mitigations_1.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\ConfigurationServices\Mitigations\Mitigations_2.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\ConfigurationServices\SafeMode\SafeMode_0.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\ConfigurationServices\SafeMode\SafeMode_1.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\ConfigurationServices\SafeMode\SafeMode_2.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\ConfigurationServices\SafeMode\SafeMode_3.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\ConfigurationServices\ShortcutIcon\ShortcutIcon_1.reg', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\ConfigurationServices\ShortcutIcon\ShortcutIcon_2.reg', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\ConfigurationServices\ShortcutIcon\ShortcutIcon_3.reg', MissingFiles);
 
-  RequireInstalledFile(SupportRoot + '\Scripts\toggleDefender.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Scripts\vbsCurrentConfig.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Scripts\viewBootValues.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Scripts\VBS\Disable VBS (default).bat', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Scripts\VBS\Enable VBS.bat', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Scripts\NVidia\DisableNVIDIADisplayContainerLS.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Scripts\NVidia\EnableNVIDIADisplayContainerLS.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Scripts\NVidia\NVIDIADisplayContainerState.ps1', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Scripts\SecurityHealthTray\AddTray.reg', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Scripts\SecurityHealthTray\RemoveTray.reg', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Scripts\Troubleshooting\Repair Windows Installer.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Scripts\Troubleshooting\Repair Windows Components.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Scripts\Troubleshooting\Telemetry Components.cmd', MissingFiles);
-  RequireInstalledFile(SupportRoot + '\Scripts\Troubleshooting\TroubleshootingNetwork\WindowsDefaults.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\toggleDefender.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\vbsCurrentConfig.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\viewBootValues.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\VBS\Disable VBS (default).bat', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\VBS\Enable VBS.bat', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\NVidia\DisableNVIDIADisplayContainerLS.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\NVidia\EnableNVIDIADisplayContainerLS.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\NVidia\NVIDIADisplayContainerState.ps1', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\SecurityHealthTray\AddTray.reg', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\SecurityHealthTray\RemoveTray.reg', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\Troubleshooting\Repair Windows Installer.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\Troubleshooting\Repair Windows Components.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\Troubleshooting\Telemetry Components.cmd', MissingFiles);
+  RequireInstalledFile(DTToolKitRoot + '\Scripts\Troubleshooting\TroubleshootingNetwork\WindowsDefaults.cmd', MissingFiles);
 
   if MissingFiles <> '' then
   begin
@@ -548,15 +553,15 @@ begin
     'SchemaVersion=1' + #13#10 +
     'Version={#MyAppVersion}' + #13#10 +
     'ApplicationPath=' + AppRoot + #13#10 +
-    'DataPath=' + SupportRoot + #13#10 +
+    'DataPath=' + DTToolKitRoot + #13#10 +
     'Completed=1' + #13#10;
-  if not SaveStringToFile(SupportRoot + '\InstallState.ini', StateText, False) then
+  if not SaveStringToFile(DTToolKitRoot + '\InstallState.ini', StateText, False) then
     RaiseException('DTToolKit Setup could not write its installation state.');
 
   LogText :=
     'DTToolKit {#MyAppVersion} support payload validated by Setup.' + #13#10 +
     'No tweak, power plan, service, registry, Bluetooth, or Xbox action was executed.' + #13#10;
-  if not SaveStringToFile(SupportRoot + '\PostInstall.log', LogText, False) then
+  if not SaveStringToFile(DTToolKitRoot + '\PostInstall.log', LogText, False) then
     RaiseException('DTToolKit Setup could not write its post-install validation log.');
 
   Log('Installed DTToolKit support payload validation completed without executing tweak scripts.');
@@ -588,8 +593,16 @@ begin
         end;
       MODE_DOWNGRADE:
         begin
-          PageTitle := 'Downgrade {#MyAppName}';
-          PageDescription := 'Setup will downgrade {#MyAppName} from ' + InstalledVersion + ' to ' + InstallerVersion + '.';
+          if IsVersionSyncDowngrade() then
+          begin
+            PageTitle := 'Update {#MyAppName}';
+            PageDescription := 'Setup will install {#MyAppName} ' + InstallerVersion + ' over ' + InstalledVersion + ' to sync version numbering.';
+          end
+          else
+          begin
+            PageTitle := 'Downgrade {#MyAppName}';
+            PageDescription := 'Setup will downgrade {#MyAppName} from ' + InstalledVersion + ' to ' + InstallerVersion + '.';
+          end;
         end;
     else
       begin
@@ -614,9 +627,14 @@ begin
           '{#MyAppName} ' + InstallerVersion + ' has been successfully repaired.' + #13#10 + #13#10 +
           'Your settings and profiles have been preserved.';
       MODE_DOWNGRADE:
-        WizardForm.FinishedLabel.Caption :=
-          '{#MyAppName} has been downgraded to version ' + InstallerVersion + '.' + #13#10 + #13#10 +
-          'Your settings and profiles have been preserved.';
+        if IsVersionSyncDowngrade() then
+          WizardForm.FinishedLabel.Caption :=
+            '{#MyAppName} has been updated to version ' + InstallerVersion + '.' + #13#10 + #13#10 +
+            'Your settings and profiles have been preserved.'
+        else
+          WizardForm.FinishedLabel.Caption :=
+            '{#MyAppName} has been downgraded to version ' + InstallerVersion + '.' + #13#10 + #13#10 +
+            'Your settings and profiles have been preserved.';
     else
       WizardForm.FinishedLabel.Caption :=
         '{#MyAppName} ' + InstallerVersion + ' has been successfully installed.' + #13#10 + #13#10 +

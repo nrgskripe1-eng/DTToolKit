@@ -1,3 +1,5 @@
+#nullable enable
+
 using Microsoft.Extensions.DependencyInjection;
 using DTToolKit.Stores;
 using DTToolKit.Utils;
@@ -14,7 +16,7 @@ namespace DTToolKit.Services.ConfigurationServices
 
         private const uint DEFAULT_AC_TIMEOUT_SECONDS = 30 * 60;
         private const uint DEFAULT_DC_TIMEOUT_SECONDS = 15 * 60;
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\Sleep";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\Sleep";
         private const string PREVIOUS_AC_TIMEOUT_VALUE_NAME = "PreviousAcTimeoutSeconds";
         private const string PREVIOUS_DC_TIMEOUT_VALUE_NAME = "PreviousDcTimeoutSeconds";
 
@@ -64,7 +66,7 @@ namespace DTToolKit.Services.ConfigurationServices
             if (value > 0)
             {
                 RegistryHelper.SetValue(
-                    DTTOOLKIT_STORE_KEY_NAME,
+                    DTToolKit_STORE_KEY_NAME,
                     valueName,
                     value,
                     RegistryValueKind.DWord);
@@ -73,7 +75,7 @@ namespace DTToolKit.Services.ConfigurationServices
 
         private static uint ReadPreservedTimeout(string valueName, uint fallback)
         {
-            object value = RegistryHelper.GetValue(DTTOOLKIT_STORE_KEY_NAME, valueName);
+            object? value = RegistryHelper.GetValue(DTToolKit_STORE_KEY_NAME, valueName);
 
             try
             {

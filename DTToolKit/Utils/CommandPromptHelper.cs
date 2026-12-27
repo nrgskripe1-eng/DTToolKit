@@ -1,5 +1,6 @@
 #nullable enable
 
+using DTToolKit.Services.TweakJournal;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -37,6 +38,7 @@ namespace DTToolKit.Utils
                 detachedStartInfo.ArgumentList.Add("/c");
                 detachedStartInfo.ArgumentList.Add(command);
 
+                TweakChangeScope.MarkUnjournaled($"command: {command}");
                 using Process detachedProcess = Process.Start(detachedStartInfo)
                     ?? throw new InvalidOperationException("Unable to start cmd.exe.");
                 return string.Empty;
@@ -106,6 +108,12 @@ namespace DTToolKit.Utils
                 startInfo.ArgumentList.Add(argument);
             }
 
+            // Stopping a process changes no settings, so restarting Explorer must not block undo.
+            if (!fileName.Equals("taskkill.exe", StringComparison.OrdinalIgnoreCase))
+            {
+                TweakChangeScope.MarkUnjournaled($"command: {fileName} {string.Join(' ', startInfo.ArgumentList)}");
+            }
+
             StringBuilder standardOutput = new();
             StringBuilder standardError = new();
 
@@ -171,6 +179,7 @@ namespace DTToolKit.Utils
 
         public static void RestartExplorer()
         {
+            TweakChangeScope.MarkExplorerRestart();
             CommandResult stopResult = RunProcessResult(
                 "taskkill.exe",
                 ["/f", "/im", "explorer.exe"],

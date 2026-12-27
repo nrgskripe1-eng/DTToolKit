@@ -1,6 +1,9 @@
+#nullable enable
+
 using System;
 using System.Threading.Tasks;
 using DTToolKit.Services.ConfigurationServices;
+using DTToolKit.Services.TweakJournal;
 using DTToolKit.Stores;
 using DTToolKit.ViewModels;
 
@@ -25,7 +28,7 @@ namespace DTToolKit.Commands
         /// <summary>
         /// Saves the state of a MultiOptionConfigurationService
         /// </summary>
-        protected override async Task ExecuteAsync(object parameter)
+        protected override async Task ExecuteAsync(object? parameter)
         {
             int currentSetting = _configurationItemViewModel.Options.IndexOf(_configurationStore.CurrentSetting);
 
@@ -46,11 +49,17 @@ namespace DTToolKit.Commands
                         return;
                     }
 
-                    await Task.Run(() => prompting.ApplyRawValue(customValue.Value));
+                    await Task.Run(() => TweakJournalRuntime.Run(
+                        _configurationItemViewModel.Key,
+                        "Custom",
+                        () => prompting.ApplyRawValue(customValue.Value)));
                 }
                 else
                 {
-                    await Task.Run(() => _configurationService.ChangeStatus(currentSetting));
+                    await Task.Run(() => TweakJournalRuntime.Run(
+                        _configurationItemViewModel.Key,
+                        $"Option{currentSetting}",
+                        () => _configurationService.ChangeStatus(currentSetting)));
                 }
 
                 _configurationItemViewModel.ErrorMessage = string.Empty;

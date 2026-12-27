@@ -1,3 +1,5 @@
+#nullable enable
+
 using Microsoft.Win32;
 using DTToolKit.Stores;
 using DTToolKit.Utils;
@@ -15,7 +17,7 @@ namespace DTToolKit.Services.ConfigurationServices
     public class TaskSchedulerConfigurationService : IConfigurationService
     {
         private const string SCHEDULE_SERVICE_NAME = "Schedule";
-        private const string DTTOOLKIT_STORE_KEY = @"HKLM\SOFTWARE\DTToolKit\Services\TaskScheduler";
+        private const string DTToolKit_STORE_KEY = @"HKLM\SOFTWARE\DTToolKit\Services\TaskScheduler";
 
         private readonly ConfigurationStore _taskSchedulerConfigurationStore;
 
@@ -62,7 +64,7 @@ namespace DTToolKit.Services.ConfigurationServices
 
         private static void CaptureOriginalState()
         {
-            if (RegistryHelper.IsMatch(DTTOOLKIT_STORE_KEY, "SnapshotPresent", 1))
+            if (RegistryHelper.IsMatch(DTToolKit_STORE_KEY, "SnapshotPresent", 1))
             {
                 return;
             }
@@ -73,15 +75,15 @@ namespace DTToolKit.Services.ConfigurationServices
             bool wasRunning = ServiceHelper.TryGetStatus(SCHEDULE_SERVICE_NAME, out ServiceControllerStatus status) &&
                 status == ServiceControllerStatus.Running;
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY, "StartMode", (int)startMode, RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY, "WasRunning", wasRunning ? 1 : 0, RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY, "DelayedAutoStart", delayedAutoStart ? 1 : 0, RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY, "SnapshotPresent", 1, RegistryValueKind.DWord);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY, "StartMode", (int)startMode, RegistryValueKind.DWord);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY, "WasRunning", wasRunning ? 1 : 0, RegistryValueKind.DWord);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY, "DelayedAutoStart", delayedAutoStart ? 1 : 0, RegistryValueKind.DWord);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY, "SnapshotPresent", 1, RegistryValueKind.DWord);
         }
 
         private static ServiceSnapshot ReadSnapshotOrDefault()
         {
-            if (!RegistryHelper.IsMatch(DTTOOLKIT_STORE_KEY, "SnapshotPresent", 1))
+            if (!RegistryHelper.IsMatch(DTToolKit_STORE_KEY, "SnapshotPresent", 1))
             {
                 // No snapshot (never disabled via the app, or store wiped):
                 // refuse to invent Automatic for an OS-critical service.
@@ -89,7 +91,7 @@ namespace DTToolKit.Services.ConfigurationServices
                     "No saved Task Scheduler state exists, so DTToolKit will not guess its startup type. Disable then re-enable through the app to record one.");
             }
 
-            object storedMode = RegistryHelper.GetValue(DTTOOLKIT_STORE_KEY, "StartMode");
+            object? storedMode = RegistryHelper.GetValue(DTToolKit_STORE_KEY, "StartMode");
             if (storedMode is not int modeValue || !Enum.IsDefined(typeof(ServiceStartMode), modeValue))
             {
                 throw new InvalidOperationException("The saved Task Scheduler state is invalid. Nothing was changed.");
@@ -97,17 +99,17 @@ namespace DTToolKit.Services.ConfigurationServices
 
             return new ServiceSnapshot(
                 (ServiceStartMode)modeValue,
-                RegistryHelper.IsMatch(DTTOOLKIT_STORE_KEY, "WasRunning", 1),
+                RegistryHelper.IsMatch(DTToolKit_STORE_KEY, "WasRunning", 1),
                 (ServiceStartMode)modeValue == ServiceStartMode.Automatic &&
-                    RegistryHelper.IsMatch(DTTOOLKIT_STORE_KEY, "DelayedAutoStart", 1));
+                    RegistryHelper.IsMatch(DTToolKit_STORE_KEY, "DelayedAutoStart", 1));
         }
 
         private static void ClearSnapshot()
         {
-            RegistryHelper.DeleteValue(DTTOOLKIT_STORE_KEY, "SnapshotPresent");
-            RegistryHelper.DeleteValue(DTTOOLKIT_STORE_KEY, "StartMode");
-            RegistryHelper.DeleteValue(DTTOOLKIT_STORE_KEY, "WasRunning");
-            RegistryHelper.DeleteValue(DTTOOLKIT_STORE_KEY, "DelayedAutoStart");
+            RegistryHelper.DeleteValue(DTToolKit_STORE_KEY, "SnapshotPresent");
+            RegistryHelper.DeleteValue(DTToolKit_STORE_KEY, "StartMode");
+            RegistryHelper.DeleteValue(DTToolKit_STORE_KEY, "WasRunning");
+            RegistryHelper.DeleteValue(DTToolKit_STORE_KEY, "DelayedAutoStart");
         }
 
         private sealed record ServiceSnapshot(

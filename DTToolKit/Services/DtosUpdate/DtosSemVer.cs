@@ -3,12 +3,12 @@
 using System;
 using System.Globalization;
 
-namespace DTToolKit.Services.DtosUpdate
+namespace DTToolKit.Services.DTOSUpdate
 {
     /// <summary>
     /// Tolerant semver-style comparison for DTOS tags and installed playbook versions.
     /// </summary>
-    public static class DtosSemVer
+    public static class DTOSSemVer
     {
         public sealed record ParsedVersion(
             int[] Segments,

@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using DTToolKit.Stores;
 using DTToolKit.Utils;
@@ -7,7 +9,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class LockScreenConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\LockScreen";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\LockScreen";
         private const string STATE_VALUE_NAME = "state";
 
         private const string PERSONALIZATION_KEY_NAME = @"HKLM\SOFTWARE\Policies\Microsoft\Windows\Personalization";
@@ -25,7 +27,7 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Disable()
         {
             RegistryHelper.SetValue(PERSONALIZATION_KEY_NAME, NO_LOCK_SCREEN_VALUE_NAME, 1, Microsoft.Win32.RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _lockScreenConfigurationStore.CurrentSetting = IsEnabled();
         }
@@ -33,7 +35,7 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Enable()
         {
             RegistryHelper.DeleteValue(PERSONALIZATION_KEY_NAME, NO_LOCK_SCREEN_VALUE_NAME);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _lockScreenConfigurationStore.CurrentSetting = IsEnabled();
         }
@@ -42,7 +44,7 @@ namespace DTToolKit.Services.ConfigurationServices
         {
             try
             {
-                object policy = RegistryHelper.GetValue(PERSONALIZATION_KEY_NAME, NO_LOCK_SCREEN_VALUE_NAME);
+                object? policy = RegistryHelper.GetValue(PERSONALIZATION_KEY_NAME, NO_LOCK_SCREEN_VALUE_NAME);
                 return !(policy is int noLockScreen && noLockScreen != 0);
             }
             catch (Exception exception)

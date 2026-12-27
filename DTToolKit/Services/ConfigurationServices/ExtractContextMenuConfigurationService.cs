@@ -15,7 +15,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class ExtractContextMenuConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\ExtractContextMenu";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\ExtractContextMenu";
         private const string STATE_VALUE_NAME = "state";
 
         private const string BLOCKED_KEY_NAME = @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked";
@@ -43,7 +43,7 @@ namespace DTToolKit.Services.ConfigurationServices
             {
                 RegistryHelper.SetValue(BLOCKED_KEY_NAME, value, "");
             }
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _extractContextMenuConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -54,7 +54,7 @@ namespace DTToolKit.Services.ConfigurationServices
             {
                 RegistryHelper.DeleteValue(BLOCKED_KEY_NAME, value);
             }
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _extractContextMenuConfigurationService.CurrentSetting = IsEnabled();
         }

@@ -17,7 +17,7 @@ if ([string]::IsNullOrWhiteSpace($applicationVersion)) {
 
 $releaseDirectory = Join-Path $root 'Release'
 $sourceArchive = Join-Path $releaseDirectory "DTToolKit-Source-$applicationVersion.zip"
-$setupSource = Join-Path $root "Installer\Output\DTToolKit-Setup-$applicationVersion-Beta.exe"
+$setupSource = Join-Path $root "Installer\Output\DTToolKit-Setup-$applicationVersion-Stable.exe"
 $setupDestination = Join-Path $releaseDirectory "DTToolKit-Setup-$applicationVersion.exe"
 
 if (-not $SkipInstallerBuild) {
@@ -53,7 +53,7 @@ try {
         --exclude=DTToolKit.SystemInformationTests/bin `
         --exclude=DTToolKit.SystemInformationTests/obj `
         --exclude=Installer/Output `
-        .github DTToolKit DTToolKit.SystemInformationTests Installer tools build-installer.ps1 build-release.ps1 DTToolKit.sln LICENSE LICENSE-MIT.md THIRD-PARTY-NOTICES.md UPSTREAM.md README.md .gitattributes .gitignore
+        .github DTToolKit DTToolKit.SystemInformationTests Installer tools build-installer.ps1 build-release.ps1 DTToolKit.sln LICENSE LICENSE-MIT.md README.md THIRD-PARTY-NOTICES.md .gitattributes .gitignore
     if ($LASTEXITCODE -ne 0) {
         throw "Source archive creation failed with exit code $LASTEXITCODE."
     }

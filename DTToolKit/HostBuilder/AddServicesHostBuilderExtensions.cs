@@ -99,7 +99,6 @@ namespace DTToolKit.HostBuilder
                 services.AddKeyedTransient<IConfigurationService, WindowedGamesOptimizationConfigurationService>("WindowedGamesOptimization");
                 services.AddKeyedTransient<IConfigurationService, DefenderRealtimeProtectionConfigurationService>("DefenderRealtimeProtection");
                 services.AddKeyedTransient<IConfigurationService, UsernameRequirementConfigurationService>("UsernameRequirement");
-                services.AddKeyedTransient<IConfigurationService, WindowsUpdateBlockerConfigurationService>("WindowsUpdateBlocker");
                 services.AddKeyedTransient<IConfigurationService, UacConfigurationService>("UAC");
                 services.AddKeyedTransient<IConfigurationService, WiFiConfigurationService>("WiFi");
                 services.AddKeyedTransient<IConfigurationService, PrintingConfigurationService>("Printing");
@@ -139,6 +138,7 @@ namespace DTToolKit.HostBuilder
                 services.AddKeyedTransient<IConfigurationService, TaskViewButtonConfigurationService>("TaskViewButton");
                 services.AddKeyedTransient<IConfigurationService, SearchBoxTaskbarConfigurationService>("SearchBoxTaskbar");
                 services.AddKeyedTransient<IConfigurationService, StartRecommendedConfigurationService>("StartRecommended");
+                services.AddKeyedTransient<IConfigurationService, StartMenuAllProgramsConfigurationService>("StartMenuAllPrograms");
                 services.AddKeyedTransient<IConfigurationService, ShowFileExtensionsConfigurationService>("ShowFileExtensions");
                 services.AddKeyedTransient<IConfigurationService, AeroShakeConfigurationService>("AeroShake");
                 services.AddKeyedTransient<IConfigurationService, NetworkLatencyConfigurationService>("NetworkLatency");

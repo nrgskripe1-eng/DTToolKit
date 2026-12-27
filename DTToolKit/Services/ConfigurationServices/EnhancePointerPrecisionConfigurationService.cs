@@ -7,7 +7,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     /// <summary>
     /// DTOS disables Enhance Pointer Precision (mouse acceleration).
-    /// Toggle on = acceleration enabled; off = raw-ish 1:1 (DTOS).
+    /// Toggle on = acceleration enabled; off = raw-ish 1:1 (SOS).
     /// </summary>
     internal class EnhancePointerPrecisionConfigurationService : IConfigurationService
     {

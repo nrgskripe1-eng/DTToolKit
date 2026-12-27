@@ -11,7 +11,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using DTToolKit.Services.DtosUpdate;
+using DTToolKit.Services.DTOSUpdate;
 
 namespace DTToolKit.Utils
 {
@@ -29,7 +29,9 @@ namespace DTToolKit.Utils
         public bool IsUpdateAvailable =>
             AvailableVersion is not null &&
             !string.IsNullOrWhiteSpace(DownloadUrl) &&
-            DtosSemVer.IsNewer(AvailableVersion.ToString(), CurrentVersion.ToString());
+            DTToolKit.Services.DTToolKitUpdate.DTToolKitVersionSync.IsUpdateAvailable(
+                AvailableVersion.ToString(),
+                CurrentVersion.ToString());
     }
 
     public static class DTToolKitUpdateHelper
@@ -45,8 +47,9 @@ namespace DTToolKit.Utils
             bool forceRefresh = false,
             CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrEmpty(LatestReleaseUrl))
-                return new DTToolKitUpdateStatus(Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0), null, null);
+            Version currentVersion = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0);
+            if (string.IsNullOrWhiteSpace(LatestReleaseUrl))
+                return new DTToolKitUpdateStatus(currentVersion, null, null);
 
             if (!forceRefresh && _cachedStatus is not null && DateTimeOffset.UtcNow < _cacheExpiresUtc)
             {
@@ -61,7 +64,6 @@ namespace DTToolKit.Utils
                     return _cachedStatus;
                 }
 
-                Version currentVersion = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0);
                 string json = await Client.GetStringAsync(LatestReleaseUrl, cancellationToken);
                 using JsonDocument release = JsonDocument.Parse(json);
 
@@ -107,7 +109,6 @@ namespace DTToolKit.Utils
             catch (Exception exception)
             {
                 App.logger.Error(exception, "Failed to check for DTToolKit updates.");
-                Version currentVersion = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0);
                 _cachedStatus = new DTToolKitUpdateStatus(currentVersion, null, null);
                 _cacheExpiresUtc = DateTimeOffset.UtcNow.AddMinutes(2);
                 return _cachedStatus;
@@ -316,7 +317,7 @@ namespace DTToolKit.Utils
                 return null;
             }
 
-            return DtosSemVer.NormalizeDisplay(version.ToString());
+            return DTOSSemVer.NormalizeDisplay(version.ToString());
         }
 
         private static bool IsSetupExecutable(string? assetName) =>
@@ -347,7 +348,7 @@ namespace DTToolKit.Utils
                 return false;
             }
 
-            string? normalized = DtosSemVer.NormalizeDisplay(versionMatch.Groups["version"].Value);
+            string? normalized = DTOSSemVer.NormalizeDisplay(versionMatch.Groups["version"].Value);
             return normalized is not null && Version.TryParse(normalized, out version);
         }
 
@@ -357,7 +358,7 @@ namespace DTToolKit.Utils
             string? tag = release.TryGetProperty("tag_name", out JsonElement tagProperty)
                 ? tagProperty.GetString()
                 : null;
-            string? normalized = DtosSemVer.NormalizeDisplay(tag);
+            string? normalized = DTOSSemVer.NormalizeDisplay(tag);
             return normalized is not null && Version.TryParse(normalized, out version);
         }
 
@@ -367,7 +368,7 @@ namespace DTToolKit.Utils
             {
                 Timeout = TimeSpan.FromSeconds(10)
             };
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("DTToolKit/1.8");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("DTToolKit/1.9");
             client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
             return client;
         }

@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -21,30 +23,13 @@ namespace DTToolKit.Views
 {
     public sealed partial class NewProfilePage : Page
     {
-        private static HomePageViewModel _viewModel;
-        public NewProfilePage() : this(App._host.Services.GetRequiredService<HomePageViewModel>())
-        {
-        }
-
+        private static HomePageViewModel? _viewModel;
         public NewProfilePage(HomePageViewModel homePageViewModel)
         {
             this.InitializeComponent();
             LoadText();
             this.DataContext = homePageViewModel;
             _viewModel = homePageViewModel;
-            NewProfileForm.DataContext = homePageViewModel;
-        }
-
-        private void ProfileKeyChanged(FrameworkElement sender, DataContextChangedEventArgs args)
-        {
-            if (sender is not TextBlock block) return;
-            string key = args.NewValue switch
-            {
-                string text => text,
-                KeyValuePair<string,string> entry => entry.Key,
-                _ => string.Empty
-            };
-            block.Text = App.RootList.FirstOrDefault(i => i.Key == key)?.Name ?? key;
         }
 
         private void LoadText()
@@ -53,7 +38,8 @@ namespace DTToolKit.Views
         }
         private void TextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-            _viewModel.Name = ProfileName.Text;
+            // The constructor assigns _viewModel before the page can raise TextChanged.
+            _viewModel!.Name = ProfileName.Text;
         }
     }
 }

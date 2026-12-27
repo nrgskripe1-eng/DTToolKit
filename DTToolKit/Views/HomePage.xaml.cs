@@ -1,82 +1,289 @@
-#nullable enable
-
-using DTToolKit.Services;
-using DTToolKit.ViewModels;
 using DTToolKit.Models;
+using DTToolKit.Services;
+using DTToolKit.Utils;
+using DTToolKit.ViewModels;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.WinUI.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Animation;
+using Microsoft.UI.Xaml.Media.Imaging;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
-using Windows.Foundation;
+using System.Windows;
 
 namespace DTToolKit.Views
 {
     public sealed partial class HomePage : Page
     {
-        private readonly HomePageViewModel _viewModel;
+        private const int MaximumAttentionItems = 3;
+
+        private HomePageViewModel _viewModel;
         private readonly IUserAccountInfoService _accountInfoService;
-        private readonly RealtimeHardwareMonitorService _monitor = new();
-        private readonly DispatcherTimer _timer = new();
-        private readonly Storyboard _fanSpin = new();
-        private bool _fanSpinStarted;
-        private readonly List<double> _cpuHistory = new(60);
-        private readonly List<double> _gpuHistory = new(60);
+        private List<IConfigurationItem> _configurationItems;
+        private bool _hasStartedReleaseNotesLoad;
+        private CancellationTokenSource _lifetimeCancellation = new();
+        private string _releaseNotesSummary = string.Empty;
+        private string _releaseNotesFull = string.Empty;
+        private bool _releaseNotesExpanded;
 
         public HomePage()
         {
-            InitializeComponent();
+            OperatingSystem os = Environment.OSVersion;
+
+            //RecentTogglesHelper.LoadRecentToggles();
+            this.InitializeComponent();
             _viewModel = App._host.Services.GetRequiredService<HomePageViewModel>();
             _accountInfoService = App._host.Services.GetRequiredService<IUserAccountInfoService>();
-            DataContext = _viewModel;
-
-            UserAccountInfo placeholder = _accountInfoService.GetPlaceholder();
-            WelcomeText.Text = $"Welcome back, {placeholder.DisplayName}";
-            DesktopAccountHeader.SetAccountInfo(placeholder);
+            this.DataContext = _viewModel;
+            LoadText();
+            DesktopAvatar.Source = new BitmapImage(new Uri("ms-appx:///assets/Icons/Default.png"));
             _ = LoadDesktopAccountInfoAsync();
+            LoadFavorites();
+            Loaded += HomePage_Loaded;
+            Unloaded += HomePage_Unloaded;
 
-            var fanSpin = new DoubleAnimation
-            {
-                From = 0,
-                To = 360,
-                Duration = new Duration(TimeSpan.FromSeconds(1.6)),
-                RepeatBehavior = RepeatBehavior.Forever
-            };
-            Storyboard.SetTarget(fanSpin, FanRotate);
-            Storyboard.SetTargetProperty(fanSpin, "Angle");
-            _fanSpin.Children.Add(fanSpin);
-
-            string os = Environment.OSVersion.Version.Build >= 22000 ? "Windows 11" : "Windows 10";
-            SystemSubText.Text = os;
-
-            _timer.Interval = TimeSpan.FromSeconds(1);
-            _timer.Tick += Timer_Tick;
-            Loaded += (_, _) => { UpdateTelemetry(); _timer.Start(); };
-            Unloaded += (_, _) =>
-            {
-                _timer.Stop();
-                _fanSpin.Stop();
-                _fanSpinStarted = false;
-                _monitor.Dispose();
-            };
         }
 
-        private void Timer_Tick(object? sender, object e) => UpdateTelemetry();
+        private async void HomePage_Loaded(object sender, RoutedEventArgs e)
+        {
+            App.logger.Info("[Startup] HomePage loaded (+{0} ms)", App.StartupClock.ElapsedMilliseconds);
+            if (_lifetimeCancellation.IsCancellationRequested)
+            {
+                _lifetimeCancellation.Dispose();
+                _lifetimeCancellation = new CancellationTokenSource();
+            }
+
+            if (!_hasStartedReleaseNotesLoad)
+            {
+                _hasStartedReleaseNotesLoad = true;
+                _ = LoadReleaseNotesAsync(_lifetimeCancellation.Token);
+            }
+
+            RecentTweaksPanel.Activate();
+            await LoadAttentionAsync(service => service.GetHomeSnapshotAsync(_lifetimeCancellation.Token));
+        }
+
+        private static Visibility ShowWhen(int count, bool empty) =>
+            (count == 0) == empty ? Visibility.Visible : Visibility.Collapsed;
+
+        private void HomePage_Unloaded(object sender, RoutedEventArgs e) => _lifetimeCancellation.Cancel();
+
+        private async Task LoadAttentionAsync(Func<NeedsAttentionService, Task<NeedsAttentionSnapshot>> getSnapshot)
+        {
+            AttentionProgress.Visibility = Visibility.Visible;
+            AttentionReadyCard.Visibility = Visibility.Collapsed;
+            StatusText.Text = App.GetValueFromItemList("Home_StatusChecking");
+            try
+            {
+                NeedsAttentionSnapshot snapshot = await getSnapshot(App._host.Services.GetRequiredService<NeedsAttentionService>());
+                ShowAttention(snapshot);
+            }
+            catch (OperationCanceledException) { /* refresh cancelled when the page closed */ }
+            catch (Exception exception)
+            {
+                App.logger.Warn(exception, "[NeedsAttention] Home could not refresh the attention list.");
+                StatusText.Text = App.GetValueFromItemList("NeedsAttention_RefreshFailed");
+            }
+            finally
+            {
+                AttentionProgress.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void ShowAttention(NeedsAttentionSnapshot snapshot)
+        {
+            int count = snapshot.Items.Count;
+            AttentionItemsControl.ItemsSource = snapshot.Items.Take(MaximumAttentionItems).ToList();
+            StatusText.Text = count == 0
+                ? App.GetValueFromItemList("Home_StatusReady")
+                : string.Format(CultureInfo.CurrentCulture, App.GetValueFromItemList("Home_StatusCount"), count);
+
+            AttentionReadyCard.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            AttentionReadyCard.Header = App.GetValueFromItemList("Home_ReadyTitle");
+            // The quick check skips the clock and app updates, so say so instead of implying a full check.
+            AttentionReadyCard.Description = App.GetValueFromItemList(
+                snapshot.IncludesOnlineChecks ? "Home_ReadyFullDescription" : "Home_ReadyQuickDescription");
+            (App.m_window as MainWindow)?.UpdateNeedsAttentionBadge(count);
+        }
+
+        private async void AttentionActionButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button { Tag: NeedsAttentionItem item } button)
+            {
+                return;
+            }
+
+            button.IsEnabled = false;
+            try
+            {
+                NeedsAttentionActionResult result = await NeedsAttentionActions.RunAsync(item, _lifetimeCancellation.Token);
+                if (result.Message is null)
+                {
+                    return;
+                }
+
+                ActionInfoBar.Message = result.Message;
+                ActionInfoBar.Severity = result.Succeeded ? InfoBarSeverity.Success : InfoBarSeverity.Error;
+                ActionInfoBar.IsOpen = true;
+                if (result.Succeeded)
+                {
+                    await LoadAttentionAsync(service =>
+                        service.GetDashboardSnapshotAsync(forceRefresh: true, _lifetimeCancellation.Token));
+                }
+            }
+            catch (OperationCanceledException) { /* the page closed before the action finished */ }
+            catch (Exception exception)
+            {
+                App.logger.Warn(exception, "[NeedsAttention] Home action {Action} failed.", item.Action);
+                ActionInfoBar.Message = App.GetValueFromItemList("NeedsAttention_ActionFailed");
+                ActionInfoBar.Severity = InfoBarSeverity.Error;
+                ActionInfoBar.IsOpen = true;
+            }
+            finally
+            {
+                button.IsEnabled = true;
+            }
+        }
+
+        private void NeedsAttentionButton_Click(object sender, RoutedEventArgs e) =>
+            (App.m_window as MainWindow)?.NavigateToPage(
+                typeof(NeedsAttentionPage),
+                "DTToolKit.Views.NeedsAttentionPage");
+
+        private void ViewTweakHistoryButton_Click(object sender, RoutedEventArgs e) =>
+            (App.m_window as MainWindow)?.NavigateToPage(typeof(ConfigPage), "Troubleshooting");
+
+        private async Task LoadReleaseNotesAsync(CancellationToken cancellationToken)
+        {
+            ReleaseExpander.Header = "DTToolKit";
+            ReleaseExpander.Description = App.Version;
+            ReleaseBody.Text = "No release notes are available for this version yet.";
+            ReleaseNotesShowMoreButton.Visibility = Visibility.Collapsed;
+            try
+            {
+                GitHubRelease release = await new GitHubReleaseService().GetLatestReleaseAsync(cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (release is null)
+                {
+                    ReleaseExpander.Description = $"{App.Version} • No release notes available";
+                    return;
+                }
+
+                ReleaseExpander.Header = release.Name;
+                ReleaseExpander.Description = $"{release.TagName} • {release.FormattedDate}";
+                _releaseNotesFull = ReleaseNotesText.Format(release.Body, release.Name);
+                _releaseNotesSummary = ReleaseNotesText.Summarize(release.Body, release.Name, maxLength: 600);
+                if (string.IsNullOrWhiteSpace(_releaseNotesFull))
+                {
+                    _releaseNotesFull = "No release notes are available for this version yet.";
+                    _releaseNotesSummary = _releaseNotesFull;
+                }
+
+                _releaseNotesExpanded = false;
+                ReleaseBody.Text = _releaseNotesSummary;
+                ReleaseNotesShowMoreButton.Content = "Show more";
+                ReleaseNotesShowMoreButton.Visibility = _releaseNotesFull.Length > _releaseNotesSummary.Length
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+                ReleaseExpander.IsEnabled = true;
+            }
+            catch (OperationCanceledException) { /* release notes refresh cancelled when the page closed */ }
+            catch (Exception ex)
+            {
+                App.logger.Warn(ex, "Failed to load release notes on home page.");
+                ReleaseExpander.Description = App.GetValueFromItemList("Home_ReleaseNotesError");
+            }
+        }
+
+        private void ReleaseNotesShowMoreButton_Click(object sender, RoutedEventArgs e)
+        {
+            _releaseNotesExpanded = !_releaseNotesExpanded;
+            ReleaseBody.Text = _releaseNotesExpanded ? _releaseNotesFull : _releaseNotesSummary;
+            ReleaseNotesShowMoreButton.Content = _releaseNotesExpanded ? "Show less" : "Show more";
+        }
+
+        private void LoadFavorites()
+        {
+            FavoriteIdMigrationRegistry.MigrateFavoritesRegistry();
+
+            _configurationItems = new List<IConfigurationItem>();
+            // Get all values in the Favorites reg key
+            string keyPath = @"SOFTWARE\DTToolKit\Favorites";
+            using (RegistryKey key = Registry.LocalMachine.OpenSubKey(keyPath))
+            {
+                if (key != null)
+                {
+                    foreach (string valueName in key.GetValueNames())
+                    {
+                        try
+                        {
+                            foreach (string mappedId in FavoriteIdMigration.Expand(valueName))
+                            {
+                                var favorite = App.RootList.FirstOrDefault(item => item.Key == mappedId);
+                                if (favorite is not null
+                                    && !_configurationItems.Any(item => item.Key == favorite.Key))
+                                {
+                                    _configurationItems.Add(favorite);
+                                }
+                            }
+                        }
+                        catch
+                        {
+                            App.logger.Error(@$"Value {valueName} was not found in RootList when trying to initialize favorites");
+                        }
+                    }
+                }
+                else
+                {
+                    App.logger.Warn(@$"Key ""HKLM\SOFTWARE\DTToolKit\Favorites"" was not found");
+                }
+            }
+            NoFavoritesText.Visibility = _configurationItems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            FavoritesControl.ItemsSource = _configurationItems;
+        }
+        private void LoadText()
+        {
+            HomeHeaderText.Text = "System overview";
+            SystemSubText.Text = Environment.OSVersion.Version.Build >= 22000 ? "Windows 11" : "Windows 10";
+            try
+            {
+                WelcomeText.Text = string.Format(
+                    CultureInfo.CurrentCulture,
+                    App.WelcomeGreetingFormat,
+                    App.DisplayUserName);
+            }
+            catch (FormatException)
+            {
+                WelcomeText.Text = App.IsReturningUser
+                    ? $"Welcome back, {App.DisplayUserName}"
+                    : $"Welcome, {App.DisplayUserName}";
+            }
+        }
 
         private async Task LoadDesktopAccountInfoAsync()
         {
             try
             {
                 UserAccountInfo accountInfo = await _accountInfoService.GetCurrentUserAsync();
+                if (!string.IsNullOrWhiteSpace(accountInfo.ProfilePicturePath) &&
+                    File.Exists(accountInfo.ProfilePicturePath))
+                {
+                    DesktopAvatar.Source = new BitmapImage(new Uri(Path.GetFullPath(accountInfo.ProfilePicturePath)));
+                }
+                App.UpdateDisplayUserName(accountInfo.DisplayName);
                 WelcomeText.Text = $"Welcome back, {accountInfo.DisplayName}";
-                DesktopAccountHeader.SetAccountInfo(accountInfo);
             }
             catch (Exception exception)
             {
-                App.logger.Warn(exception, "Unable to load the Overview account card.");
+                App.logger.Warn(exception, "Unable to load the Overview account header.");
             }
         }
 
@@ -87,99 +294,33 @@ namespace DTToolKit.Views
             ReadMoreButton.Content = expanded ? "Read Less" : "Read More";
         }
 
-        private void UpdateTelemetry()
+        private void ToggleSwitch_Loaded(object sender, RoutedEventArgs e)
         {
-            var snap = _monitor.Sample();
-
-            CpuTempText.Text = snap.CpuTempC.HasValue ? $"{snap.CpuTempC.Value:0}°C" : "N/A";
-            CpuLoadText.Text = snap.CpuLoadPercent.HasValue ? $"{snap.CpuLoadPercent.Value:0}% load" : "--% load";
-
-            GpuTempText.Text = snap.GpuTempC.HasValue ? $"{snap.GpuTempC.Value:0}°C" : "N/A";
-            GpuLoadText.Text = snap.GpuLoadPercent.HasValue ? $"{snap.GpuLoadPercent.Value:0}% load" : "--% load";
-
-            MemUsedText.Text = $"{snap.MemoryUsedGb:0.0}";
-            MemTotalText.Text = $"/ {snap.MemoryTotalGb:0} GB";
-            MemPercentText.Text = $"{snap.MemoryUsagePercent}%";
-            MemProgressBar.Value = snap.MemoryUsagePercent;
-
-            if (snap.CpuFanRpm.HasValue)
+            if (sender is ToggleSwitch toggleSwitch)
             {
-                FanRpmText.Text = $"{snap.CpuFanRpm.Value:N0}";
-                FanUnitText.Text = "RPM";
-                if (!_fanSpinStarted)
-                {
-                    _fanSpin.Begin();
-                    _fanSpinStarted = true;
-                }
+                toggleSwitch.Toggled -= ToggleSwitchBehavior.OnToggled;
+                toggleSwitch.Toggled += ToggleSwitchBehavior.OnToggled;
             }
-            else
-            {
-                FanRpmText.Text = "Unavailable";
-                FanUnitText.Text = "";
-                if (_fanSpinStarted)
-                {
-                    _fanSpin.Stop();
-                    _fanSpinStarted = false;
-                    FanRotate.Angle = 0;
-                }
-            }
-
-            if (snap.CpuTempC.HasValue)
-            {
-                _cpuHistory.Add(snap.CpuTempC.Value);
-                if (_cpuHistory.Count > 60) _cpuHistory.RemoveAt(0);
-            }
-            else
-            {
-                _cpuHistory.Clear();
-            }
-            if (snap.GpuTempC.HasValue)
-            {
-                _gpuHistory.Add(snap.GpuTempC.Value);
-                if (_gpuHistory.Count > 60) _gpuHistory.RemoveAt(0);
-            }
-
-            RenderChart();
         }
 
-        private void RenderChart()
+        private async void LinkCard_Click(object sender, RoutedEventArgs e)
         {
-            double w = TempChartCanvas.ActualWidth;
-            double h = TempChartCanvas.ActualHeight;
-            if (w <= 0 || h <= 0) return;
-
-            CpuTempLine.Points = BuildPoints(_cpuHistory, w, h);
-            GpuTempLine.Points = BuildPoints(_gpuHistory, w, h);
+            SettingsCard linkCard = sender as SettingsCard;
+            LinksViewModel linkVM = linkCard.DataContext as LinksViewModel;
+            await Windows.System.Launcher.LaunchUriAsync(new Uri(linkVM.Link));
         }
 
-        private static PointCollection BuildPoints(List<double> values, double width, double height)
+        private void MenuFlyoutItem_Click(object sender, RoutedEventArgs e)
         {
-            var pts = new PointCollection();
-            if (values.Count < 2) return pts;
-
-            double minT = 0.0;
-            double maxT = 130.0;
-            double stepX = width / Math.Max(1, values.Count - 1);
-
-            for (int i = 0; i < values.Count; i++)
+            MenuFlyoutItem menuFlyoutItem = sender as MenuFlyoutItem;
+            try
             {
-                double norm = Math.Clamp((values[i] - minT) / (maxT - minT), 0.0, 1.0);
-                double x = i * stepX;
-                double y = height - (norm * (height - 8.0)) - 4.0;
-                pts.Add(new Point(x, y));
+                RegistryHelper.DeleteValue(@"HKLM\SOFTWARE\\DTToolKit\\Favorites", menuFlyoutItem.Tag.ToString());
+                LoadFavorites();
             }
-            return pts;
-        }
-
-        private void QuickAccess_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is Button btn && btn.Tag is string pageName)
+            catch
             {
-                Type? pageType = Type.GetType($"DTToolKit.Views.{pageName}");
-                if (pageType != null && Frame != null)
-                {
-                    Frame.Navigate(pageType);
-                }
+                App.logger.Error($@"{menuFlyoutItem.Tag.ToString()} value was not found");
             }
         }
     }

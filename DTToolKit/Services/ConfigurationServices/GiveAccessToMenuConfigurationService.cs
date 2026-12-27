@@ -12,7 +12,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class GiveAccessToMenuConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\GiveAccessToMenu";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\GiveAccessToMenu";
         private const string STATE_VALUE_NAME = "state";
 
         private const string SHARING_1_KEY_NAME = @"HKLM\SOFTWARE\Classes\*\shellex\ContextMenuHandlers\Sharing";
@@ -40,7 +40,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.DeleteValue(SHARING_4_KEY_NAME, string.Empty);
             RegistryHelper.DeleteValue(SHARING_5_KEY_NAME, string.Empty);
             RegistryHelper.DeleteValue(SHARING_6_KEY_NAME, string.Empty);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _configurationStore.CurrentSetting = IsEnabled();
         }
@@ -53,7 +53,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.SetValue(SHARING_4_KEY_NAME, string.Empty, VALUE_VALUE_NAME, Microsoft.Win32.RegistryValueKind.String);
             RegistryHelper.SetValue(SHARING_5_KEY_NAME, string.Empty, VALUE_VALUE_NAME, Microsoft.Win32.RegistryValueKind.String);
             RegistryHelper.SetValue(SHARING_6_KEY_NAME, string.Empty, VALUE_VALUE_NAME, Microsoft.Win32.RegistryValueKind.String);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _configurationStore.CurrentSetting = IsEnabled();
         }

@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +13,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class FaultTolerantHeapConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\FaultTolerantHeap";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\FaultTolerantHeap";
         private const string STATE_VALUE_NAME = "state";
 
         private const string FTH_KEY_NAME = @"HKLM\SOFTWARE\Microsoft\FTH";
@@ -28,7 +30,7 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Disable()
         {
             RegistryHelper.SetValue(FTH_KEY_NAME, "Enabled", 0, Microsoft.Win32.RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _faultTolerantHeapConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -37,7 +39,7 @@ namespace DTToolKit.Services.ConfigurationServices
         {
             // Removing the override restores Windows' supported self-managed default.
             RegistryHelper.DeleteValue(FTH_KEY_NAME, "Enabled");
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _faultTolerantHeapConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -46,7 +48,7 @@ namespace DTToolKit.Services.ConfigurationServices
         {
             try
             {
-                object value = RegistryHelper.GetValue(FTH_KEY_NAME, "Enabled");
+                object? value = RegistryHelper.GetValue(FTH_KEY_NAME, "Enabled");
                 // Microsoft documents DWORD 0 as the system-wide FTH disable.
                 // Not configured retains Windows' normal self-managed behavior.
                 return value is null || value is int enabled && enabled != 0;

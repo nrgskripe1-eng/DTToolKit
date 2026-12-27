@@ -1,3 +1,5 @@
+#nullable enable
+
 using DTToolKit.Services.ConfigurationServices;
 using DTToolKit.Models;
 using DTToolKit.Stores;
@@ -279,7 +281,7 @@ namespace DTToolKit.ViewModels
         {
             string detail = exception?.Message ?? string.Empty;
             detail = string.Join(" ", detail
-                .Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
             if (detail.Length > 180)
             {
                 detail = detail[..177] + "...";

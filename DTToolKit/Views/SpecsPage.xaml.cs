@@ -90,11 +90,6 @@ namespace DTToolKit.Views
             {
                 StartCpuMonitoring();
             }
-            else
-            {
-                // Let the existing Expanded handler start monitoring once the page is loaded.
-                CpuSummary.IsExpanded = true;
-            }
         }
 
         private void SpecsPage_Unloaded(object sender, RoutedEventArgs e)

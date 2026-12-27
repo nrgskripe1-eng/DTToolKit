@@ -59,10 +59,29 @@ namespace DTToolKit.Services.Games
                 game.LastPlayed = DateTimeOffset.Now;
                 await _libraryService.UpdateGameAsync(game, cancellationToken).ConfigureAwait(false);
 
-                using (process)
+                if (process is not null)
                 {
-                    return new GameLaunchResult(true, null, process?.Id);
+                    try
+                    {
+                        process.EnableRaisingEvents = true;
+                        process.Exited += (_, _) =>
+                        {
+                            App.ClearDiscordPlayingPresence();
+                            process.Dispose();
+                        };
+                    }
+                    catch
+                    {
+                        // Protocol launches often return a short-lived helper process.
+                    }
+
+                    App.SetDiscordPlayingPresence(game.Name);
+                    return new GameLaunchResult(true, null, process.Id);
                 }
+
+                // URI launches may not return a process handle; still set presence briefly.
+                App.SetDiscordPlayingPresence(game.Name);
+                return new GameLaunchResult(true, null, null);
             }
             catch (Exception exception)
             {

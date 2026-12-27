@@ -13,7 +13,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     internal class UpdateNotificationsConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\UpdateNotifications";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\UpdateNotifications";
         private const string STATE_VALUE_NAME = "state";
 
         private const string WINDOWS_UPADTE_KEY_NAME = @"HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate";
@@ -37,7 +37,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.SetValue(WINDOWS_UPADTE_KEY_NAME, SET_UPDATE_NOTIFICATION_LEVEL, 2, Microsoft.Win32.RegistryValueKind.DWord);
             RegistryHelper.SetValue(UX_SETTINGS_KEY_NAME, RESTART_NOTIFICATIONS_ALLOWED2, 0, Microsoft.Win32.RegistryValueKind.DWord);
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _updateNotificationsConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -48,7 +48,7 @@ namespace DTToolKit.Services.ConfigurationServices
             RegistryHelper.DeleteValue(WINDOWS_UPADTE_KEY_NAME, SET_UPDATE_NOTIFICATION_LEVEL);
             RegistryHelper.DeleteValue(UX_SETTINGS_KEY_NAME, RESTART_NOTIFICATIONS_ALLOWED2);
 
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _updateNotificationsConfigurationService.CurrentSetting = IsEnabled();
         }

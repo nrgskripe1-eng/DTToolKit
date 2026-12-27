@@ -2,9 +2,9 @@
 
 using System;
 
-namespace DTToolKit.Services.DtosUpdate
+namespace DTToolKit.Services.DTOSUpdate
 {
-    public static class DtosReleaseUrl
+    public static class DTOSReleaseUrl
     {
         /// <summary>
         /// Always returns the fixed DTOS releases list URL.
@@ -13,7 +13,7 @@ namespace DTToolKit.Services.DtosUpdate
         public static string ResolveSafeOpenUrl(string? htmlUrl = null)
         {
             _ = htmlUrl;
-            string constant = DtosUpdateConstants.ReleasesPageUrl;
+            string constant = DTOSUpdateConstants.ReleasesPageUrl;
             if (TryValidateReleaseUrl(constant, out string? validated) && validated is not null)
             {
                 return validated;
@@ -35,24 +35,19 @@ namespace DTToolKit.Services.DtosUpdate
                 return false;
             }
 
-            if (!string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(uri.Host, "dynamictweaks.netlify.app", StringComparison.OrdinalIgnoreCase))
             {
                 return false;
             }
 
             string path = uri.AbsolutePath.TrimEnd('/');
-            if (!path.Equals(
-                    DtosUpdateConstants.ReleasesPathPrefix,
-                    StringComparison.OrdinalIgnoreCase) &&
-                !path.StartsWith(
-                    DtosUpdateConstants.ReleasesPathPrefix + "/",
-                    StringComparison.OrdinalIgnoreCase))
+            if (!path.Equals("", StringComparison.Ordinal))
             {
                 return false;
             }
 
             // Navigation always uses the list page, never a tag-specific path.
-            validated = DtosUpdateConstants.ReleasesPageUrl;
+            validated = DTOSUpdateConstants.ReleasesPageUrl;
             return true;
         }
     }

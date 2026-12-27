@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +15,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     public class HideAppBrowserControlConfigurationService : IConfigurationService
     {
-        private const string DTTOOLKIT_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\HideAppBrowserControl";
+        private const string DTToolKit_STORE_KEY_NAME = @"HKLM\SOFTWARE\DTToolKit\Services\HideAppBrowserControl";
         private const string STATE_VALUE_NAME = "state";
 
         private const string APP_BROWSER_PROTECTION_KEY_NAME = @"HKLM\SOFTWARE\Policies\Microsoft\Windows Defender Security Center\App and Browser protection";
@@ -29,7 +31,7 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Disable()
         {
             RegistryHelper.SetValue(APP_BROWSER_PROTECTION_KEY_NAME, "UILockdown", 1, RegistryValueKind.DWord);
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 0);
 
             _hideAppBrowserControlConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -37,7 +39,7 @@ namespace DTToolKit.Services.ConfigurationServices
         public void Enable()
         {
             RegistryHelper.DeleteValue(APP_BROWSER_PROTECTION_KEY_NAME, "UILockdown");
-            RegistryHelper.SetValue(DTTOOLKIT_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
+            RegistryHelper.SetValue(DTToolKit_STORE_KEY_NAME, STATE_VALUE_NAME, 1);
 
             _hideAppBrowserControlConfigurationService.CurrentSetting = IsEnabled();
         }
@@ -51,7 +53,7 @@ namespace DTToolKit.Services.ConfigurationServices
                     "SystemApps",
                     "Microsoft.Windows.SecHealthUI_cw5n1h2txyewy",
                     "SecHealthUI.exe");
-                object value = RegistryHelper.GetValue(APP_BROWSER_PROTECTION_KEY_NAME, "UILockdown");
+                object? value = RegistryHelper.GetValue(APP_BROWSER_PROTECTION_KEY_NAME, "UILockdown");
                 // UILockdown=1 hides the page. Missing or zero leaves it visible.
                 return System.IO.File.Exists(securityHealthUiPath)
                     && !(value is int hidden && hidden != 0);

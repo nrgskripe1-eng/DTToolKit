@@ -9,14 +9,14 @@
     <UserControl.Resources>
         <local:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
     </UserControl.Resources>
-    <StackPanel Background="{StaticResource DtSurfaceBrush}" CornerRadius="8" Padding="16" Margin="0,0,28,12" Spacing="12">
+    <StackPanel Spacing="12">
         <TextBlock
-            Style="{StaticResource DtInteriorHeading}"
+            FontSize="15"
             FontWeight="SemiBold"
             Text="Create restore point"
             local:LocalizedText.TextKey="Restoration_CreateTitle" />
         <TextBlock
-            Foreground="{StaticResource DtTextSecondaryBrush}"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             Text="Save the current Windows configuration so you can roll it back from System Restore."
             TextWrapping="Wrap"
             local:LocalizedText.TextKey="Restoration_CreateDescription" />
@@ -27,7 +27,7 @@
             Severity="{Binding StatusSeverity, Mode=OneWay}" />
         <TextBox
             x:Name="DescriptionBox"
-            Header="Description"
+            Header="Description" local:LocalizedText.HeaderKey="RestorationPanelHeader526E0087CC3F"
             IsEnabled="{Binding CanEditDescription, Mode=OneWay}"
             MaxLength="255"
             Text="{Binding Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
@@ -44,14 +44,14 @@
                 Visibility="{Binding IsBusy, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
         </StackPanel>
         <TextBlock
-            Foreground="{StaticResource DtTextSecondaryBrush}"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             Text="{Binding BlockedReason, Mode=OneWay}"
             TextWrapping="Wrap"
             Visibility="{Binding ShowBlockedReason, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
         <TextBlock
             Margin="0,8,0,0"
-            Style="{StaticResource DtInteriorHeading}"
+            FontSize="15"
             FontWeight="SemiBold"
             Text="Restore points"
             local:LocalizedText.TextKey="Restoration_LogTitle" />
@@ -73,12 +73,12 @@
                 Visibility="{Binding IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
         </StackPanel>
         <TextBlock
-            Foreground="{StaticResource DtTextSecondaryBrush}"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             Text="{Binding SummaryText, Mode=OneWay}"
             TextWrapping="Wrap"
             Visibility="{Binding HasRestorePoints, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
         <TextBlock
-            Foreground="{StaticResource DtTextSecondaryBrush}"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             Text="{Binding EmptyText, Mode=OneWay}"
             TextWrapping="Wrap"
             Visibility="{Binding ShowEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />

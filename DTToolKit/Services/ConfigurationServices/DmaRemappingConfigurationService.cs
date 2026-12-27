@@ -1,5 +1,6 @@
 #nullable enable
 
+using DTToolKit.Services.TweakJournal;
 using DTToolKit.Stores;
 using DTToolKit.Utils;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,7 +13,7 @@ namespace DTToolKit.Services.ConfigurationServices
 {
     /// <summary>
     /// DTOS sets DmaRemappingCompatible=0 under device services.
-    /// Toggle on = remapping allowed; off = forced incompatible (DTOS).
+    /// Toggle on = remapping allowed; off = forced incompatible (SOS).
     /// Disable snapshots every overwritten value so Enable restores exactly.
     /// </summary>
     internal class DmaRemappingConfigurationService : IConfigurationService
@@ -42,6 +43,7 @@ namespace DTToolKit.Services.ConfigurationServices
                     "No device on this computer exposes the DMA-remapping value, so this tweak has nothing to change.");
             }
 
+            TweakChangeScope.MarkUnjournaled("DmaRemappingCompatible of device services");
             foreach (BackupEntry entry in backup)
             {
                 using RegistryKey? key = OpenServicesSubKey(entry.Key, writable: true);
@@ -64,6 +66,7 @@ namespace DTToolKit.Services.ConfigurationServices
             }
             else
             {
+                TweakChangeScope.MarkUnjournaled("DmaRemappingCompatible of device services");
                 foreach (BackupEntry entry in backup)
                 {
                     using RegistryKey? key = OpenServicesSubKey(entry.Key, writable: true);

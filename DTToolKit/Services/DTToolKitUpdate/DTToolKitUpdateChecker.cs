@@ -40,7 +40,7 @@ namespace DTToolKit.Services.DTToolKitUpdate
                 new DTToolKitUpdateSettingsStore(),
                 CreateDefaultHttpClient(),
                 () => DateTimeOffset.UtcNow,
-                () => null)); // No release feed for this distribution. Skip before HTTP.
+                () => InstalledVersionProvider()));
 
         private readonly DTToolKitUpdateSettingsStore _settings;
         private readonly HttpClient _httpClient;
@@ -88,6 +88,17 @@ namespace DTToolKit.Services.DTToolKitUpdate
                         null,
                         snapshot.CachedRelease,
                         DTToolKitUpdateNotifyReason.InstalledUnknown,
+                        ShouldNotify: false,
+                        "DTToolKitUpdate_CouldNotCheck");
+                }
+
+                if (string.IsNullOrWhiteSpace(DTToolKitUpdateConstants.ReleasesApiUrl))
+                {
+                    return new DTToolKitUpdateCheckResult(
+                        DTToolKitUpdateCheckOutcome.NoReleases,
+                        installed,
+                        null,
+                        DTToolKitUpdateNotifyReason.LatestUnknown,
                         ShouldNotify: false,
                         "DTToolKitUpdate_CouldNotCheck");
                 }

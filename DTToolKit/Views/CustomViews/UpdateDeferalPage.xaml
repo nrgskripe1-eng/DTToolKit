@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Page
-    Background="{StaticResource DtAppBgBrush}"
     x:Class="DTToolKit.Views.UpdateDeferralPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -9,9 +8,9 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <StackPanel Style="{StaticResource DtInsetGroup}">
+    <StackPanel>
         <StackPanel Orientation="Vertical">
-            <TextBlock x:Name="FeatureHeader" Style="{StaticResource DtInteriorHeading}"/>
+            <TextBlock x:Name="FeatureHeader" Margin="0 0 0 10"/>
             <NumberBox
                 x:Name="FeatureBox"
                 Value="1"
@@ -22,8 +21,8 @@
                 HorizontalAlignment="Left"
                 SmallChange="1"/>
         </StackPanel>
-        <StackPanel Margin="0,12,0,0" Orientation="Vertical">
-            <TextBlock x:Name="QualityHeader" Style="{StaticResource DtInteriorHeading}"/>
+        <StackPanel Margin="0 20 0 0" Orientation="Vertical">
+            <TextBlock x:Name="QualityHeader" Margin="0 0 0 10"/>
             <NumberBox
             x:Name="QualityBox"
             HorizontalAlignment="Left"

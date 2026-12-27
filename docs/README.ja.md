@@ -1,0 +1,135 @@
+<div align="center">
+
+<img src="../docs/images/banner.svg" width="100%" alt="DTToolKit">
+
+**DTOS のコントロールパネル。tweak、アプリ、電源プラン、修復をひとつに**
+
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D4)](#-動作環境)
+[![License](https://img.shields.io/badge/license-GPL--3.0-A42E2B?logo=gnu&logoColor=white)](../LICENSE)
+[![Discord](https://img.shields.io/discord/1395215998646489211?color=5865F2&logo=discord&logoColor=white&label=Discord)](https://dynamictweaks.netlify.app/)
+
+[機能](#-機能) · [変更を元に戻す](#-変更を元に戻す) · [ダウンロード](#-ダウンロード) · [ソースからビルド](#-ソースからビルド) · [コミュニティ](#-コミュニティ)
+
+[English](../README.md) · [ไทย](README.th.md) · [العربية](README.ar.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · **日本語** · [한국어](README.ko.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md)
+
+</div>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/screenshots/home-ja-dark.webp"><img src="../docs/images/screenshots/home-ja-light.webp" width="100%" alt="DTToolKit: ホーム"></picture>
+
+<br>
+
+DTToolKit は [Dynamic Tweaks](https://dynamictweaks.netlify.app/) の [Mika](https://dynamictweaks.netlify.app/) が開発する WinUI 3 アプリです。まず [DTOS](https://dynamictweaks.netlify.app/) をインストールし、DTToolKit でお使いの PC に合わせてシステムを調整してください。
+
+## ✨ 機能
+
+<table>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/tweaks-ja-dark.svg"><img src="../docs/images/features/tweaks-ja-light.svg" width="100%" alt="DTToolKit: Tweaks"></picture><br><b>Tweaks</b><br>パフォーマンス、ネットワーク、プライバシー、インターフェイスを調整できます。各項目に説明があります。</td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/history-ja-dark.svg"><img src="../docs/images/features/history-ja-light.svg" width="100%" alt="DTToolKit: tweak の履歴"></picture><br><b>tweak の履歴</b><br>いつ何を変更したかを確認し、変更を 1 件ずつ取り消すか、元の値に戻せます。</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/installer-ja-dark.svg"><img src="../docs/images/features/installer-ja-light.svg" width="100%" alt="DTToolKit: インストーラー"></picture><br><b>インストーラー</b><br>アプリを 1 つずつ、またはキューにまとめてインストールできます。パッケージは WinGet カタログから取得します。</td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/power-plans-ja-dark.svg"><img src="../docs/images/features/power-plans-ja-light.svg" width="100%" alt="DTToolKit: 電源プラン"></picture><br><b>電源プラン</b><br>Windows の電源プランをインポート、編集、比較、有効化できます。以前のプランにも戻せます。</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/gpu-ja-dark.svg"><img src="../docs/images/features/gpu-ja-light.svg" width="100%" alt="DTToolKit: GPU"></picture><br><b>GPU</b><br>NVIDIA と AMD のドライバーをダウンロードし、インストール前に不要な部分を削ったり、残ったファイルを削除したりできます。</td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/display-ja-dark.svg"><img src="../docs/images/features/display-ja-light.svg" width="100%" alt="DTToolKit: ディスプレイ"></picture><br><b>ディスプレイ</b><br>モニターの配置、拡大率、解像度、リフレッシュレート、向き、HDR を設定できます。</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/attention-ja-dark.svg"><img src="../docs/images/features/attention-ja-light.svg" width="100%" alt="DTToolKit: 要確認"></picture><br><b>要確認</b><br>ドライバー、ディスク容量、復元ポイント、Windows の時計、アプリの更新を確認します。多くの項目には解決用のボタンがあります。</td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/cleaner-ja-dark.svg"><img src="../docs/images/features/cleaner-ja-light.svg" width="100%" alt="DTToolKit: ドライブのクリーンアップ"></picture><br><b>ドライブのクリーンアップ</b><br>一時ファイル、キャッシュ、残ったファイルを見つけ、容量を使っているものを表示します。</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top"><b>アンインストーラー</b><br>複数のデスクトップアプリと Store アプリをまとめて削除します。</td>
+<td width="50%" valign="top"><b>ゲーム</b><br>Steam、Epic、GOG のゲームと、自分で追加したゲームを一覧表示します。</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>オーディオミキサー</b><br>アプリごとの音量を設定して記憶し、出力デバイスを切り替えます。</td>
+<td width="50%" valign="top"><b>スペック</b><br>ハードウェアと Windows のバージョン、CPU 使用率をリアルタイムで表示します。</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>セキュリティ</b><br>Defender、コア分離、緩和策、UAC を管理します。</td>
+<td width="50%" valign="top"><b>外観と言語</b><br>ライトテーマとダークテーマ、任意で使える冬テーマ、15 言語に対応しています。一部の言語は翻訳が未完了です。</td>
+</tr>
+</table>
+
+<sub>スクリーンショットは現在の <code>main</code> ブランチのものです。未翻訳の部分は英語で表示されます。グループ化されたメニューや tweak の履歴など、バージョン 1.8 にはまだ含まれない部分があります。 アニメーションにはサンプルデータを使用しています。</sub>
+
+## ⏪ 変更を元に戻す
+
+tweak がレジストリ値や Windows サービスを変更する前に、DTToolKit は現在の状態を PC に記録します。その後、**ホーム** または **復元** で次の操作ができます。
+
+- **元に戻す**: その変更の直前の状態に戻します。
+- **元の状態を復元**: DTToolKit が最初に変更する前の状態に戻します。DTOS がすでに値を設定していた場合は、その値に戻ります。
+
+起動設定を変更する tweak や外部コマンドを実行する tweak は、まだこの方法では元に戻せません。変更前に復元ポイントを作成してください。
+
+## 📦 ダウンロード
+
+インストーラーは [GitHub Releases](https://dynamictweaks.netlify.app/) からダウンロードできます。
+
+> [!IMPORTANT]
+> DTToolKit は、このリポジトリまたは公式 Discord からのみダウンロードしてください。改変または再パッケージされたものについては責任を負いません。
+
+## 💻 動作環境
+
+- サポート対象の環境である [DTOS](https://dynamictweaks.netlify.app/)
+- Windows 10 バージョン 2004 (ビルド 19041) 以降、または Windows 11
+- 64 ビット PC と管理者権限
+
+## 🔧 ソースからビルド
+
+1. [Visual Studio 2022](https://visualstudio.microsoft.com/vs/) を、**.NET desktop development** ワークロードと **Windows App SDK** コンポーネント付きでインストールします。
+2. [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) をインストールします。
+3. `DTToolKit.sln` を開き、スタートアッププロジェクトに `DTToolKit`、プラットフォームに **x64** を選んで実行します。
+
+リリースビルドを発行してインストーラーを作成するには、[Inno Setup 6](https://jrsoftware.org/isinfo.php) をインストールして次を実行します。
+
+```powershell
+.\build-installer.ps1
+```
+
+発行だけを行う場合は `-SkipInstaller`、既存の出力を使う場合は `-SkipBuild` を付けます。
+
+## 💬 コミュニティ
+
+[![Discord](https://img.shields.io/badge/Discord-Mika-5865F2?logo=discord&logoColor=white)](https://dynamictweaks.netlify.app/) [![YouTube](https://img.shields.io/badge/YouTube-Mika-FF0000?logo=youtube&logoColor=white)](https://dynamictweaks.netlify.app/) [![GitHub Issues](https://img.shields.io/badge/GitHub-Issues-181717?logo=github&logoColor=white)](https://dynamictweaks.netlify.app/)
+
+質問は Discord へ、不具合の報告や機能の提案は [Issues](https://dynamictweaks.netlify.app/) へお寄せください。進行中の作業は[プロジェクトボード](https://github.com/orgs/Dynamic Tweaks/projects)で確認できます。
+
+> [!TIP]
+> 貢献したい場合は、作業を始める前に issue にコメントしてください。担当を割り当て、作業の重複を防げます。
+
+
+## 🙏 謝辞
+
+| プロジェクト | 用途 |
+| --- | --- |
+| [WinUI 3 Gallery](https://apps.microsoft.com/detail/9P3JFPWWDZRC) | ホームのタイルギャラリーと関連する UI パターン |
+| [Windows Community Toolkit](https://github.com/CommunityToolkit/Windows) | 設定カード、アニメーション、MVVM ヘルパー |
+| [Atlas Toolbox](https://github.com/Atlas-OS/atlas-toolbox) | 初期の基本構造 |
+| [Ameliorated Privacy+ Settings](https://github.com/Ameliorated-LLC/ame-settings-cli) | カスタマイズ設定のアイデア |
+| [Ameliorated App Fetch](https://github.com/Ameliorated-LLC/appfetch) | インストーラーカタログの方式 |
+| [Roomy](https://github.com/krezio/roomy) | Drives Cleaner のエンジンと UX の基盤 (MIT) |
+| [SteamTrayWebHelper](https://github.com/NobbyBollocks/SteamTrayWebHelper) | Steam WebHelper の切り替え (GPL-3.0) |
+| [Argus](https://github.com/Ray-lea/Argus) | README の構成とアニメーションプレビューの参考 |
+
+`DTToolKit/Assets` にある CrystalDiskMark や 7-Zip などのポータブルツールには、それぞれのライセンスが適用されます。[THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) と [LICENSE-MIT.md](../LICENSE-MIT.md) をご覧ください。
+
+## ⭐ スターの推移
+
+  <picture>
+  </picture>
+</a>
+
+## 📄 ライセンス
+
+DTToolKit は [GNU General Public License v3.0](../LICENSE) に基づくフリーソフトウェアです。
+
+<div align="center">
+<br>
+<sub>DTToolKit · DTOS のコントロールパネル · Mika と貢献者による開発</sub>
+</div>

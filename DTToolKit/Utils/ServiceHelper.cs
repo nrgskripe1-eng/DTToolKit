@@ -1,3 +1,6 @@
+#nullable enable
+
+using DTToolKit.Services.TweakJournal;
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
@@ -78,6 +81,7 @@ namespace DTToolKit.Utils
         /// <param name="startupType">Startup type of the service</param>
         public static void SetStartupType(string serviceName, ServiceStartMode startupType)
         {
+            CaptureBeforeChange(serviceName);
             IntPtr serviceManager = OpenSCManager(null, null, SC_MANAGER_CONNECT);
             if (serviceManager == IntPtr.Zero)
             {
@@ -130,6 +134,7 @@ namespace DTToolKit.Utils
 
         public static void SetDelayedAutoStart(string serviceName, bool delayed)
         {
+            CaptureBeforeChange(serviceName);
             if (!TryGetStartupType(serviceName, out ServiceStartMode startupType)
                 || startupType != ServiceStartMode.Automatic)
             {
@@ -257,6 +262,7 @@ namespace DTToolKit.Utils
                 return;
             }
 
+            CaptureBeforeChange(serviceName);
             if (serviceController.Status != ServiceControllerStatus.StartPending)
             {
                 serviceController.Start();
@@ -281,6 +287,7 @@ namespace DTToolKit.Utils
                 return;
             }
 
+            CaptureBeforeChange(serviceName);
             if (serviceController.Status != ServiceControllerStatus.StopPending)
             {
                 serviceController.Stop();
@@ -306,6 +313,29 @@ namespace DTToolKit.Utils
             return TryGetStartupType(serviceName, out ServiceStartMode actual) && actual == startupType;
         }
 
+        // Journaling must never stop a tweak, so a service that cannot be read only blocks undo.
+        private static void CaptureBeforeChange(string serviceName)
+        {
+            if (!TweakChangeScope.IsActive)
+            {
+                return;
+            }
+
+            try
+            {
+                using ServiceController serviceController = new(serviceName);
+                TweakChangeScope.TryRecordService(serviceName, new ServiceState(
+                    (int)serviceController.StartType,
+                    GetDelayedAutoStart(serviceName),
+                    serviceController.Status is ServiceControllerStatus.Running or ServiceControllerStatus.StartPending));
+            }
+            catch (Exception exception)
+            {
+                App.logger.Warn(exception, $"[TWEAKJOURNAL] Unable to capture service {serviceName}.");
+                TweakChangeScope.MarkUnjournaled($"service: {serviceName}");
+            }
+        }
+
         [StructLayout(LayoutKind.Sequential)]
         private struct ServiceDelayedAutoStartInfo
         {
@@ -314,7 +344,7 @@ namespace DTToolKit.Utils
         }
 
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        private static extern IntPtr OpenSCManager(string machineName, string databaseName, uint desiredAccess);
+        private static extern IntPtr OpenSCManager(string? machineName, string? databaseName, uint desiredAccess);
 
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern IntPtr OpenService(IntPtr serviceManager, string serviceName, uint desiredAccess);
@@ -326,13 +356,13 @@ namespace DTToolKit.Utils
             uint serviceType,
             uint startType,
             uint errorControl,
-            string binaryPathName,
-            string loadOrderGroup,
+            string? binaryPathName,
+            string? loadOrderGroup,
             IntPtr tagId,
-            string dependencies,
-            string serviceStartName,
-            string password,
-            string displayName);
+            string? dependencies,
+            string? serviceStartName,
+            string? password,
+            string? displayName);
 
         [DllImport("advapi32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
